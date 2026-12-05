@@ -1,0 +1,152 @@
+# syntax=docker/dockerfile:1.7
+#
+# OWASP ZAP as a passive-scanning HTTP(S) proxy (daemon mode, no UI) on the
+# free Chainguard JRE. No shell, no package manager, non-root. The only
+# add-ons are the ones pinned in addons.lock: proxy, passive scan rules,
+# Retire.js, reports, alert filters and WebSockets. No browsers, webdrivers,
+# active scan rules, spiders, fuzzers or HUD.
+#
+# Build:  docker buildx build -t zap-hardened .
+# Behind a TLS-inspecting proxy, add:  --secret id=ca,src=/path/to/corp-ca.pem
+# Version bumps:  scripts/bump-versions.sh [--apply]
+#
+# Only the build stages run commands, and they run on the build platform, so
+# an arm64 image builds on amd64 (and the reverse) without emulation.
+
+ARG GO_IMAGE=cgr.dev/chainguard/go:latest
+ARG WOLFI_BASE=cgr.dev/chainguard/wolfi-base:latest
+ARG RUNTIME_BASE=cgr.dev/chainguard/jre:latest
+
+# ZAP release; the SHA-256 is the one published in ZapVersions.xml.
+ARG ZAP_VERSION=2.17.1
+ARG ZAP_SHA256=422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58
+# Where the Netty jars in netty.lock come from. A mirror (Artifactory, Nexus)
+# works too: every jar is checked against its pinned SHA-256.
+ARG MAVEN_REPO=https://repo1.maven.org/maven2
+# Fail the build if govulncheck finds reachable vulnerabilities in the
+# launcher. Override only deliberately: --build-arg GOVULNCHECK=0
+ARG GOVULNCHECK=1
+ARG GOVULNCHECK_VERSION=v1.10.0
+
+# ------------------------------------------------------------------------------
+# ZAP: release archive and pinned add-ons, each checked against its SHA-256.
+FROM --platform=$BUILDPLATFORM ${WOLFI_BASE} AS zap
+ARG ZAP_VERSION ZAP_SHA256 MAVEN_REPO
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+COPY addons.lock netty.lock /tmp/
+# Netty: see netty.lock. The shaded copy in the network add-on is replaced
+# with the pinned modules and the add-on's own SBOM is corrected to match.
+# Each add-on carries a CycloneDX SBOM of the libraries packed inside it.
+# Scanners don't open .zap archives, so those SBOMs are copied to /zap/sbom.
+# curl, unzip, zip and jq are build-stage only and never reach the final image.
+# The add-on is re-zipped from inside its unpacked directory.
+# hadolint ignore=DL3018,DL3003
+RUN --mount=type=secret,id=ca,required=false \
+    set -eu; \
+    if [ -s /run/secrets/ca ]; then cat /run/secrets/ca >> /etc/ssl/certs/ca-certificates.crt; fi; \
+    apk add --no-cache curl unzip zip jq; \
+    curl -fsSL --retry 3 -o /tmp/zap.tgz \
+      "https://github.com/zaproxy/zaproxy/releases/download/v${ZAP_VERSION}/ZAP_${ZAP_VERSION}_Linux.tar.gz"; \
+    echo "${ZAP_SHA256}  /tmp/zap.tgz" | sha256sum -c -; \
+    mkdir -p /out; \
+    tar -xzf /tmp/zap.tgz -C /tmp; \
+    mv "/tmp/ZAP_${ZAP_VERSION}" /out/zap; \
+    rm -f /out/zap/plugin/*.zap /out/zap/zap.sh /out/zap/zap.bat /out/zap/zap.ico; \
+    want=0; \
+    while read -r id ver sha url; do \
+      case "$id" in ''|\#*) continue ;; esac; \
+      case "$url" in "https://github.com/zaproxy/zap-extensions/releases/download/${id}-v${ver}/"*) ;; \
+        *) echo "addons.lock: unexpected URL for $id $ver: $url" >&2; exit 1 ;; esac; \
+      want=$((want + 1)); \
+      f="/out/zap/plugin/${url##*/}"; \
+      curl -fsSL --retry 3 -o "$f" "$url" || exit 1; \
+      echo "$sha  $f" | sha256sum -c - || exit 1; \
+    done < /tmp/addons.lock; \
+    got=$(find /out/zap/plugin -name '*.zap' | wc -l); \
+    if [ "$got" -ne "$want" ]; then echo "expected $want add-ons, found $got" >&2; exit 1; fi; \
+    if grep -q '^netty' /tmp/netty.lock; then \
+      z=$(find /out/zap/plugin -name 'network-*.zap'); w=/tmp/network; mkdir "$w"; \
+      unzip -q "$z" -d "$w"; \
+      jq -r '.components[] | select(.group == "io.netty") | .name' "$w/bom.json" | sort > /tmp/netty-bom; \
+      awk '/^netty/ {print $1}' /tmp/netty.lock | sort > /tmp/netty-lock; \
+      if ! cmp -s /tmp/netty-bom /tmp/netty-lock; then \
+        echo "netty.lock must list exactly the Netty modules in the network add-on:" >&2; \
+        diff /tmp/netty-bom /tmp/netty-lock >&2; exit 1; fi; \
+      old=$(jq -r '[.components[] | select(.group == "io.netty") | .version] | unique | join(",")' "$w/bom.json"); \
+      rm -rf "$w/io/netty" "$w/META-INF/maven/io.netty" "$w/META-INF/native-image/io.netty" \
+             "$w/META-INF/io.netty.versions.properties" "$w/META-INF/INDEX.LIST"; \
+      while read -r mod ver sha; do \
+        case "$mod" in netty*) ;; *) continue ;; esac; \
+        jar="/tmp/$mod-$ver.jar"; \
+        curl -fsSL --retry 5 --retry-delay 3 -o "$jar" "${MAVEN_REPO}/io/netty/$mod/$ver/$mod-$ver.jar" || exit 1; \
+        echo "$sha  $jar" | sha256sum -c - || exit 1; \
+        unzip -q -o "$jar" -x 'META-INF/MANIFEST.MF' -d "$w" || exit 1; \
+        jq --arg n "$mod" --arg v "$ver" \
+          '(.components[] | select(.group == "io.netty" and .name == $n)) |= (.version = $v | .purl = "pkg:maven/io.netty/\($n)@\($v)?type=jar")' \
+          "$w/bom.json" > "$w/bom.json.new" && mv "$w/bom.json.new" "$w/bom.json" || exit 1; \
+      done < /tmp/netty.lock; \
+      rm -f "$z"; (cd "$w" && zip -q -r -X "$z" .); \
+      echo "network add-on: Netty $old replaced with $(awk '/^netty/ {print $2}' /tmp/netty.lock | sort -u)"; \
+    fi; \
+    mkdir -p /out/zap/sbom; \
+    for f in /out/zap/plugin/*.zap; do \
+      n=$(basename "$f" .zap); \
+      if unzip -l "$f" bom.json >/dev/null 2>&1; then unzip -p "$f" bom.json > "/out/zap/sbom/$n.cdx.json"; fi; \
+    done; \
+    ln -s "zap-${ZAP_VERSION}.jar" /out/zap/zap.jar; \
+    echo "zap-hardened" > /out/zap/container; \
+    chmod -R u=rwX,go=rX /out/zap; \
+    install -d -m 0700 /out/home/zap /out/home/zap/.ZAP /out/home/zap/ca /out/home/zap/session; \
+    ls -l /out/zap/plugin /out/zap/sbom
+
+# ------------------------------------------------------------------------------
+# zap-launcher: the entrypoint (static Go, no cgo), cross-compiled.
+FROM --platform=$BUILDPLATFORM ${GO_IMAGE} AS launcher
+ARG TARGETOS TARGETARCH ZAP_VERSION GOVULNCHECK GOVULNCHECK_VERSION
+ENV CGO_ENABLED=0 GOFLAGS=-trimpath
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+COPY launcher/ /src/launcher/
+WORKDIR /src/launcher
+# govulncheck is pinned through GOVULNCHECK_VERSION.
+# hadolint ignore=DL3062
+RUN --mount=type=secret,id=ca,required=false \
+    if [ -s /run/secrets/ca ]; then cat /run/secrets/ca >> /etc/ssl/certs/ca-certificates.crt; fi \
+ && go vet ./... && go test ./... \
+ && GOOS="${TARGETOS}" GOARCH="${TARGETARCH}" \
+      go build -ldflags="-s -w -buildid= -X main.version=${ZAP_VERSION}" -o /out/zap-launcher . \
+ && if [ "${GOVULNCHECK}" = 1 ]; then \
+      GOBIN=/tools go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}" && /tools/govulncheck ./...; \
+    else echo "WARNING: govulncheck gate disabled"; fi
+
+# ------------------------------------------------------------------------------
+FROM ${RUNTIME_BASE}
+ARG ZAP_VERSION
+COPY --link --from=zap /out/zap /zap
+COPY --link --from=zap --chown=65532:65532 /out/home/ /home/
+COPY --link --from=launcher /out/zap-launcher /usr/bin/zap-launcher
+
+ENV HOME=/home/zap \
+    ZAP_VERSION=${ZAP_VERSION} \
+    IS_CONTAINERIZED=true \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
+
+LABEL org.opencontainers.image.title="zap-hardened" \
+      org.opencontainers.image.description="OWASP ZAP passive-scanning proxy (daemon mode) on Chainguard JRE (non-root, no shell)" \
+      org.opencontainers.image.base.name="cgr.dev/chainguard/jre:latest" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      dev.zap-hardened.zap.version="${ZAP_VERSION}"
+
+USER 65532:65532
+WORKDIR /home/zap
+EXPOSE 8090/tcp
+# Root CA, API key, ZAP's settings and the session database (captured
+# traffic and alerts) all live here. Treat it as sensitive.
+VOLUME ["/home/zap"]
+# The launcher turns SIGTERM into ZAP's API shutdown, which saves state and
+# closes the session database cleanly. Give it time: stop_grace_period 60s.
+STOPSIGNAL SIGTERM
+HEALTHCHECK --interval=1m --timeout=20s --start-period=3m --start-interval=10s --retries=3 \
+  CMD ["/usr/bin/zap-launcher", "healthcheck"]
+ENTRYPOINT ["/usr/bin/zap-launcher"]
+CMD ["run"]

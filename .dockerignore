@@ -1,0 +1,4 @@
+*
+!launcher/
+!addons.lock
+!netty.lock

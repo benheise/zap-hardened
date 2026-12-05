@@ -1,0 +1,34 @@
+# Local build and run. For a Raspberry Pi with Portainer, use
+# deploy/portainer-stack.yml (pinned, verified image) instead.
+services:
+  zap:
+    image: zap-hardened:local
+    build:
+      context: .
+    restart: unless-stopped
+    # Hardening: the image writes only to the /home/zap volume and /tmp, needs
+    # no capability and never gains privileges.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    # The JVM heap is 75% of this limit (override with JDK_JAVA_OPTIONS=-Xmx...).
+    mem_limit: 2g
+    # Java needs a writable /tmp; the launcher refuses to start without one.
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    # The launcher turns SIGTERM into ZAP's API shutdown; allow time for it.
+    stop_grace_period: 60s
+    environment:
+      # Leave unset to generate a key on first start (docker exec zap-hardened-zap-1 zap-launcher api-key).
+      ZAP_API_KEY: ${ZAP_API_KEY:-}
+    ports:
+      # Proxy and API. Publish the same port number on the host. Loopback here;
+      # see the Portainer stack for LAN use.
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - zap-data:/home/zap
+
+volumes:
+  zap-data:

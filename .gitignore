@@ -1,0 +1,16 @@
+# Scanner output from ci/scan.sh and verified attestations
+scan/
+scans/
+verified/
+attestations/
+# Root CA, API keys and exported certificates never belong in the repository
+*.pem
+*.crt
+*.key
+api-key
+.env
+# Go build output
+/launcher/zap-launcher
+# Editor swap and backup files
+.*.swp
+*~

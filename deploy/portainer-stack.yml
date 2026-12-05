@@ -1,0 +1,70 @@
+# Portainer stack for zap-hardened (Raspberry Pi 5 or any arm64/amd64 host).
+#
+# Portainer: Stacks > Add stack > name "zap" > Web editor > paste this >
+# replace the digest below > (optional) add ZAP_API_KEY under "Environment
+# variables" > Deploy the stack.
+#
+# Write the image reference literally. Portainer rejects ${VAR:...} without
+# "-" or "?" ("invalid interpolation format").
+#
+# Update: verify the new digest (scripts/verify-image.sh), replace it here in
+# the stack's Editor tab, then Update the stack. The volume keeps the root CA,
+# the API key and the session, so browsers keep trusting the proxy. Keep the
+# previous digest for rollback.
+services:
+  zap:
+    # The multi-platform index digest you verified. Docker picks the arm64 or
+    # amd64 image from it.
+    image: ghcr.io/benheise/zap-hardened@sha256:REPLACE_WITH_VERIFIED_INDEX_DIGEST
+    container_name: zap
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    # JVM heap = 75% of this. 2 GB suits a Pi 5 with 8 GB or more; on a 4 GB
+    # board use 1g. Override exactly with JDK_JAVA_OPTIONS: "-Xmx1g".
+    mem_limit: 2g
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+    # SIGTERM becomes ZAP's API shutdown, which saves state and closes the
+    # session database. Docker's default 10 s can cut that short.
+    stop_grace_period: 60s
+    environment:
+      # API key (16+ characters: letters, digits, . _ ~ -). Set it in
+      # Portainer's "Environment variables" section, or leave it empty: the
+      # first start then generates one, shown by
+      #   docker exec zap zap-launcher api-key
+      ZAP_API_KEY: ${ZAP_API_KEY:-}
+      # Who may use the API (client address, and the Host header of direct
+      # requests). The proxy itself is not restricted by this. Entries:
+      # IPv4 address or CIDR, hostname, re:<regex>. 127.0.0.1, localhost and
+      # "zap" are always allowed.
+      ZAP_API_ALLOW: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      # Sites ZAP must not decrypt (tunnelled untouched, never analysed):
+      # banking, health, anything certificate-pinned. A domain covers its
+      # subdomains. Example: "mybank.com,login.example.org"
+      ZAP_PASSTHROUGH: ""
+      # Persistent session (captured traffic and alerts) in the volume.
+      # "none" starts empty on every restart.
+      ZAP_SESSION: "passive"
+    ports:
+      # Proxy and API on every interface of the host. Anyone who can reach
+      # this port can use the proxy (it has no authentication) and reach
+      # whatever the Pi can reach, so keep it to your LAN: bind to the Pi's
+      # LAN address ("192.168.1.3:8090:8090") or firewall it. Keep the same
+      # port number on both sides.
+      - "8090:8090"
+    volumes:
+      # Root CA (with its private key), API key, ZAP settings and every
+      # request and response that went through the proxy. Sensitive.
+      - zap-data:/home/zap
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  zap-data:

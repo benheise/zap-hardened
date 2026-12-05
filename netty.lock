@@ -1,0 +1,24 @@
+# Netty for the network add-on (the proxy's HTTP/TLS engine).
+#
+# network 0.33.0 shades Netty 4.1.134.Final into the add-on itself (io/netty/
+# at the archive root), and that release has fixable HIGH and CRITICAL
+# advisories in the HTTP, HTTP/2 and TLS handlers, which parse whatever the
+# browsed sites send. The build removes the shaded copy and puts these
+# modules in its place, then corrects the add-on's SBOM to match.
+#
+# Every Netty module the add-on's SBOM lists must be here (the build fails
+# otherwise). Same 4.1.x line: patch releases are drop-in compatible. Remove
+# this file's entries (leave it empty) once a network release ships a fixed
+# Netty; scripts/bump-versions.sh reports the shaded and latest versions.
+#
+# Fields: artifact version sha256 (group io.netty, from Maven Central; the
+# SHA-256 was computed after checking each jar against Central's .sha1).
+netty-buffer 4.1.141.Final 1d9fbe43dd93c5a447ec13a9f877cfdaac17dc1da947b87439cb7d8ffbd731e3
+netty-codec 4.1.141.Final a4e8bcd07e74ce3300ec18af52d1c4aa46b5a33ae25a6fe9ae281f812cb131b0
+netty-codec-http 4.1.141.Final 2be71653e7a0214978282d95c3b41781a4386f3119ace935c9eeb52a7260812b
+netty-codec-http2 4.1.141.Final 7159b84c9002402c23a04d6ba6a4592759a5e3ad0be9527e1c1185bc2fdf7b9b
+netty-common 4.1.141.Final 27ea9204a986e08cec79ba7bedb7e9c486efdd524323d519f6ed32f7a556e3aa
+netty-handler 4.1.141.Final 7074ebb3e72dad0ed9fecb6ebb3f85537d263429d7812dabf5bc9bfecfe38b1b
+netty-resolver 4.1.141.Final 22b830f044f9c3431d18eae317036cab097ccc75f8f498673d9dc32e84226b86
+netty-transport 4.1.141.Final f25fec715e9d3a423df9086f5813b4b86aba53798031cb7ebac80d09188ea5cd
+netty-transport-native-unix-common 4.1.141.Final eb0c6fd8134ab04d4abfe9aced91ded318473322ffcefe415b76680c4e8bee02
