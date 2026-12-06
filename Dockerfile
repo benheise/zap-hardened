@@ -2,9 +2,10 @@
 #
 # OWASP ZAP as a passive-scanning HTTP(S) proxy (daemon mode, no UI) on the
 # free Chainguard JRE. No shell, no package manager, non-root. The only
-# add-ons are the ones pinned in addons.lock: proxy, passive scan rules,
-# Retire.js, reports, alert filters and WebSockets. No browsers, webdrivers,
-# active scan rules, spiders, fuzzers or HUD.
+# add-ons are the ones pinned in addons.lock: proxy, passive scan rules
+# (release, beta, alpha), Retire.js, Technology Detection, the image location
+# and privacy scanner, reports, alert filters and WebSockets. No browsers,
+# webdrivers, active scan rules, spiders, fuzzers or HUD.
 #
 # Build:  docker buildx build -t zap-hardened .
 # Behind a TLS-inspecting proxy, add:  --secret id=ca,src=/path/to/corp-ca.pem

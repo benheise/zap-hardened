@@ -82,7 +82,7 @@ gh_latest() { # owner/repo -> newest vX.Y.Z tag without the v
   git ls-remote --tags "https://github.com/$1" 2>/dev/null \
     | sed -n 's#.*refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -1
 }
-pin() { sed -n "$2" "$1" | head -1; }
+pin() { sed -n "$2" "$1" | sed -n 1p; }  # not head: SIGPIPE under pipefail
 workflow=.github/workflows/build.yml
 tools=(
   "trivy|$(pin ci/scan.sh 's/.*trivy:\([0-9.]*\)@.*/\1/p')|$(gh_latest aquasecurity/trivy)"

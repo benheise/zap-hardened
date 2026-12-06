@@ -24,7 +24,8 @@ services:
       - no-new-privileges:true
     pids_limit: 256
     # JVM heap = 75% of this. 2 GB suits a Pi 5 with 8 GB or more; on a 4 GB
-    # board use 1g. Override exactly with JDK_JAVA_OPTIONS: "-Xmx1g".
+    # board use 1g (Technology Detection keeps about 850 MiB in use there).
+    # Override exactly with JDK_JAVA_OPTIONS: "-Xmx1g".
     mem_limit: 2g
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=256m,mode=1777
@@ -46,6 +47,9 @@ services:
       # banking, health, anything certificate-pinned. A domain covers its
       # subdomains. Example: "mybank.com,login.example.org"
       ZAP_PASSTHROUGH: ""
+      # Passive rules switched off at every start: Base64 Disclosure (noisy)
+      # and Fetch Metadata Request Headers (checks the browser, not the site).
+      ZAP_PSCAN_DISABLE: "10094,90005"
       # Persistent session (captured traffic and alerts) in the volume.
       # "none" starts empty on every restart.
       ZAP_SESSION: "passive"
