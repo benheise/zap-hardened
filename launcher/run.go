@@ -185,6 +185,7 @@ func Run(args []string) int {
 		return exitCode(err, "ZAP exited")
 	case <-ready:
 		logf("ZAP is ready")
+		disableRules(c)
 	case sig := <-sigs:
 		return stop(cmd, exited, c, sig)
 	}
@@ -194,6 +195,28 @@ func Run(args []string) int {
 	case sig := <-sigs:
 		return stop(cmd, exited, c, sig)
 	}
+}
+
+// disableRules turns off the passive rules in ZAP_PSCAN_DISABLE. It runs on
+// every start, so a rule stays off whatever the saved settings say; rules not
+// listed are left as they are. A failure only costs noise, so it is logged
+// and ZAP keeps running.
+func disableRules(c *Config) {
+	if len(c.PscanOff) == 0 {
+		return
+	}
+	ids := make([]string, len(c.PscanOff))
+	for i, id := range c.PscanOff {
+		ids[i] = fmt.Sprint(id)
+	}
+	list := strings.Join(ids, ",")
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if _, err := apiGet(ctx, c.APIKey, "/JSON/pscan/action/disableScanners/?ids="+list); err != nil {
+		logf("WARNING: could not disable passive rules %s: %v", list, err)
+		return
+	}
+	logf("passive rules disabled: %s", list)
 }
 
 // stop asks ZAP to shut down through its API, which saves state and closes

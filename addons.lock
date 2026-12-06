@@ -5,6 +5,12 @@
 #
 # callhome is mandatory for ZAP to start; -silent and -notel keep it from
 # making any request.
+#
+# wappalyzer is Technology Detection. pscanrulesAlpha brings three rules;
+# zap-launcher disables two of them at every start (ZAP_PSCAN_DISABLE):
+# Base64 Disclosure (10094, noisy) and Fetch Metadata Request Headers
+# (90005, which checks the browser's own requests), keeping Full Path
+# Disclosure (110009).
 network 0.33.0 383f816fd5663d359f7bbde662f9a4aaf3fc9de8c59053a4abf7551e3a87d56f https://github.com/zaproxy/zap-extensions/releases/download/network-v0.33.0/network-beta-0.33.0.zap
 commonlib 1.45.0 f09eb7f64708be0781f7b443462d0fad33c272ccb115f0760522e00472750dfc https://github.com/zaproxy/zap-extensions/releases/download/commonlib-v1.45.0/commonlib-release-1.45.0.zap
 pscan 0.6.0 269ff66f0d8a8012f156e90e13238606a8d503b99521170649b62c9aa7295927 https://github.com/zaproxy/zap-extensions/releases/download/pscan-v0.6.0/pscan-alpha-0.6.0.zap
@@ -15,3 +21,6 @@ reports 0.46.0 2e8d42a48e23aefa8a6174b52aa0a8a6b90aca2da0a8bf94ac61f4aaa070bc2c 
 alertFilters 29 aa27b4b38e0124a3af9c975622b01d9381e80aeba0ceb3a603b03a502217f665 https://github.com/zaproxy/zap-extensions/releases/download/alertFilters-v29/alertFilters-release-29.zap
 websocket 38 eec15ac0fc5c211d529c3cd853ec4a1310865ce94dd7a0abca27aa4b240c9623 https://github.com/zaproxy/zap-extensions/releases/download/websocket-v38/websocket-release-38.zap
 callhome 0.23.0 eadebd4ae60c1865f6811a276a643ebe954328e2e903447bf460d8b3ef691d7f https://github.com/zaproxy/zap-extensions/releases/download/callhome-v0.23.0/callhome-release-0.23.0.zap
+wappalyzer 21.59.0 f974f5d68fbbe091ccb6e84d1778b5a8d33c255c3d66b8612853f99cae13268c https://github.com/zaproxy/zap-extensions/releases/download/wappalyzer-v21.59.0/wappalyzer-release-21.59.0.zap
+imagelocationscanner 9 376b1cbb42f1e9a664fb448ef1a4e92aedf85def8aac168a996c1fd866a55feb https://github.com/zaproxy/zap-extensions/releases/download/imagelocationscanner-v9/imagelocationscanner-beta-9.zap
+pscanrulesAlpha 50 92b7a782fe075605f9d47d21c481f1ae60ad49699a74dd50e5c0f175fd08250b https://github.com/zaproxy/zap-extensions/releases/download/pscanrulesAlpha-v50/pscanrulesAlpha-alpha-50.zap

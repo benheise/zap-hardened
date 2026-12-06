@@ -36,6 +36,12 @@ var builtinAllow = []string{"127.0.0.1", "localhost", "zap"}
 // Private IPv4 ranges: the default when ZAP_API_ALLOW is unset.
 const defaultAllow = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
 
+// Passive rules disabled at every start when ZAP_PSCAN_DISABLE is unset:
+// Base64 Disclosure (10094) flags any long base64-looking string, and
+// Fetch Metadata Request Headers (90005) checks the browser's own requests,
+// not the site. Both come with the pscanrulesAlpha add-on.
+const defaultPscanOff = "10094,90005"
+
 var (
 	keyChars     = regexp.MustCompile(`^[A-Za-z0-9._~-]+$`)
 	sessionName  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
@@ -59,6 +65,7 @@ type Config struct {
 	StopTimeout int      // seconds
 	CADays      int
 	CAFile      string // CA (cert + key) ZAP loads
+	PscanOff    []int  // passive rule IDs disabled at every start
 	ExtraArgs   []string
 }
 
@@ -221,6 +228,24 @@ func PassThroughRegex(item string) (string, error) {
 	return `^(?:.*\.)?` + regexp.QuoteMeta(d) + `(?::[0-9]+)?$`, nil
 }
 
+// ParseRuleIDs reads ZAP_PSCAN_DISABLE: passive rule IDs separated by commas
+// or spaces.
+func ParseRuleIDs(s string) ([]int, error) {
+	var ids []int
+	seen := map[int]bool{}
+	for _, item := range splitList(s) {
+		n, err := strconv.Atoi(item)
+		if err != nil || n < 1 || n > 9999999 {
+			return nil, fmt.Errorf("ZAP_PSCAN_DISABLE: %q is not a passive rule ID (a number such as 10094)", item)
+		}
+		if !seen[n] {
+			seen[n] = true
+			ids = append(ids, n)
+		}
+	}
+	return ids, nil
+}
+
 // launcherOwned are ZAP options the launcher sets itself. Passing them as
 // extra arguments would silently weaken or break the configuration.
 var launcherOwned = []string{"api.key", "api.disablekey", "api.addrs", "api.nokeyforsafeops", "network.localServers.mainProxy"}
@@ -277,6 +302,13 @@ func LoadConfig(args []string, create bool) (*Config, error) {
 		return nil, err
 	}
 	if c.CADays, err = intEnv("ZAP_CA_DAYS", defaultDays, 2, 7300); err != nil {
+		return nil, err
+	}
+	off, ok := os.LookupEnv("ZAP_PSCAN_DISABLE")
+	if !ok {
+		off = defaultPscanOff
+	}
+	if c.PscanOff, err = ParseRuleIDs(off); err != nil {
 		return nil, err
 	}
 	c.CAFile = CAFile

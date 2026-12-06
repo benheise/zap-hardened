@@ -12,11 +12,11 @@ Measured 2026-12-05 on amd64 with the scanners pinned in `ci/scan.sh`. Vulnerabi
 |---|---|---|
 | Base | Debian 12, 522 deb packages | Chainguard JRE (Wolfi), 44 apk packages |
 | Java | OpenJDK 17 | OpenJDK 27 (Chainguard's free `jre:latest`) |
-| Contents | Firefox ESR, Xvfb, x11vnc, xterm, gcc and make, Python and pip, Webswing, 54 add-ons | ZAP core and 10 pinned add-ons |
+| Contents | Firefox ESR, Xvfb, x11vnc, xterm, gcc and make, Python and pip, Webswing, 54 add-ons | ZAP core and 13 pinned add-ons |
 | Shell, package manager | bash, apt | none |
 | setuid/setgid files | 10 | 0 |
 | User | 1000, with a login shell | 65532 |
-| Size (uncompressed) | 3.49 GB | 549 MB |
+| Size (uncompressed) | 3.49 GB | 615 MB |
 | Trivy | 10 critical, 380 high | none critical or high (4 medium, 1 low) |
 | Grype | 20 critical, 193 high | none critical or high (5 medium, 1 low) |
 | Netty inside the network add-on (the proxy engine) | 4.1.134.Final: 1 critical and 8 high advisories with fixes, invisible to scanners | 4.1.141.Final |
@@ -29,10 +29,22 @@ Removed add-ons include every browser and webdriver (`selenium`, `webdriverlinux
 
 ## How it works
 
-- **Passive only.** ZAP runs headless with no breakpoints, so requests are never held. The passive scanner reads a copy of each message in the background. The pinned add-ons are the release and beta passive rules, Retire.js (vulnerable JavaScript libraries), alert filters, reports and WebSockets.
+- **Passive only.** ZAP runs headless with no breakpoints, so requests are never held. The passive scanner reads a copy of each message in the background, with the rule sets listed under [What it detects](#what-it-detects). The other pinned add-ons are alert filters, reports and WebSockets.
 - **HTTPS needs decryption.** To analyse HTTPS, ZAP terminates TLS and re-signs each site's certificate with its own root CA, which the browser must trust. Without that, ZAP sees only the hostname of each connection and passive rules have nothing to read. `ZAP_PASSTHROUGH` lists sites that are tunnelled untouched instead.
 - **One port.** 8090 is both the HTTP proxy and ZAP's API. Through the proxy, `http://zap/` (or `https://zap/`) reaches the API, whatever host it runs on.
 - **State in one volume** (`/home/zap`): the root CA and its private key, the API key, ZAP's settings, and the session database holding every request and response that went through the proxy.
+
+## What it detects
+
+| Rule set (add-on) | Finds |
+|---|---|
+| Passive rules, release (55) and beta (6) | Missing or weak security headers (CSP, HSTS, X-Content-Type-Options, anti-clickjacking, Permissions-Policy), cookie flags, version leaks in headers and pages, private IPs, suspicious comments, error and debug output, card numbers, mixed content, missing SRI, cross-domain scripts, reflected input in HTML attributes, script events and redirects, source code disclosure, and more |
+| Retire.js (`retire`) | JavaScript libraries with known vulnerabilities, by version |
+| Technology Detection (`wappalyzer`) | The frameworks, servers, CMSs, JavaScript libraries and CDNs each site uses, with versions where they can be read. One informational alert per technology, and a per-site list with a CPE for each through the API |
+| Image Location and Privacy Scanner (`imagelocationscanner`) | GPS coordinates, camera serial numbers, owner names and similar metadata left in served images |
+| Passive rules, alpha (`pscanrulesAlpha`) | Full Path Disclosure: server file paths in error responses. The add-on's other two rules, Base64 Disclosure (10094) and Fetch Metadata Request Headers (90005), are switched off at every start by `ZAP_PSCAN_DISABLE`: the first flags any long base64-looking string, the second checks the browser's own requests rather than the site |
+
+Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV.
 
 ## Deploy on a Raspberry Pi (Portainer)
 
@@ -79,6 +91,8 @@ From a tab in the proxied container (the API key goes in the query string here, 
 | Live HTML report (all alerts, with requests and evidence) | `https://zap/OTHER/core/other/htmlreport/?apikey=KEY` |
 | Alert counts by risk | `https://zap/JSON/alert/view/alertsSummary/?apikey=KEY` |
 | Alerts as JSON (paged) | `https://zap/JSON/alert/view/alerts/?start=0&count=100&apikey=KEY` |
+| Sites with detected technologies | `https://zap/JSON/wappalyzer/view/listSites/?apikey=KEY` |
+| Technologies on one site (name, version, category, CPE) | `https://zap/JSON/wappalyzer/view/listSite/?site=https://example.com&apikey=KEY` |
 | ZAP's API browser | `https://zap/UI/` |
 | Markdown and JSON reports | `https://zap/OTHER/core/other/mdreport/?apikey=KEY`, `.../jsonreport/...` |
 
@@ -101,6 +115,7 @@ The API refuses requests without the key, and requests from clients outside `ZAP
 | `ZAP_API_KEY_FILE` | unset | Read the key from a file instead (a Docker secret, for example). |
 | `ZAP_API_ALLOW` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Who may use the API: IPv4 addresses or CIDR ranges, IPv6 addresses, hostnames, `re:<regex>`. `127.0.0.1`, `localhost` and `zap` are always added. A pattern that matches everything is refused. The proxy is not restricted by this. |
 | `ZAP_PASSTHROUGH` | empty | Sites not to decrypt. A domain covers itself and its subdomains on any port; `re:<regex>` is matched against `host:port`. Separate entries with commas or spaces. |
+| `ZAP_PSCAN_DISABLE` | `10094,90005` | Passive rule IDs to switch off at every start (commas or spaces). Empty switches nothing off; rules already off stay off until re-enabled through the API (`/JSON/pscan/action/enableScanners/?ids=...`). Rule IDs are listed by `/JSON/pscan/view/scanners/`. Technology Detection isn't in that list; to drop it, remove it from `addons.lock` and rebuild. |
 | `ZAP_SESSION` | `passive` | Name of the persistent session in `/home/zap/session`. `none` gives a fresh, temporary session on every start. |
 | `ZAP_STOP_TIMEOUT` | `45` | Seconds to wait for ZAP's API shutdown before signalling it. Keep the stack's `stop_grace_period` above this. |
 | `ZAP_CA_DAYS` | `1825` | Validity of a newly generated root CA. |
@@ -200,6 +215,7 @@ The smoke test (`ci/smoke-test.sh`) needs no internet. It starts a local target 
 - the root CA export, and that ZAP serves the same CA;
 - proxying: HTTP; HTTPS intercepted and trusted through the exported CA; HTTP/2 fallback; a pass-through host left untouched;
 - passive alerts on HTTP and on decrypted HTTPS (including the Retire.js finding), no alerts for the pass-through host, and the HTML report;
+- the added rule sets: Technology Detection names jQuery and WordPress and its API lists jQuery 1.8.1, the image scanner flags a JPEG carrying GPS Exif data (built by the target at start), Full Path Disclosure flags an error page, and the two rules switched off by default stay quiet;
 - a clean `docker stop` (exit 0 through ZAP's API shutdown);
 - restarts: the same API key, CA and alerts after a restart, and the same CA after `docker kill`;
 - that the launcher refuses to start on bad configuration.
@@ -253,7 +269,9 @@ The scanners run as digest-pinned containers, so local results match CI.
 
 - **Java version floats.** Chainguard's free tier offers only `jre:latest`, currently OpenJDK 27, a non-LTS release; it moves to each new Java release. ZAP 2.17 requires Java 17 or later and runs cleanly on 27, but a future JDK could break it. The weekly rebuild's smoke test would fail before anything is published.
 - **The Netty replacement is a deviation from upstream.** The network add-on runs with Netty modules it wasn't released with. They are patch releases of the same 4.1 line, and the smoke test exercises HTTP, HTTPS interception and pass-through through them, but report problems here first, not to ZAP.
-- **Not yet run on the Pi.** The image was built and fully smoke-tested on amd64. The arm64 image was built too (same files, arm64 binaries), but not run, because the build host had no arm64 emulation. CI builds and smoke-tests arm64 on a native runner before anything is published.
+- **Not yet run on the Pi itself.** CI builds and smoke-tests arm64 on a native GitHub runner before anything is published, and that passed from the first run; a run on the Pi is still to come.
+- **Technology Detection costs CPU and memory.** It matches thousands of fingerprints against every response. Measured on amd64 with the container held to one CPU: 600 responses took the passive scanner 19 s to clear instead of 8 s, and memory in use rose from 450 MiB to 1.1 GiB under a 2 GB limit (850 MiB under 1 GB). A Pi 5 core is slower, so expect the queue to lag behind heavy browsing and catch up between pages; `zap-launcher healthcheck` shows its length.
+- **Technology Detection's fingerprints are GPL-3.0.** The add-on (Apache-2.0) ships fingerprint data from [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer), licensed GPL-3.0; the image carries it unmodified inside the add-on.
 - **Remaining findings** (none fixable at HIGH or above): `alsa-lib` in the Chainguard base (3 medium, no fix); `commons-lang` 2.6, `commons-configuration` 1.10 and `json-lib` 2.4 in ZAP's core libraries (no fix); `commons-httpclient` 3.1 in ZAP core (fixed only in the 4.x rewrite); `ognl` 3.3.4 inside the reports add-on (medium, fixed in 3.4.13). They are reported in every scan and gated only if they become HIGH or CRITICAL with a fix.
 - **The HTML report endpoints** (`/OTHER/core/other/htmlreport/` and friends) are ZAP's older built-in reports. The newer `reports` add-on writes files inside the container instead of serving them, so the old endpoints are the convenient live view.
 - **`ZAP_API_ALLOW` covers IPv4 ranges only.** IPv6 clients need exact addresses or `re:` entries; Docker's default bridge is IPv4.

@@ -247,3 +247,18 @@ func TestSessionArgs(t *testing.T) {
 		t.Errorf("missing session should be created, got %v", a)
 	}
 }
+
+func TestParseRuleIDs(t *testing.T) {
+	ids, err := ParseRuleIDs("10094, 90005 10094")
+	if err != nil || len(ids) != 2 || ids[0] != 10094 || ids[1] != 90005 {
+		t.Fatalf("got %v %v", ids, err)
+	}
+	if ids, err := ParseRuleIDs(""); err != nil || len(ids) != 0 {
+		t.Fatalf("empty list: %v %v", ids, err)
+	}
+	for _, bad := range []string{"abc", "0", "-5", "10094;90005"} {
+		if _, err := ParseRuleIDs(bad); err == nil {
+			t.Errorf("ParseRuleIDs(%q) should fail", bad)
+		}
+	}
+}

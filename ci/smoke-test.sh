@@ -118,6 +118,8 @@ check "ZAP serves the same CA as the volume" test "$served" = "$(openssl x509 -i
 # --- proxying -----------------------------------------------------------------
 check "HTTP through the proxy" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/")" = 200
 check "HTTP (script) through the proxy" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/js/jquery-1.8.1.min.js")" = 200
+check "HTTP (image) through the proxy" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/img/photo.jpg")" = 200
+check "HTTP (error page) through the proxy" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/error")" = 500
 https=$(pcurl --cacert "$tmp/ca.crt" -o /dev/null -w '%{http_code} %{ssl_verify_result}' "https://$target:8443/" || true)
 check "HTTPS intercepted and trusted via the exported CA (status, verify: $https)" test "$https" = "200 0"
 issuer=$(pcurl --cacert "$tmp/ca.crt" -v -o /dev/null "https://$target:8443/" 2>&1 | sed -n 's/^\*  issuer: //p')
@@ -137,6 +139,14 @@ ids=$(jq -r '[.alerts[].pluginId] | unique | join(",")' "$tmp/alerts.json")
 for want in 10021 10010 10036 10037 10003; do
   check "passive rule $want raised an alert (HTTP)" bash -c 'jq -e --arg p "$2" ".alerts[] | select(.pluginId == \$p and (.url | startswith(\"http://\")))" "$1" >/dev/null' _ "$tmp/alerts.json" "$want"
 done
+check "Technology Detection identified jQuery and WordPress (10004)" bash -c 'jq -e "[.alerts[] | select(.pluginId == \"10004\") | .alert] | (any(test(\"jQuery\")) and any(test(\"WordPress\")))" "$1" >/dev/null' _ "$tmp/alerts.json"
+check "Image Location and Privacy Scanner flagged the GPS photo (10103)" bash -c 'jq -e ".alerts[] | select(.pluginId == \"10103\" and (.url | endswith(\"/img/photo.jpg\")))" "$1" >/dev/null' _ "$tmp/alerts.json"
+check "Full Path Disclosure flagged the error page (110009)" bash -c 'jq -e ".alerts[] | select(.pluginId == \"110009\" and (.url | endswith(\"/error\")))" "$1" >/dev/null' _ "$tmp/alerts.json"
+check "rules disabled by default raised nothing (10094 Base64, 90005 Fetch Metadata)" bash -c '! jq -e ".alerts[] | select(.pluginId == \"10094\" or .pluginId == \"90005\")" "$1" >/dev/null' _ "$tmp/alerts.json"
+api /JSON/pscan/view/scanners/ > "$tmp/scanners.json"
+check "rule states: 10094 and 90005 off, 110009 and 10103 on" bash -c 'jq -e "[.scanners[] | select(.id == \"10094\" or .id == \"90005\") | .enabled] == [\"false\",\"false\"] and ([.scanners[] | select(.id == \"110009\" or .id == \"10103\") | .enabled] | length == 2 and all(. == \"true\"))" "$1" >/dev/null' _ "$tmp/scanners.json"
+tech=$(api "/JSON/wappalyzer/view/listSite/?site=http://$target:8080" | jq -r '.[][] | select(.name == "jQuery") | .version')
+check "Technology Detection API lists jQuery $tech for the site" test "$tech" = "1.8.1"
 check "passive rules ran on decrypted HTTPS (10035 HSTS missing)" bash -c 'jq -e ".alerts[] | select(.pluginId == \"10035\" and (.url | contains(\":8443\")))" "$1" >/dev/null' _ "$tmp/alerts.json"
 check "no alerts for the pass-through host" bash -c '! jq -e ".alerts[] | select(.url | contains(\":9443\"))" "$1" >/dev/null' _ "$tmp/alerts.json"
 echo "      alert rule IDs: $ids"
@@ -176,13 +186,14 @@ docker stop -t 60 "$main" >/dev/null
 # --- run B: explicit key, allowlist that excludes the test client --------------
 bkey="smoke-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 docker run -d --name "$main-b" "${hardened[@]}" --network "$net" -p 127.0.0.1::8090 \
-  -e ZAP_API_KEY="$bkey" -e ZAP_API_ALLOW="203.0.113.0/24" -v "$vol-b:/home/zap" "$image" >/dev/null
+  -e ZAP_API_KEY="$bkey" -e ZAP_API_ALLOW="203.0.113.0/24" -e ZAP_PSCAN_DISABLE= -v "$vol-b:/home/zap" "$image" >/dev/null
 if wait_healthy "$main-b"; then
   port=$(docker port "$main-b" 8090/tcp | head -1 | sed 's/.*://')
   denied=$(pcurl -H "X-ZAP-API-Key: $bkey" -o /dev/null -w '%{http_code}' http://zap/JSON/core/view/version/ 2>/dev/null || true)
   check "API refused for a client outside ZAP_API_ALLOW, even with the key (got '$denied')" test "$denied" != 200
   check "proxying still works for that client" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/")" = 200
   check "healthcheck (loopback) still passes" bash -c 'docker exec "$1" /usr/bin/zap-launcher healthcheck >/dev/null' _ "$main-b"
+  check "an empty ZAP_PSCAN_DISABLE leaves every rule on (launcher log)" bash -c '! docker logs "$1" 2>&1 | grep -q "passive rules disabled"' _ "$main-b"
   check "no generated key file when ZAP_API_KEY is set" bash -c '! docker run --rm -u 65532 --entrypoint /bin/sh -v "$1:/h" "$2" -c "test -e /h/api-key"' _ "$vol-b" "$helper"
 else
   fail "run B not healthy"; docker logs --tail 30 "$main-b" || true
@@ -211,6 +222,7 @@ refuses() { # description, expected log text, docker run options... [-- containe
 refuses "API key shorter than 16 characters" "at least 16" "${hardened[@]}" -e ZAP_API_KEY=short
 refuses "allowlist that matches every address" "every address" "${hardened[@]}" -e ZAP_API_ALLOW='re:.*'
 refuses "extra argument that disables the API key" "set by the launcher" "${hardened[@]}" -- run -config api.disablekey=true
+refuses "ZAP_PSCAN_DISABLE that is not a list of rule IDs" "not a passive rule ID" "${hardened[@]}" -e ZAP_PSCAN_DISABLE=base64
 refuses "read-only root without a tmpfs on /tmp" "not writable" --read-only --cap-drop ALL --security-opt no-new-privileges
 
 echo
