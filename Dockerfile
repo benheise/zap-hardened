@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 #
-# OWASP ZAP as a passive-scanning HTTP(S) proxy (daemon mode, no UI) on the
-# free Chainguard JRE. No shell, no package manager, non-root. The only
+# OWASP ZAP as a passive-scanning HTTP(S) proxy (daemon mode, no UI) on a
+# headless LTS OpenJDK from Wolfi packages. No shell, no package manager,
+# non-root. The only
 # add-ons are the ones pinned in addons.lock: proxy, passive scan rules
 # (release, beta, alpha), Retire.js, Technology Detection, the image location
 # and privacy scanner, reports, alert filters and WebSockets. No browsers,
@@ -14,9 +15,12 @@
 # Only the build stages run commands, and they run on the build platform, so
 # an arm64 image builds on amd64 (and the reverse) without emulation.
 
+# CI passes both images by the digest it resolved and verified with cosign
+# (ci/resolve-bases.sh). The runtime is not an image: it is assembled from
+# signed Wolfi packages in the "runtime" stage, on an LTS JDK.
 ARG GO_IMAGE=cgr.dev/chainguard/go:latest
 ARG WOLFI_BASE=cgr.dev/chainguard/wolfi-base:latest
-ARG RUNTIME_BASE=cgr.dev/chainguard/jre:latest
+ARG JDK_MAJOR=25
 
 # ZAP release; the SHA-256 is the one published in ZapVersions.xml.
 ARG ZAP_VERSION=2.17.1
@@ -120,23 +124,58 @@ RUN --mount=type=secret,id=ca,required=false \
     else echo "WARNING: govulncheck gate disabled"; fi
 
 # ------------------------------------------------------------------------------
-FROM ${RUNTIME_BASE}
-ARG ZAP_VERSION
+# Runtime root filesystem: Wolfi packages for the target architecture, on an
+# LTS JDK (headless). apk checks every package signature against the Wolfi
+# keys shipped in wolfi-base; --no-scripts means nothing from the target
+# architecture runs here, so this stage works without emulation too.
+FROM --platform=$BUILDPLATFORM ${WOLFI_BASE} AS runtime
+ARG TARGETARCH JDK_MAJOR
+SHELL ["/bin/ash", "-o", "pipefail", "-c"]
+# hadolint ignore=DL3018
+RUN --mount=type=secret,id=ca,required=false \
+    set -eu; \
+    if [ -s /run/secrets/ca ]; then cat /run/secrets/ca >> /etc/ssl/certs/ca-certificates.crt; fi; \
+    case "${TARGETARCH}" in amd64) arch=x86_64 ;; arm64) arch=aarch64 ;; \
+      *) echo "unsupported architecture ${TARGETARCH}" >&2; exit 1 ;; esac; \
+    apk add --root /rootfs --initdb --arch "$arch" --no-scripts --no-cache \
+      --keys-dir /etc/apk/keys --repositories-file /etc/apk/repositories \
+      wolfi-baselayout ca-certificates-bundle java-cacerts \
+      "openjdk-${JDK_MAJOR}-jre-headless" "openjdk-${JDK_MAJOR}-default-jvm-headless"; \
+    grep -q '^nonroot:' /rootfs/etc/passwd || \
+      echo 'nonroot:x:65532:65532:nonroot:/home/nonroot:/sbin/nologin' >> /rootfs/etc/passwd; \
+    grep -q '^nonroot:' /rootfs/etc/group || echo 'nonroot:x:65532:' >> /rootfs/etc/group; \
+    test -x /rootfs/usr/lib/jvm/default-jvm/bin/java; \
+    test -s /rootfs/etc/ssl/certs/ca-certificates.crt; \
+    ln -sf ../lib/jvm/default-jvm/bin/java /rootfs/usr/bin/java; \
+    rm -rf /rootfs/etc/apk/keys /rootfs/var/cache/apk; \
+    awk '/^P:/ {p=$0} /^V:/ {print substr(p,3) " " substr($0,3)}' /rootfs/lib/apk/db/installed | \
+      grep -E '^(openjdk|java-cacerts|ca-certificates|glibc )'
+
+# ------------------------------------------------------------------------------
+FROM scratch
+ARG ZAP_VERSION JDK_MAJOR GO_IMAGE WOLFI_BASE
+COPY --link --from=runtime /rootfs/ /
 COPY --link --from=zap /out/zap /zap
 COPY --link --from=zap --chown=65532:65532 /out/home/ /home/
 COPY --link --from=launcher /out/zap-launcher /usr/bin/zap-launcher
 
 ENV HOME=/home/zap \
+    PATH=/usr/sbin:/usr/bin:/sbin:/bin \
+    JAVA_HOME=/usr/lib/jvm/default-jvm \
+    SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     ZAP_VERSION=${ZAP_VERSION} \
     IS_CONTAINERIZED=true \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 
+# The build images are recorded by the digest CI resolved and verified.
 LABEL org.opencontainers.image.title="zap-hardened" \
-      org.opencontainers.image.description="OWASP ZAP passive-scanning proxy (daemon mode) on Chainguard JRE (non-root, no shell)" \
-      org.opencontainers.image.base.name="cgr.dev/chainguard/jre:latest" \
+      org.opencontainers.image.description="OWASP ZAP passive-scanning proxy (daemon mode) on Wolfi OpenJDK ${JDK_MAJOR} (non-root, no shell)" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      dev.zap-hardened.zap.version="${ZAP_VERSION}"
+      dev.zap-hardened.zap.version="${ZAP_VERSION}" \
+      dev.zap-hardened.jdk.major="${JDK_MAJOR}" \
+      dev.zap-hardened.build.wolfi-base="${WOLFI_BASE}" \
+      dev.zap-hardened.build.go="${GO_IMAGE}"
 
 USER 65532:65532
 WORKDIR /home/zap

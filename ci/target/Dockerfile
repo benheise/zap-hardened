@@ -10,5 +10,5 @@ RUN go vet ./... && go build -trimpath -ldflags="-s -w" -o /out/target .
 
 FROM ${STATIC_IMAGE}
 COPY --from=build /out/target /target
-EXPOSE 8080 8443 9443
+EXPOSE 8080 8443 8444 8445 8446 9443
 ENTRYPOINT ["/target"]

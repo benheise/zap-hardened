@@ -1,16 +1,23 @@
 # Build, test, scan and publish the zap-hardened image.
 #
 # Pull requests: build both platforms on native runners, smoke-test them
-# against a local target (proxying, TLS interception, passive alerts, restart
-# persistence, fail-closed configuration), scan, and apply the vulnerability
-# gate. Nothing is pushed.
+# against a local target (proxying, TLS interception, the egress guard,
+# passive alerts, restart persistence, session rotation, fail-closed
+# configuration), scan, and apply the vulnerability gate. Nothing is pushed.
+#
+# Every build first resolves the build images to digests and verifies their
+# Chainguard signatures (ci/resolve-bases.sh), then builds from exactly those
+# digests. The runtime comes from signed Wolfi packages (see the Dockerfile).
 #
 # Main branch (push, weekly schedule, manual run): the same, from a fresh
 # no-cache build. Each platform is pushed by digest only (no tag), tested and
-# scanned as pulled from the registry. Then the publish job creates the index,
-# signs it keylessly, attests each platform's SBOM and vulnerability report,
-# adds build provenance, verifies all of it the way a consumer would, and only
-# then moves the tags: latest, zap-<version>, <YYYY-MM-DD>, sha-<commit>.
+# scanned as pulled from the registry. The publish job runs in the "release"
+# environment: with a required reviewer set there (Settings > Environments),
+# nothing is signed or tagged until that person approves the run. It then
+# creates the index, signs it keylessly, attests each platform's SBOM and
+# vulnerability report, adds build provenance, verifies all of it the way a
+# consumer would, and only then moves the tags: latest, zap-<version>,
+# <YYYY-MM-DD>, sha-<commit>.
 name: build
 
 on:
@@ -19,7 +26,7 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   schedule:
-    # Weekly rebuild to pick up fixes in the Chainguard JRE and build images.
+    # Weekly rebuild to pick up fixes in the Wolfi packages and build images.
     - cron: "23 5 * * 1"
   workflow_dispatch:
 
@@ -105,6 +112,19 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.4
+
+      - name: Resolve and verify base images
+        id: bases
+        run: |
+          {
+            echo "args<<EOF"
+            ci/resolve-bases.sh
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Log in to GHCR
         if: env.PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -126,6 +146,7 @@ jobs:
           no-cache: true
           provenance: false
           sbom: false
+          build-args: ${{ steps.bases.outputs.args }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -141,6 +162,7 @@ jobs:
           pull: true
           provenance: false
           sbom: false
+          build-args: ${{ steps.bases.outputs.args }}
           cache-from: type=gha,scope=build-${{ matrix.arch }}
           load: true
           tags: zap-hardened:ci
@@ -234,6 +256,10 @@ jobs:
   publish:
     name: Sign, attest and publish
     needs: build
+    # Add a required reviewer to this environment so a merge alone cannot
+    # publish a signed image. Keyless signing is unaffected: the certificate
+    # identity is the workflow file and ref, not the environment.
+    environment: release
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -16,7 +16,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -67,12 +69,18 @@ func Healthcheck() int {
 		fmt.Println("unhealthy:", err)
 		return 1
 	}
+	secure, _ := boolEnv("ZAP_API_HTTPS", true)
+	api, err := NewAPI(key, secure)
+	if err != nil {
+		fmt.Println("unhealthy:", err)
+		return 1
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	var v struct {
 		Version string `json:"version"`
 	}
-	body, err := apiGet(ctx, key, "/JSON/core/view/version/")
+	body, err := api.Get(ctx, "/JSON/core/view/version/")
 	if err == nil {
 		err = json.Unmarshal(body, &v)
 	}
@@ -84,8 +92,23 @@ func Healthcheck() int {
 		RecordsToScan string `json:"recordsToScan"`
 	}
 	queue := "?"
-	if body, err := apiGet(ctx, key, "/JSON/pscan/view/recordsToScan/"); err == nil && json.Unmarshal(body, &q) == nil {
+	if body, err := api.Get(ctx, "/JSON/pscan/view/recordsToScan/"); err == nil && json.Unmarshal(body, &q) == nil {
 		queue = q.RecordsToScan
+	}
+	guardNote := "egress guard off"
+	if on, _ := boolEnv("ZAP_EGRESS_GUARD", true); on {
+		addr, err := os.ReadFile(GuardAddrFile)
+		if err != nil {
+			fmt.Println("unhealthy: egress guard address unknown:", err)
+			return 1
+		}
+		conn, err := net.DialTimeout("tcp", strings.TrimSpace(string(addr)), 2*time.Second)
+		if err != nil {
+			fmt.Println("unhealthy: egress guard not listening:", err)
+			return 1
+		}
+		conn.Close()
+		guardNote = "egress guard up"
 	}
 	caNote := "root CA unknown"
 	if ca, err := LoadPublicCA(); err == nil {
@@ -96,6 +119,6 @@ func Healthcheck() int {
 		}
 		caNote = fmt.Sprintf("root CA expires %s (%d days)", ca.Cert.NotAfter.Format(time.DateOnly), ca.DaysLeft(now))
 	}
-	fmt.Printf("healthy: ZAP %s, passive scan queue %s, %s\n", v.Version, queue, caNote)
+	fmt.Printf("healthy: ZAP %s, passive scan queue %s, %s, %s\n", v.Version, queue, guardNote, caNote)
 	return 0
 }

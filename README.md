@@ -2,23 +2,26 @@
 
 [OWASP ZAP](https://www.zaproxy.org/) as a passive-scanning HTTP(S) proxy for a home network, built for a Raspberry Pi 5 (arm64) and amd64. Point a browser, or one Firefox container, at it: traffic flows straight through with no interception prompts, ZAP's passive rules analyse every request and response, and the detections are available from ZAP's API and a live HTML report.
 
-The image runs ZAP in daemon mode on Chainguard's free JRE image. It has no shell and no package manager, runs as UID 65532, and works with a read-only root filesystem, all capabilities dropped and `no-new-privileges`. A small Go launcher (`zap-launcher`) is PID 1. It gives ZAP a root CA and session that survive restarts, and turns `docker stop` into a clean ZAP shutdown.
+The image runs ZAP in daemon mode on a headless OpenJDK 25 (LTS) assembled from signed Wolfi packages. It has no shell and no package manager, runs as UID 65532, and works with a read-only root filesystem, all capabilities dropped and `no-new-privileges`. A small Go launcher (`zap-launcher`) is PID 1. It gives ZAP a root CA and session that survive restarts, turns `docker stop` into a clean ZAP shutdown, and runs an **egress guard** that ZAP sends all its traffic through: the guard verifies every site's certificate, which ZAP itself does not, and caps response sizes so no page can exhaust ZAP's memory.
 
 ## What's different from `zaproxy/zap-stable`
 
-Measured 2026-12-05 on amd64 with the scanners pinned in `ci/scan.sh`. Vulnerability counts change with the scanner databases; every CI run publishes its own.
+Measured 2026-12-06 on amd64 with the scanners pinned in `ci/scan.sh`. Vulnerability counts change with the scanner databases; every CI run publishes its own.
 
 | | `zaproxy/zap-stable:latest` (ZAP 2.17.1) | zap-hardened (ZAP 2.17.1) |
 |---|---|---|
-| Base | Debian 12, 522 deb packages | Chainguard JRE (Wolfi), 44 apk packages |
-| Java | OpenJDK 17 | OpenJDK 27 (Chainguard's free `jre:latest`) |
+| Base | Debian 12, 522 deb packages | Wolfi packages only, 29 apk packages |
+| Java | OpenJDK 17 | OpenJDK 25 (LTS), headless |
 | Contents | Firefox ESR, Xvfb, x11vnc, xterm, gcc and make, Python and pip, Webswing, 54 add-ons | ZAP core and 13 pinned add-ons |
 | Shell, package manager | bash, apt | none |
 | setuid/setgid files | 10 | 0 |
 | User | 1000, with a login shell | 65532 |
-| Size (uncompressed) | 3.49 GB | 615 MB |
+| Size (uncompressed) | 3.49 GB | 558 MB |
 | Trivy | 10 critical, 380 high | none critical or high (4 medium, 1 low) |
-| Grype | 20 critical, 193 high | none critical or high (5 medium, 1 low) |
+| Grype | 20 critical, 193 high | none critical or high (2 medium, 1 low) |
+| Certificates of the sites it connects to | not checked (CVE-2022-27820): an expired, self-signed or wrong-host certificate reaches the browser re-signed, with a padlock | verified by the egress guard; a bad certificate becomes a 502 page that says why |
+| A 1 MB gzip response that decodes to 1 GiB | exhausts the heap and ZAP exits | cut off at 32 MiB; ZAP stays up |
+| API | plain HTTP | HTTPS only (`https://zap/`) |
 | Netty inside the network add-on (the proxy engine) | 4.1.134.Final: 1 critical and 8 high advisories with fixes, invisible to scanners | 4.1.141.Final |
 | Root CA after `docker stop` | regenerated, unless ZAP happened to shut down cleanly; every browser must re-import it | kept |
 | Captured traffic and alerts after a restart | gone (new session each start) | kept (named session in the volume) |
@@ -31,7 +34,8 @@ Removed add-ons include every browser and webdriver (`selenium`, `webdriverlinux
 
 - **Passive only.** ZAP runs headless with no breakpoints, so requests are never held. The passive scanner reads a copy of each message in the background, with the rule sets listed under [What it detects](#what-it-detects). The other pinned add-ons are alert filters, reports and WebSockets.
 - **HTTPS needs decryption.** To analyse HTTPS, ZAP terminates TLS and re-signs each site's certificate with its own root CA, which the browser must trust. Without that, ZAP sees only the hostname of each connection and passive rules have nothing to read. `ZAP_PASSTHROUGH` lists sites that are tunnelled untouched instead.
-- **One port.** 8090 is both the HTTP proxy and ZAP's API. Through the proxy, `http://zap/` (or `https://zap/`) reaches the API, whatever host it runs on.
+- **Egress guard.** ZAP's own client accepts any certificate. The launcher therefore starts a small forward proxy on loopback and makes it ZAP's upstream proxy, so everything ZAP fetches goes through it. It checks each site's certificate chain, expiry and hostname against the system roots (plus `ZAP_TLS_CA_FILE`). It caps each response at `ZAP_MAX_RESPONSE_MB` after decoding, and all responses in flight at `ZAP_MAX_INFLIGHT_MB`. It asks sites for gzip only, decodes it, and refuses encodings it can't decode. It also drops hop-by-hop headers and uses HTTP/2 where the site offers it. See [Egress guard](#egress-guard).
+- **One port.** 8090 is both the HTTP proxy and ZAP's API. Through the proxy, `https://zap/` reaches the API, whatever host it runs on. The API answers over HTTPS only, so the key never crosses the network in plaintext.
 - **State in one volume** (`/home/zap`): the root CA and its private key, the API key, ZAP's settings, and the session database holding every request and response that went through the proxy.
 
 ## What it detects
@@ -46,6 +50,36 @@ Removed add-ons include every browser and webdriver (`selenium`, `webdriverlinux
 
 Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV.
 
+## Egress guard
+
+What a browser in the proxied container sees when a site's certificate is bad:
+
+```text
+zap-hardened egress guard: https://expired.example was not fetched.
+
+certificate verification failed: x509: certificate has expired or is not yet valid: ...
+```
+
+The page comes back as a 502, and the launcher logs the scheme and host only (paths and queries can carry tokens). Sites you deliberately reach with certificates that won't verify:
+
+- **An internal CA** (a homelab PKI): mount its certificate read-only and set `ZAP_TLS_CA_FILE` to it.
+- **Lab devices with self-signed certificates** (Portainer, a NAS, a router): list them in `ZAP_TLS_SKIP_VERIFY`. A domain covers its subdomains; an IP address matches exactly. The launcher logs how many rules skip verification, and refuses a pattern that matches everything.
+
+Size limits, measured in this repository's tests:
+
+- **Without the guard:** at a 2 GB limit, a 1 MB gzip response that decodes to 1 GiB exhausted ZAP's memory. So did two concurrent 400 MB downloads.
+- **With the guard at 2 GB:** ZAP stayed up through three gzip bombs, eight concurrent bombs and 24 concurrent 30 MB downloads (peak 1.75 GiB).
+- **With the guard at 1 GB:** the same tests passed, with a peak of 945 MiB.
+
+Under such a flood, some requests fail rather than ZAP: responses beyond the in-flight budget wait, and ZAP's own 20-second upstream timeout drops the ones that wait too long.
+
+- **Responses with a known length over the cap** get a clean 502 that names the limit.
+- **Responses of unknown length** (chunked, or gzip decoded on the fly) are cut off at the cap instead.
+
+Fetch large files outside the proxied container; ZAP buffers every response in memory to scan it.
+
+The guard does not restrict where ZAP may connect: anything the Pi can reach, the proxy can reach. `ZAP_EGRESS_GUARD=false` turns the guard off. The launcher then warns at every start, and ZAP is back to accepting any certificate.
+
 ## Deploy on a Raspberry Pi (Portainer)
 
 1. Verify the published image and note its index digest (see [Verifying an image](#verifying-an-image)):
@@ -55,13 +89,13 @@ Server-side version findings (rule 20020) and Retire.js tie versions to known vu
    ```
 
 2. In Portainer: Stacks > Add stack > name `zap` > Web editor. Paste `deploy/portainer-stack.yml` and replace `REPLACE_WITH_VERIFIED_INDEX_DIGEST` with the digest (`sha256:...` included once, after the `@`).
-3. Optional: under *Environment variables*, add `ZAP_API_KEY` (16 or more characters: letters, digits, `.` `_` `~` `-`; for example `openssl rand -hex 32`). Without it, the first start generates one.
-4. Set `ZAP_PASSTHROUGH` for anything you never want decrypted (banking, health, work SSO). Deploy the stack.
-5. First start takes 15 to 30 seconds longer than later ones: the launcher has ZAP generate a root CA (valid 5 years) and stores it in the volume. Then:
+3. Set `ZAP_API_ALLOW` to your LAN, `ZAP_PASSTHROUGH` for anything you never want decrypted or recorded (banking, health, work SSO), and `ZAP_TLS_SKIP_VERIFY` or `ZAP_TLS_CA_FILE` for internal sites whose certificates won't verify. Leave `ZAP_API_KEY` unset: Portainer and `docker inspect` show environment variables to anyone who can see the container, so the first start generates a key in the volume instead.
+4. Deploy the stack.
+5. First start takes 15 to 30 seconds longer than later ones: the launcher has ZAP generate a root CA (valid 2 years) and stores it in the volume. Then:
 
    ```sh
-   docker exec zap zap-launcher healthcheck   # healthy: ZAP 2.17.1, passive scan queue 0, root CA expires ...
-   docker exec zap zap-launcher api-key       # if you didn't set one
+   docker exec zap zap-launcher healthcheck   # healthy: ZAP 2.17.1, passive scan queue 0, egress guard up, root CA expires ...
+   docker exec zap zap-launcher api-key
    docker exec zap zap-launcher ca > zap-root-ca.crt
    ```
 
@@ -69,11 +103,18 @@ The stack publishes 8090 on every interface of the Pi. The proxy has no authenti
 
 To update: verify the new digest, paste it into the stack's Editor tab, and Update the stack. The volume keeps the CA, so browsers keep trusting the proxy.
 
+**Upgrading from an image before the egress guard (2026-12-06):**
+
+- **API URLs:** they move from `http://zap/` to `https://zap/`.
+- **Session:** a weekly session starts (`passive-2026-W49`, and so on). The old `passive` session stays in the volume untouched, and the launcher logs that it is there. Set `ZAP_SESSION_ROTATE=off` to keep using it instead.
+- **Internal sites with self-signed certificates** now get the guard's 502 page until you list them in `ZAP_TLS_SKIP_VERIFY`.
+- **The existing root CA** keeps its validity; the 2-year default applies only to a newly generated one.
+
 ## Set up Firefox
 
 **Route one container through the proxy.** In Multi-Account Containers, open the container's settings, choose *Advanced proxy settings*, and enter `http://<pi-address>:8090`. The field accepts `http`, `https`, `socks` and `socks4` URLs; ZAP is an HTTP proxy, so use `http://`. Traffic from other containers goes direct. If the built-in field gives you trouble, the "Container proxy" extension does the same job.
 
-**Trust the root CA.** Firefox > Settings > Privacy & Security > Certificates > View Certificates > Authorities > Import `zap-root-ca.crt`, and tick *Trust this CA to identify websites*. You can also open `http://zap/` in a tab of the proxied container and use the *ZAP Root CA certificate* link there.
+**Trust the root CA.** Firefox > Settings > Privacy & Security > Certificates > View Certificates > Authorities > Import `zap-root-ca.crt`, and tick *Trust this CA to identify websites*. (The API, including its CA link, is HTTPS-only, so import the file first; `https://zap/` works once the CA is trusted.)
 
 Two consequences to accept knowingly:
 
@@ -84,7 +125,7 @@ Firefox talks HTTP/1.1 to ZAP (ZAP doesn't offer HTTP/2 to clients); sites behav
 
 ## Viewing detections
 
-From a tab in the proxied container (the API key goes in the query string here, so it ends up in that container's history):
+From a tab in the proxied container (the API key goes in the query string here, so it ends up in that container's history; it never crosses the network in plaintext, because the API is HTTPS-only):
 
 | What | URL |
 |---|---|
@@ -99,34 +140,51 @@ From a tab in the proxied container (the API key goes in the query string here, 
 From a shell, through the proxy, with the key in a header:
 
 ```sh
-curl -s -x http://<pi>:8090 -H "X-ZAP-API-Key: $KEY" http://zap/JSON/alert/view/alertsSummary/
-curl -s -x http://<pi>:8090 -H "X-ZAP-API-Key: $KEY" http://zap/OTHER/core/other/jsonreport/ > zap-report.json
+curl -s -x http://<pi>:8090 --cacert zap-root-ca.crt -H "X-ZAP-API-Key: $KEY" https://zap/JSON/alert/view/alertsSummary/
+curl -s -x http://<pi>:8090 --cacert zap-root-ca.crt -H "X-ZAP-API-Key: $KEY" https://zap/OTHER/core/other/jsonreport/ > zap-report.json
 ```
 
 To feed a SIEM (an EFK stack, for example), poll `/JSON/alert/view/alerts/` on a timer and index the JSON.
 
-The API refuses requests without the key, and requests from clients outside `ZAP_API_ALLOW`, by closing the connection (curl reports an empty reply). ZAP checks the client address and, for direct requests, the Host header against that list.
+The API refuses requests without the key, plaintext requests, and requests from clients outside `ZAP_API_ALLOW`, by closing the connection (curl reports an empty reply). ZAP checks the client address and, for direct requests, the Host header against that list.
 
 ## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ZAP_API_KEY` | unset | API key. If neither this nor `ZAP_API_KEY_FILE` is set, the first start generates a 64-character key in `/home/zap/api-key` (`docker exec zap zap-launcher api-key` prints it). |
+| `ZAP_API_KEY` | unset | API key. If neither this nor `ZAP_API_KEY_FILE` is set, the first start generates a 64-character key in `/home/zap/api-key` (`docker exec zap zap-launcher api-key` prints it). Prefer that, or `ZAP_API_KEY_FILE`: an environment variable is visible to anyone who can inspect the container, and the launcher warns when the key comes from one. |
 | `ZAP_API_KEY_FILE` | unset | Read the key from a file instead (a Docker secret, for example). |
-| `ZAP_API_ALLOW` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Who may use the API: IPv4 addresses or CIDR ranges, IPv6 addresses, hostnames, `re:<regex>`. `127.0.0.1`, `localhost` and `zap` are always added. A pattern that matches everything is refused. The proxy is not restricted by this. |
-| `ZAP_PASSTHROUGH` | empty | Sites not to decrypt. A domain covers itself and its subdomains on any port; `re:<regex>` is matched against `host:port`. Separate entries with commas or spaces. |
+| `ZAP_API_ALLOW` | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` | Who may use the API: IPv4 addresses or CIDR ranges, IPv6 addresses, hostnames, `re:<regex>`. `127.0.0.1`, `localhost` and `zap` are always added. A pattern that matches everything is refused. The proxy is not restricted by this. Left unset, the launcher warns: the default includes every Docker network. |
+| `ZAP_API_HTTPS` | `true` | The API answers over HTTPS only (ZAP's `api.secure`); the launcher's own calls use HTTPS on loopback and check ZAP's certificate. `false` restores plain HTTP. |
+| `ZAP_PASSTHROUGH` | empty | Sites not to decrypt or record. A domain covers itself and its subdomains on any port; `re:<regex>` is matched against `host:port`. HTTPS to them is tunnelled untouched; plain HTTP is forwarded but kept out of the session (ZAP's "exclude from proxy" list, re-applied at every start and session change). Separate entries with commas or spaces. |
+| `ZAP_EGRESS_GUARD` | `true` | Route ZAP's outbound traffic through the egress guard. `false` makes ZAP connect directly, without certificate checks or size limits. |
+| `ZAP_TLS_CA_FILE` | unset | PEM file of extra CA certificates the guard trusts, on top of the system roots. |
+| `ZAP_TLS_SKIP_VERIFY` | empty | Hosts whose certificates the guard does not check: domains (with subdomains), IP addresses, `re:<regex>` on the host name. |
+| `ZAP_MAX_RESPONSE_MB` | `32` | Largest response the guard passes to ZAP, after decoding (1–1024). |
+| `ZAP_MAX_INFLIGHT_MB` | an eighth of the memory limit, 64–1024 (256 at 2 GB) | All responses the guard is passing at once. Beyond it, responses wait (the oldest always proceeds). At least `ZAP_MAX_RESPONSE_MB`. |
 | `ZAP_PSCAN_DISABLE` | `10094,90005` | Passive rule IDs to switch off at every start (commas or spaces). Empty switches nothing off; rules already off stay off until re-enabled through the API (`/JSON/pscan/action/enableScanners/?ids=...`). Rule IDs are listed by `/JSON/pscan/view/scanners/`. Technology Detection isn't in that list; to drop it, remove it from `addons.lock` and rebuild. |
-| `ZAP_SESSION` | `passive` | Name of the persistent session in `/home/zap/session`. `none` gives a fresh, temporary session on every start. |
+| `ZAP_SESSION` | `passive` | Base name of the persistent session in `/home/zap/session`. `none` gives a fresh, temporary session on every start. |
+| `ZAP_SESSION_ROTATE` | `weekly` | `off`, `daily`, `weekly` (ISO week) or `monthly`. The period is appended to the name (`passive-2026-W49`); when it changes, the launcher switches ZAP to a new session through the API. |
+| `ZAP_SESSION_KEEP` | `4` | Rotated sessions to keep, the current one included. Older ones are deleted at start and at each rotation. Sessions under other names, and the unrotated base name, are never touched. |
 | `ZAP_STOP_TIMEOUT` | `45` | Seconds to wait for ZAP's API shutdown before signalling it. Keep the stack's `stop_grace_period` above this. |
-| `ZAP_CA_DAYS` | `1825` | Validity of a newly generated root CA. |
+| `ZAP_CA_DAYS` | `730` | Validity of a newly generated root CA (2 years). A shorter life limits how long a stolen CA key is useful; replacing it means re-importing it in Firefox. |
 | `ZAP_CA_FILE` | unset | Use your own root CA: a PEM file with the certificate and its unencrypted PKCS#8 RSA key. ZAP accepts only RSA root CAs. |
-| `JDK_JAVA_OPTIONS` | unset | Extra JVM options, for example `-Xmx1g`. By default the heap is 75% of the container's memory limit. |
+| `JDK_JAVA_OPTIONS` | unset | Extra JVM options, for example `-Xmx1g`. By default the heap is 70% of the container's memory limit and Netty's off-heap buffers are capped at an eighth of it: at 75% and uncapped, the kernel killed ZAP under concurrent large responses. |
 
 `regex` entries are checked with Go's RE2 syntax before use, which is a subset of the Java syntax ZAP applies, and must not contain commas or spaces.
 
-Further ZAP options can be passed as the container command, after `run`, for example `command: ["run", "-config", "pscans.maxAlertsPerRule=10"]`. The launcher refuses options it controls (`api.*` keys, `-host`, `-port`, `-dir`, `-session` and similar) rather than let them silently weaken the setup. Settings changed through the API (alert filters, passive rule thresholds) are saved in the volume when ZAP shuts down cleanly.
+Further ZAP options can be passed as the container command, after `run`, for example `command: ["run", "-config", "pscans.maxAlertsPerRule=10"]`. The launcher refuses options it controls (`api.*` keys, `network.connection.httpProxy.*`, `-host`, `-port`, `-dir`, `-session` and similar) rather than let them silently weaken the setup. Settings changed through the API (alert filters, passive rule thresholds) are saved in the volume when ZAP shuts down cleanly.
 
-The launcher fails closed: a short or malformed key, an allowlist that matches every address, an expired root CA, a non-writable `/home/zap` or `/tmp`, or a forbidden extra option stops the container with a message saying what to fix.
+The launcher fails closed. It stops the container with a message saying what to fix on any of these:
+
+- a short or malformed key;
+- an allowlist, or a skip-verify list, that matches everything;
+- an unreadable `ZAP_TLS_CA_FILE`;
+- an unknown rotation period;
+- an in-flight budget below the response cap;
+- an expired root CA;
+- a non-writable `/home/zap` or `/tmp`;
+- a forbidden extra option.
 
 ## The volume
 
@@ -135,17 +193,19 @@ The launcher fails closed: a short or malformed key, an allowlist that matches e
 | `/home/zap/ca/zap-root-ca.pem` | Root CA certificate and private key (0600) |
 | `/home/zap/ca/zap-root-ca.crt` | Public certificate, for browsers |
 | `/home/zap/api-key` | Generated API key (0600), only if you didn't set one |
-| `/home/zap/session/` | Session database: every request, response and alert |
+| `/home/zap/session/` | Session databases (`passive-2026-W49.session` and its files): every request, response and alert, one session per period |
 | `/home/zap/.ZAP/` | ZAP's home: settings, logs |
 
-The session grows with use. To start a fresh one without restarting, while keeping the CA and settings:
+Sessions rotate weekly and the four newest are kept, so captured traffic doesn't pile up on the Pi (see `ZAP_SESSION_ROTATE`). Alerts in a deleted session are gone with it; export a report first if you want to keep them. To look at an older week while the stack runs:
 
 ```sh
-curl -s -x http://<pi>:8090 -H "X-ZAP-API-Key: $KEY" \
-  "http://zap/JSON/core/action/newSession/?name=/home/zap/session/passive&overwrite=true"
+curl -s -x http://<pi>:8090 --cacert zap-root-ca.crt -H "X-ZAP-API-Key: $KEY" \
+  "https://zap/JSON/core/action/loadSession/?name=/home/zap/session/passive-2026-W48"
 ```
 
-Back up the volume with the stack stopped. Treat backups like the live volume: they hold the CA key and captured credentials.
+The launcher switches back to the current period's session at the next period change, or at restart.
+
+Back up the volume with the stack stopped. Treat backups like the live volume: they hold the CA key and captured credentials. So does anything that can read the volume, Portainer's admins included.
 
 ### Root CA lifecycle
 
@@ -156,7 +216,7 @@ The healthcheck reports the days left. The launcher warns 30 days before expiry 
 ## Launcher commands
 
 ```sh
-docker exec zap zap-launcher healthcheck   # API answers with the key; queue length; CA expiry
+docker exec zap zap-launcher healthcheck   # API answers with the key (HTTPS); queue length; egress guard; CA expiry
 docker exec zap zap-launcher api-key       # print the API key
 docker exec zap zap-launcher ca            # print the root CA certificate (PEM)
 docker run --rm IMAGE version              # launcher and ZAP versions
@@ -177,7 +237,7 @@ Behind a TLS-inspecting proxy, pass its CA as a BuildKit secret; it is used only
 docker buildx build --secret id=ca,src=/path/to/corp-ca.pem -t zap-hardened .
 ```
 
-Only the build stages run commands, and they run on the build platform: the final stage only copies files. An arm64 image therefore builds on an amd64 machine without emulation (`--platform linux/arm64`), and the reverse. `MAVEN_REPO` points the Netty downloads at a mirror if Maven Central is unreachable or rate-limited.
+Only the build stages run commands, and they run on the build platform: the final stage only copies files. The runtime's root filesystem is assembled in a build stage with `apk --root --arch <target> --no-scripts` from Wolfi packages. An arm64 image therefore builds on an amd64 machine without emulation (`--platform linux/arm64`), and the reverse. `MAVEN_REPO` points the Netty downloads at a mirror if Maven Central is unreachable or rate-limited.
 
 ### Supply chain
 
@@ -185,8 +245,9 @@ Only the build stages run commands, and they run on the build platform: the fina
 - **Add-ons**: exactly the ones in `addons.lock`, each downloaded from the zap-extensions releases and checked against the marketplace SHA-256. The build fails if a URL doesn't match the add-on's ID and version, or if the count is off.
 - **Netty**: the network add-on (the proxy engine) shades Netty 4.1.134.Final, which has fixable critical and high advisories in the HTTP, HTTP/2 and TLS handlers, the code that parses whatever sites send. The build removes that copy, unpacks the modules pinned in `netty.lock` (4.1.141.Final, same 4.1 line, each checked against its SHA-256) in its place, and corrects the add-on's SBOM to match. The build fails if the add-on's SBOM lists a Netty module that `netty.lock` doesn't cover. Empty `netty.lock` once a network release ships a fixed Netty; `scripts/bump-versions.sh` tells you when.
 - **SBOMs**: each add-on's CycloneDX SBOM goes to `/zap/sbom/`, so scanners see the libraries inside the add-ons.
+- **Build images** (`cgr.dev/chainguard/go`, `wolfi-base`): in CI, `ci/resolve-bases.sh` resolves each to its digest, verifies Chainguard's keyless signature on that digest (`chainguard-images/images` release workflow), and the build uses exactly those digests. The image labels `dev.zap-hardened.build.*` record them.
 - **Launcher**: Go standard library only, static, built with `-trimpath`. `go vet`, the unit tests and govulncheck run in the build; govulncheck fails it on any reachable vulnerability (override deliberately with `--build-arg GOVULNCHECK=0`).
-- **Runtime base**: Chainguard's free `jre:latest`, rebuilt continuously by Chainguard. The weekly CI rebuild picks up its fixes.
+- **Runtime**: no base image. `wolfi-baselayout`, `ca-certificates-bundle`, `java-cacerts`, `openjdk-25-jre-headless` and its dependencies, installed from the Wolfi repository with apk, which checks every package signature against the keys in the verified `wolfi-base`. The JDK major is pinned (`JDK_MAJOR=25`, an LTS release); patch releases arrive with the weekly rebuild. Headless means no X11, font or ALSA libraries.
 
 ### Keeping it current
 
@@ -199,30 +260,34 @@ After `--apply`, rebuild, run the smoke test and re-scan before publishing.
 
 ## CI
 
-`.github/workflows/build.yml` runs on pull requests, on pushes to `main`, every Monday at 05:23 UTC, and on demand. The weekly run rebuilds from scratch (no cache), so the image picks up fixes in the Chainguard JRE and build images even when nothing in the repository changed.
+`.github/workflows/build.yml` runs on pull requests, on pushes to `main`, every Monday at 05:23 UTC, and on demand. The weekly run rebuilds from scratch (no cache), so the image picks up fixes in the Wolfi packages and build images even when nothing in the repository changed.
 
 | Job | Pull request | `main` (push, schedule, manual) |
 |---|---|---|
 | Lint | hadolint, shellcheck, launcher `go vet`/tests, actionlint, zizmor (pedantic) | same |
 | Build (amd64 and arm64, native runners) | build, smoke test, scan, gate; nothing pushed | fresh build pushed **by digest only**, then pulled back and smoke-tested, scanned and gated as pushed |
-| Publish | — | index, sign, attest, verify, then move tags |
+| Publish (environment `release`) | — | after approval: index, sign, attest, verify, then move tags |
 
 The smoke test (`ci/smoke-test.sh`) needs no internet. It starts a local target (`ci/target`) that serves HTTP and HTTPS responses built to trip passive rules, then runs the image read-only with no capabilities and checks:
 
 - the image itself: the user, no shell, the version label;
 - health and process users; that the API key is not on the java command line; volume and key file permissions;
 - the API: refused without the key; refused, even with the key, for a client outside `ZAP_API_ALLOW`;
-- the root CA export, and that ZAP serves the same CA;
+- the API over HTTPS only (plaintext refused even with the key); the launcher's warnings about the default allowlist and an environment-variable key;
+- the root CA export (2-year validity), and that ZAP serves the same CA;
+- the egress guard: self-signed, wrong-name and expired certificates refused with the reason; a `ZAP_TLS_SKIP_VERIFY` host and a `ZAP_TLS_CA_FILE` CA accepted; HTTP/2 to the origin; hop-by-hop headers dropped; a 64 MiB response and an unrequested encoding refused; three 1 GiB gzip bombs survived; WebSockets (ws and wss) through ZAP and the guard;
+- plain HTTP to a pass-through site forwarded but not recorded;
+- session rotation: the week's session opened, and old sessions pruned to `ZAP_SESSION_KEEP` on restart;
 - proxying: HTTP; HTTPS intercepted and trusted through the exported CA; HTTP/2 fallback; a pass-through host left untouched;
 - passive alerts on HTTP and on decrypted HTTPS (including the Retire.js finding), no alerts for the pass-through host, and the HTML report;
 - the added rule sets: Technology Detection names jQuery and WordPress and its API lists jQuery 1.8.1, the image scanner flags a JPEG carrying GPS Exif data (built by the target at start), Full Path Disclosure flags an error page, and the two rules switched off by default stay quiet;
 - a clean `docker stop` (exit 0 through ZAP's API shutdown);
 - restarts: the same API key, CA and alerts after a restart, and the same CA after `docker kill`;
-- that the launcher refuses to start on bad configuration.
+- that the launcher refuses to start on bad configuration, including extra options that would bypass the guard or the HTTPS-only API.
 
 The vulnerability gate (`ci/gate.sh`) fails on any HIGH or CRITICAL finding from Trivy or Grype that has a fix. Unfixed findings are reported but don't fail. To accept a finding, add it to `ci/allowlist.txt` with an expiry date and a reason; expired entries stop applying.
 
-Publishing happens only if every platform passed. `ci/publish.sh` then:
+Publishing happens only if every platform passed, and in the `release` environment: once a required reviewer is set there, a merge alone cannot publish a signed image; the run waits for that person's approval (weekly scheduled runs too). `ci/publish.sh` then:
 
 1. Creates the multi-platform index with only a `sha-<commit>` tag, and checks that it references exactly the digests that were tested and scanned.
 2. Signs the index and each platform image with keyless cosign (the GitHub OIDC identity of this workflow on `main`).
@@ -251,6 +316,7 @@ This checks the keyless signature on the index and each platform, the SBOM and v
 - `ubuntu-24.04-arm` runners are free on public repositories. On private repositories they have 2 vCPUs and use the plan's included Actions minutes.
 - Code scanning needs a public repository or GitHub Advanced Security. Without it the SARIF upload is skipped, and the SARIF is still in the artifact.
 - Require the `Lint`, `Build amd64` and `Build arm64` checks in branch protection for `main`.
+- Settings > Environments > `release` (created by the first run that reaches it): add yourself as a required reviewer and limit deployment branches to `main`. Until then the publish job runs unattended. The cosign identity doesn't change: it is the workflow file and ref.
 - GitHub disables scheduled workflows after 60 days without repository activity. Re-enable the workflow from the Actions tab if that happens.
 - On `main`, each build pushes platform images by digest before testing them. A run that fails the smoke test or gate leaves those untagged, unsigned digests in GHCR. Nothing references them; a GHCR retention policy or cleanup action can remove untagged versions.
 - Harden-Runner runs in `audit` mode. After a few runs, its insights list the endpoints the jobs reach, and you can switch to `egress-policy: block` with those as `allowed-endpoints`.
@@ -267,11 +333,12 @@ The scanners run as digest-pinned containers, so local results match CI.
 
 ## Caveats
 
-- **Java version floats.** Chainguard's free tier offers only `jre:latest`, currently OpenJDK 27, a non-LTS release; it moves to each new Java release. ZAP 2.17 requires Java 17 or later and runs cleanly on 27, but a future JDK could break it. The weekly rebuild's smoke test would fail before anything is published.
+- **The egress guard is this repository's code in the TLS path.** It uses only Go's standard library (`crypto/tls`, `net/http/httputil`). Unit tests and the smoke test cover bad certificates, size limits and WebSockets, but report problems here.
+- **ZAP sometimes drops a WebSocket frame** sent the instant the handshake completes, with or without the guard: 19 of 30 immediate sends were echoed through the published image without the guard. The smoke test waits 0.3 s after the handshake. This is ZAP's behaviour, not the guard's.
 - **The Netty replacement is a deviation from upstream.** The network add-on runs with Netty modules it wasn't released with. They are patch releases of the same 4.1 line, and the smoke test exercises HTTP, HTTPS interception and pass-through through them, but report problems here first, not to ZAP.
 - **Not yet run on the Pi itself.** CI builds and smoke-tests arm64 on a native GitHub runner before anything is published, and that passed from the first run; a run on the Pi is still to come.
 - **Technology Detection costs CPU and memory.** It matches thousands of fingerprints against every response. Measured on amd64 with the container held to one CPU: 600 responses took the passive scanner 19 s to clear instead of 8 s, and memory in use rose from 450 MiB to 1.1 GiB under a 2 GB limit (850 MiB under 1 GB). A Pi 5 core is slower, so expect the queue to lag behind heavy browsing and catch up between pages; `zap-launcher healthcheck` shows its length.
 - **Technology Detection's fingerprints are GPL-3.0.** The add-on (Apache-2.0) ships fingerprint data from [enthec/webappanalyzer](https://github.com/enthec/webappanalyzer), licensed GPL-3.0; the image carries it unmodified inside the add-on.
-- **Remaining findings** (none fixable at HIGH or above): `alsa-lib` in the Chainguard base (3 medium, no fix); `commons-lang` 2.6, `commons-configuration` 1.10 and `json-lib` 2.4 in ZAP's core libraries (no fix); `commons-httpclient` 3.1 in ZAP core (fixed only in the 4.x rewrite); `ognl` 3.3.4 inside the reports add-on (medium, fixed in 3.4.13). They are reported in every scan and gated only if they become HIGH or CRITICAL with a fix.
+- **Remaining findings** (none fixable at HIGH or above): `commons-lang` 2.6, `commons-configuration` 1.10 and `json-lib` 2.4 in ZAP's core libraries (no fix); `commons-httpclient` 3.1 in ZAP core (fixed only in the 4.x rewrite); `ognl` 3.3.4 inside the reports add-on (medium, fixed in 3.4.13). They are reported in every scan and gated only if they become HIGH or CRITICAL with a fix.
 - **The HTML report endpoints** (`/OTHER/core/other/htmlreport/` and friends) are ZAP's older built-in reports. The newer `reports` add-on writes files inside the container instead of serving them, so the old endpoints are the convenient live view.
 - **`ZAP_API_ALLOW` covers IPv4 ranges only.** IPv6 clients need exact addresses or `re:` entries; Docker's default bridge is IPv4.

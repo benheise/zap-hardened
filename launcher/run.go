@@ -2,23 +2,31 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
 )
 
 // JVM options. MaxRAMPercentage sizes the heap from the container memory
-// limit; set JDK_JAVA_OPTIONS (for example -Xmx1g) to override.
+// limit; set JDK_JAVA_OPTIONS (for example -Xmx1g) to override. The heap
+// leaves room for metaspace, threads, Netty's off-heap buffers (capped in
+// javaArgs) and the launcher's egress guard: at 75% with uncapped direct
+// memory the kernel killed ZAP under concurrent large responses.
 var jvmArgs = []string{
-	"-XX:MaxRAMPercentage=75",
+	"-XX:MaxRAMPercentage=70",
 	"-XX:+ExitOnOutOfMemoryError",
 	"-XX:-UsePerfData",
 	"-Djava.awt.headless=true",
@@ -29,24 +37,54 @@ var jvmArgs = []string{
 
 func apiURL(path string) string { return fmt.Sprintf("http://127.0.0.1:%d%s", ProxyPort, path) }
 
-// apiGet calls ZAP's API over loopback with the key in a header.
-func apiGet(ctx context.Context, key, path string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL(path), nil)
+// API calls ZAP's API over loopback with the key in a header. With
+// ZAP_API_HTTPS on (the default) it uses HTTPS and checks ZAP's certificate
+// for the name "zap" against the persisted root CA.
+type API struct {
+	key    string
+	base   string
+	client *http.Client
+}
+
+// NewAPI builds a client for the launcher's own API calls.
+func NewAPI(key string, secure bool) (*API, error) {
+	tr := &http.Transport{Proxy: nil}
+	base := apiURL("")
+	if secure {
+		ca, err := LoadPublicCA()
+		if err != nil {
+			return nil, fmt.Errorf("the HTTPS API needs the root CA: %w", err)
+		}
+		pool := x509.NewCertPool()
+		pool.AddCert(ca.Cert)
+		tr.TLSClientConfig = &tls.Config{RootCAs: pool, ServerName: "zap", MinVersion: tls.VersionTLS12}
+		base = fmt.Sprintf("https://127.0.0.1:%d", ProxyPort)
+	}
+	return &API{key: key, base: base, client: &http.Client{Transport: tr}}, nil
+}
+
+// Get calls an API path (with its query string, if any).
+func (a *API) Get(ctx context.Context, path string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, a.base+path, nil)
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("X-ZAP-API-Key", key)
-	client := &http.Client{Transport: &http.Transport{Proxy: nil}}
-	resp, err := client.Do(req)
+	req.Header.Set("X-ZAP-API-Key", a.key)
+	resp, err := a.client.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if resp.StatusCode != http.StatusOK {
 		return body, fmt.Errorf("%s: HTTP %d", path, resp.StatusCode)
 	}
 	return body, nil
+}
+
+// GetQ calls an API path with query parameters.
+func (a *API) GetQ(ctx context.Context, path string, q url.Values) ([]byte, error) {
+	return a.Get(ctx, path+"?"+q.Encode())
 }
 
 func checkWritable(dir string) error {
@@ -129,6 +167,47 @@ func Run(args []string) int {
 	if strings.HasSuffix(c.KeySource, "(generated)") {
 		logf("show the generated API key with: docker exec <container> zap-launcher api-key")
 	}
+	if c.KeyFromEnv {
+		logf("WARNING: the API key comes from ZAP_API_KEY, which docker inspect and Portainer show to anyone who can see the container. Prefer the generated key file or ZAP_API_KEY_FILE.")
+	}
+	if c.AllowDefault {
+		logf("WARNING: ZAP_API_ALLOW is not set, so every private address (including Docker networks) may use the API with the key. Set it to your LAN, for example 192.168.1.0/24.")
+	}
+	if c.APIHTTPS {
+		logf("API over HTTPS only: use https://zap/ through the proxy")
+	} else {
+		logf("WARNING: ZAP_API_HTTPS=false: the API key travels in plaintext whenever http://zap/ is used")
+	}
+
+	if c.Guard {
+		g, err := StartGuard(c)
+		if err != nil {
+			logf("egress guard: %v", err)
+			return 1
+		}
+		defer g.Close()
+		c.GuardAddr = g.Addr
+		_, extra, _ := rootPool(c.TLSCAFile)
+		logf("egress guard on %s: origin certificates verified (system roots + %d from ZAP_TLS_CA_FILE), %d host rule(s) not verified (ZAP_TLS_SKIP_VERIFY), responses capped at %d MiB each and %d MiB in flight",
+			g.Addr, extra, len(c.SkipVerify), c.MaxResponseMB, c.MaxInflightMB)
+		// The guard's own buffers are small; keep the Go heap from growing
+		// into the room the JVM needs.
+		debug.SetMemoryLimit(128 << 20)
+	} else {
+		logf("WARNING: ZAP_EGRESS_GUARD=false: ZAP connects to sites directly and does not verify their certificates (CVE-2022-27820), and a large or compressed response can exhaust its memory")
+	}
+	session := c.SessionName(time.Now())
+	if session != c.Session && c.Rotate != "off" {
+		logf("session %s (rotated %s, keeping %d)", session, c.Rotate, c.KeepSessions)
+		if _, err := os.Stat(filepath.Join(SessionDir, c.Session+".session")); err == nil {
+			logf("note: the unrotated session %s.session is left as it is; delete it from the volume once you no longer need it", c.Session)
+		}
+	}
+	api, err := NewAPI(c.APIKey, c.APIHTTPS)
+	if err != nil {
+		logf("%v", err)
+		return 1
+	}
 
 	propsFile, err := os.CreateTemp(os.TempDir(), "zap-launcher-*.properties")
 	if err != nil {
@@ -144,14 +223,18 @@ func Run(args []string) int {
 	}
 	propsFile.Close()
 
+	javaArgs := append([]string{}, jvmArgs...)
+	if c.MemLimit > 0 {
+		javaArgs = append(javaArgs, fmt.Sprintf("-XX:MaxDirectMemorySize=%dm", c.MemLimit>>20/8))
+	}
 	zapArgs := []string{"-jar", ZapJar, "-daemon", "-silent", "-notel",
 		"-installdir", ZapInstall, "-dir", ZapDir,
 		"-host", "0.0.0.0", "-port", fmt.Sprint(ProxyPort),
 		"-certload", c.CAFile, "-configfile", propsPath}
-	zapArgs = append(zapArgs, sessionArgs(c.Session)...)
+	zapArgs = append(zapArgs, sessionArgs(session)...)
 	zapArgs = append(zapArgs, c.ExtraArgs...)
 
-	cmd := exec.Command("java", append(append([]string{}, jvmArgs...), zapArgs...)...)
+	cmd := exec.Command("java", append(javaArgs, zapArgs...)...)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Start(); err != nil {
 		logf("starting java: %v", err)
@@ -169,7 +252,7 @@ func Run(args []string) int {
 		defer cancel()
 		for ctx.Err() == nil {
 			rctx, rcancel := context.WithTimeout(ctx, 3*time.Second)
-			_, err := apiGet(rctx, c.APIKey, "/JSON/core/view/version/")
+			_, err := api.Get(rctx, "/JSON/core/view/version/")
 			rcancel()
 			if err == nil {
 				_ = os.Remove(propsPath)
@@ -185,15 +268,103 @@ func Run(args []string) int {
 		return exitCode(err, "ZAP exited")
 	case <-ready:
 		logf("ZAP is ready")
-		disableRules(c)
+		disableRules(api, c)
+		applyExclusions(api, c)
 	case sig := <-sigs:
-		return stop(cmd, exited, c, sig)
+		return stop(cmd, exited, api, c, sig)
+	}
+	rotCtx, stopRotation := context.WithCancel(context.Background())
+	defer stopRotation()
+	if session != "" && c.Rotate != "off" {
+		pruneSessions(c, session)
+		go rotateSessions(rotCtx, api, c, session)
 	}
 	select {
 	case err := <-exited:
 		return exitCode(err, "ZAP exited")
 	case sig := <-sigs:
-		return stop(cmd, exited, c, sig)
+		stopRotation()
+		return stop(cmd, exited, api, c, sig)
+	}
+}
+
+// applyExclusions keeps plain-HTTP requests to pass-through sites out of the
+// session (ZAP still forwards them). The list belongs to the session, so it
+// is applied at start and after every rotation.
+func applyExclusions(api *API, c *Config) {
+	if len(c.ExcludeURLs) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	have := map[string]bool{}
+	if body, err := api.Get(ctx, "/JSON/core/view/excludedFromProxy/"); err == nil {
+		var v struct {
+			List []string `json:"excludedFromProxy"`
+		}
+		if json.Unmarshal(body, &v) == nil {
+			for _, r := range v.List {
+				have[r] = true
+			}
+		}
+	}
+	added := 0
+	for _, re := range c.ExcludeURLs {
+		if have[re] {
+			continue
+		}
+		if _, err := api.GetQ(ctx, "/JSON/core/action/excludeFromProxy/", url.Values{"regex": {re}}); err != nil {
+			logf("WARNING: could not exclude %s from recording: %v", re, err)
+			continue
+		}
+		added++
+	}
+	logf("pass-through sites excluded from recording over plain HTTP too (%d rule(s), %d added)", len(c.ExcludeURLs), added)
+}
+
+func pruneSessions(c *Config, current string) {
+	removed, err := PruneSessions(SessionDir, c.Session, current, c.KeepSessions)
+	if err != nil {
+		logf("WARNING: pruning old sessions: %v", err)
+	}
+	if len(removed) > 0 {
+		logf("removed %d old session(s): %s", len(removed), strings.Join(removed, ", "))
+	}
+}
+
+// rotateSessions switches ZAP to the next period's session when the period
+// changes, then re-applies the exclusions and prunes old sessions.
+func rotateSessions(ctx context.Context, api *API, c *Config, current string) {
+	t := time.NewTicker(time.Minute)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case now := <-t.C:
+			name := c.SessionName(now)
+			if name == current {
+				continue
+			}
+			path := filepath.Join(SessionDir, name)
+			action, q := "newSession", url.Values{"name": {path}, "overwrite": {"false"}}
+			if _, err := os.Stat(path + ".session"); err == nil {
+				action, q = "loadSession", url.Values{"name": {path}}
+			}
+			actx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+			_, err := api.GetQ(actx, "/JSON/core/action/"+action+"/", q)
+			cancel()
+			if err != nil {
+				if ctx.Err() == nil {
+					logf("WARNING: switching to session %s failed: %v (retrying in a minute)", name, err)
+				}
+				continue
+			}
+			logf("session rotated: now %s", name)
+			current = name
+			applyExclusions(api, c)
+			pruneSessions(c, current)
+		}
 	}
 }
 
@@ -201,7 +372,7 @@ func Run(args []string) int {
 // every start, so a rule stays off whatever the saved settings say; rules not
 // listed are left as they are. A failure only costs noise, so it is logged
 // and ZAP keeps running.
-func disableRules(c *Config) {
+func disableRules(api *API, c *Config) {
 	if len(c.PscanOff) == 0 {
 		return
 	}
@@ -212,7 +383,7 @@ func disableRules(c *Config) {
 	list := strings.Join(ids, ",")
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	if _, err := apiGet(ctx, c.APIKey, "/JSON/pscan/action/disableScanners/?ids="+list); err != nil {
+	if _, err := api.Get(ctx, "/JSON/pscan/action/disableScanners/?ids="+list); err != nil {
 		logf("WARNING: could not disable passive rules %s: %v", list, err)
 		return
 	}
@@ -221,10 +392,10 @@ func disableRules(c *Config) {
 
 // stop asks ZAP to shut down through its API, which saves state and closes
 // the session database cleanly, then falls back to signals.
-func stop(cmd *exec.Cmd, exited chan error, c *Config, sig os.Signal) int {
+func stop(cmd *exec.Cmd, exited chan error, api *API, c *Config, sig os.Signal) int {
 	logf("received %v: asking ZAP to shut down (up to %ds)", sig, c.StopTimeout)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	_, err := apiGet(ctx, c.APIKey, "/JSON/core/action/shutdown/")
+	_, err := api.Get(ctx, "/JSON/core/action/shutdown/")
 	cancel()
 	if err != nil {
 		logf("API shutdown failed (%v); sending SIGTERM to ZAP", err)
