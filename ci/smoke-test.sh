@@ -73,7 +73,9 @@ label=$(docker image inspect "$image" --format '{{index .Config.Labels "dev.zap-
 ver=$(docker run --rm "$image" version 2>/dev/null | sed -n 's/^ZAP //p')
 check "ZAP version label '$label' matches the image ($ver)" test -n "$label" -a "$label" = "$ver"
 
-runtime=$(docker run --rm --entrypoint /usr/bin/java "$image" -version 2>&1 | head -1)
+# Readers here drain their input (sed -n 1p, not head -1): under pipefail an
+# early-exiting reader can kill the writer with SIGPIPE and fail the script.
+runtime=$(docker run --rm --entrypoint /usr/bin/java "$image" -version 2>&1 | sed -n 1p)
 pass "runtime: $runtime"
 
 # --- test network and target --------------------------------------------------
@@ -91,7 +93,7 @@ if wait_healthy "$main"; then
 else
   fail "not healthy within ${ready_timeout}s"; docker logs --tail 40 "$main" || true; exit 1
 fi
-port=$(docker port "$main" 8090/tcp | head -1 | sed 's/.*://')
+port=$(docker port "$main" 8090/tcp | sed -n '1s/.*://p')
 
 top=$(docker top "$main" -o pid,user,args)
 check "zap-launcher and java run as UID 65532" bash -c '[[ $(awk "NR>1 && \$2 != 65532" <<<"$1" | wc -l) -eq 0 ]] && grep -q zap-launcher <<<"$1" && grep -q java <<<"$1"' _ "$top"
@@ -164,7 +166,7 @@ check "SIGTERM becomes ZAP's API shutdown: exit $code in ${ms} ms" bash -c '[[ $
 
 docker start "$main" >/dev/null
 if wait_healthy "$main"; then
-  port=$(docker port "$main" 8090/tcp | head -1 | sed 's/.*://')
+  port=$(docker port "$main" 8090/tcp | sed -n '1s/.*://p')
   check "same API key after restart" test "$(docker exec "$main" /usr/bin/zap-launcher api-key)" = "$key"
   check "same root CA after restart" test "$(docker exec "$main" /usr/bin/zap-launcher ca | openssl x509 -noout -fingerprint -sha256)" = "$(openssl x509 -in "$tmp/ca.crt" -noout -fingerprint -sha256)"
   after=$(api /JSON/alert/view/numberOfAlerts/ | jq -r .numberOfAlerts)
@@ -188,12 +190,12 @@ bkey="smoke-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 docker run -d --name "$main-b" "${hardened[@]}" --network "$net" -p 127.0.0.1::8090 \
   -e ZAP_API_KEY="$bkey" -e ZAP_API_ALLOW="203.0.113.0/24" -e ZAP_PSCAN_DISABLE= -v "$vol-b:/home/zap" "$image" >/dev/null
 if wait_healthy "$main-b"; then
-  port=$(docker port "$main-b" 8090/tcp | head -1 | sed 's/.*://')
+  port=$(docker port "$main-b" 8090/tcp | sed -n '1s/.*://p')
   denied=$(pcurl -H "X-ZAP-API-Key: $bkey" -o /dev/null -w '%{http_code}' http://zap/JSON/core/view/version/ 2>/dev/null || true)
   check "API refused for a client outside ZAP_API_ALLOW, even with the key (got '$denied')" test "$denied" != 200
   check "proxying still works for that client" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/")" = 200
   check "healthcheck (loopback) still passes" bash -c 'docker exec "$1" /usr/bin/zap-launcher healthcheck >/dev/null' _ "$main-b"
-  check "an empty ZAP_PSCAN_DISABLE leaves every rule on (launcher log)" bash -c '! docker logs "$1" 2>&1 | grep -q "passive rules disabled"' _ "$main-b"
+  check "an empty ZAP_PSCAN_DISABLE leaves every rule on (launcher log)" bash -c '! grep -q "passive rules disabled" <<<"$(docker logs "$1" 2>&1)"' _ "$main-b"
   check "no generated key file when ZAP_API_KEY is set" bash -c '! docker run --rm -u 65532 --entrypoint /bin/sh -v "$1:/h" "$2" -c "test -e /h/api-key"' _ "$vol-b" "$helper"
 else
   fail "run B not healthy"; docker logs --tail 30 "$main-b" || true
