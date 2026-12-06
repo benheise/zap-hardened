@@ -13,16 +13,17 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 256
-    # The JVM heap is 75% of this limit (override with JDK_JAVA_OPTIONS=-Xmx...).
+    # The launcher sizes the JVM (heap 70%, off-heap 1/8) and the egress
+    # guard's in-flight budget (1/8) from this limit.
     mem_limit: 2g
     # Java needs a writable /tmp; the launcher refuses to start without one.
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=256m,mode=1777
     # The launcher turns SIGTERM into ZAP's API shutdown; allow time for it.
     stop_grace_period: 60s
-    environment:
-      # Leave unset to generate a key on first start (docker exec zap-hardened-zap-1 zap-launcher api-key).
-      ZAP_API_KEY: ${ZAP_API_KEY:-}
+    # No environment needed: the first start generates the API key in the
+    # volume (docker exec zap-hardened-zap-1 zap-launcher api-key). The API
+    # is HTTPS-only: https://zap/ through the proxy.
     ports:
       # Proxy and API. Publish the same port number on the host. Loopback here;
       # see the Portainer stack for LAN use.

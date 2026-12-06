@@ -51,6 +51,9 @@ func (c *Config) Properties() string {
 	set("api.key", c.APIKey)
 	set("api.disablekey", "false")
 	set("api.nokeyforsafeops", "false")
+	// The key never crosses the network in plaintext: browsers use
+	// https://zap/ through the proxy, the launcher uses HTTPS on loopback.
+	set("api.secure", fmt.Sprint(c.APIHTTPS))
 	for i, e := range c.Allow {
 		set(fmt.Sprintf("api.addrs.addr(%d).name", i), e.Name)
 		set(fmt.Sprintf("api.addrs.addr(%d).regex", i), fmt.Sprint(e.Regex))
@@ -59,6 +62,17 @@ func (c *Config) Properties() string {
 	for i, re := range c.PassThrough {
 		set(fmt.Sprintf("network.localServers.passThroughs.passThrough(%d).authority", i), re)
 		set(fmt.Sprintf("network.localServers.passThroughs.passThrough(%d).enabled", i), "true")
+	}
+	// Everything ZAP fetches goes through the egress guard, which verifies
+	// origin certificates and caps response sizes (see egress.go).
+	if c.GuardAddr != "" {
+		host, port, _ := strings.Cut(c.GuardAddr, ":")
+		set("network.connection.httpProxy.enabled", "true")
+		set("network.connection.httpProxy.host", host)
+		set("network.connection.httpProxy.port", port)
+		set("network.connection.httpProxy.authEnabled", "false")
+	} else {
+		set("network.connection.httpProxy.enabled", "false")
 	}
 	// No unsolicited requests: no update checks, no add-on downloads.
 	set("start.checkForUpdates", "false")

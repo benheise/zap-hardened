@@ -28,8 +28,28 @@ applying, so every waiver is revisited.
 
 ## What the image protects, and what it doesn't
 
-The volume at `/home/zap` holds the root CA's private key and every request
-and response that passed through the proxy, decrypted. Anyone who can read it
-can impersonate any site to a browser that trusts the CA, and replay captured
-sessions. The proxy port has no authentication. Keep the port on your LAN and
-the volume (and its backups) private.
+- **Certificates of the sites ZAP connects to.** ZAP itself accepts any
+  certificate (CVE-2022-27820). The launcher's egress guard verifies each
+  one, so a bad certificate becomes an error page instead of a padlock.
+  Hosts listed in `ZAP_TLS_SKIP_VERIFY` are not checked, and with
+  `ZAP_EGRESS_GUARD=false` nothing is.
+- **Memory.** The guard caps each response and all responses in flight, so a
+  page cannot crash ZAP with a large or compressed response. Under a flood,
+  requests fail instead.
+- **The API key** crosses the network only inside TLS (`https://zap/`). It
+  is a master key: it reads every captured request and can reconfigure ZAP,
+  including its upstream proxy and root CA.
+- **The volume** at `/home/zap` holds the root CA's private key and the
+  recorded sessions (the newest `ZAP_SESSION_KEEP`), decrypted. Anyone who can
+  read it, a backup or a Portainer admin included, can impersonate any site
+  to a browser that trusts the CA, and replay captured sessions.
+- **The proxy port has no authentication.** Anyone who can reach it can use
+  the proxy, and the proxy can reach whatever the host can. Keep it on your
+  LAN.
+
+## Publishing
+
+Images are signed only by `build.yml` on `main`, and the publish job runs in
+the `release` environment. With a required reviewer set on that environment,
+a merged pull request (with or without approvals) cannot publish a signed
+image until the reviewer approves the run.

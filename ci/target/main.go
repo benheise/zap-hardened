@@ -1,5 +1,11 @@
-// Test target for ci/smoke-test.sh. HTTP on 8080, HTTPS (self-signed, HTTP/2
-// capable) on 8443 and 9443. Responses trip well-known passive scan rules:
+// Test target for ci/smoke-test.sh. HTTP on 8080; HTTPS (HTTP/2 capable) on
+// 8443 and 9443 with a certificate for "target" from a test CA generated at
+// start, printed to the log and served at /test-ca.pem, so ZAP's egress
+// guard can be told to
+// trust it. Three more HTTPS ports must be refused by the guard: 8444 is
+// self-signed, 8445 is for the wrong name, 8446 has expired. 8080 also
+// serves a gzip bomb, oversized bodies, an unrequested encoding, a header
+// echo and a WebSocket echo. Responses trip well-known passive scan rules:
 // missing security headers, a cookie without HttpOnly/Secure/SameSite, Server
 // and X-Powered-By version leaks, a private IP, a suspicious comment, an old
 // jQuery (Retire.js), technology fingerprints (Technology Detection), a JPEG
@@ -10,20 +16,31 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
+	"compress/gzip"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"crypto/sha1" // #nosec G505 -- RFC 6455 handshake, not a security use
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
+	"encoding/base64"
 	"encoding/binary"
+	"encoding/json"
+	"encoding/pem"
+	"fmt"
 	"image"
 	"image/color"
 	"image/jpeg"
+	"io"
 	"log"
 	"math/big"
 	"net/http"
+	"os"
+	"sort"
+	"sync"
 	"time"
 )
 
@@ -111,21 +128,169 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(page))
 }
 
-func main() {
+// bomb is 1 GiB of zeros, gzip-compressed to about 1 MB. Built on first use.
+var (
+	bombOnce sync.Once
+	bomb     []byte
+)
+
+func gzipBomb() []byte {
+	bombOnce.Do(func() {
+		var b bytes.Buffer
+		zw, _ := gzip.NewWriterLevel(&b, gzip.BestCompression)
+		zero := make([]byte, 1<<20)
+		for i := 0; i < 1024; i++ {
+			_, _ = zw.Write(zero)
+		}
+		_ = zw.Close()
+		bomb = b.Bytes()
+	})
+	return bomb
+}
+
+// special serves the guard test endpoints; it reports whether it handled r.
+func special(w http.ResponseWriter, r *http.Request) bool {
+	switch r.URL.Path {
+	case "/test-ca.pem":
+		_, _ = w.Write(caPEM)
+	case "/echo":
+		h := map[string]string{}
+		keys := make([]string, 0, len(r.Header))
+		for k := range r.Header {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			h[k] = r.Header.Get(k)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"proto": r.Proto, "headers": h})
+	case "/bomb":
+		w.Header().Set("Content-Type", "text/html")
+		w.Header().Set("Content-Encoding", "gzip")
+		_, _ = w.Write(gzipBomb())
+	case "/big":
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Header().Set("Content-Length", fmt.Sprint(64<<20))
+		_, _ = w.Write(make([]byte, 64<<20))
+	case "/br":
+		w.Header().Set("Content-Type", "text/html")
+		w.Header().Set("Content-Encoding", "br")
+		_, _ = w.Write([]byte("not really brotli"))
+	case "/ws":
+		websocketEcho(w, r)
+	default:
+		return false
+	}
+	return true
+}
+
+// websocketEcho is a minimal RFC 6455 server: it echoes one text frame.
+func websocketEcho(w http.ResponseWriter, r *http.Request) {
+	key := r.Header.Get("Sec-WebSocket-Key")
+	if key == "" {
+		http.Error(w, "not a websocket request", http.StatusBadRequest)
+		return
+	}
+	sum := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")) // #nosec G401 -- RFC 6455
+	conn, brw, err := w.(http.Hijacker).Hijack()
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(30 * time.Second))
+	fmt.Fprintf(brw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n",
+		base64.StdEncoding.EncodeToString(sum[:]))
+	_ = brw.Flush()
+	payload, err := readFrame(brw.Reader)
+	if err != nil {
+		return
+	}
+	frame := append([]byte{0x81, byte(len(payload))}, payload...)
+	_, _ = conn.Write(frame)
+}
+
+func readFrame(r *bufio.Reader) ([]byte, error) {
+	var h [2]byte
+	if _, err := io.ReadFull(r, h[:]); err != nil {
+		return nil, err
+	}
+	n := int(h[1] & 0x7f)
+	if n > 125 {
+		return nil, fmt.Errorf("frame too long for this test")
+	}
+	var mask [4]byte
+	if h[1]&0x80 != 0 {
+		if _, err := io.ReadFull(r, mask[:]); err != nil {
+			return nil, err
+		}
+	}
+	p := make([]byte, n)
+	if _, err := io.ReadFull(r, p); err != nil {
+		return nil, err
+	}
+	for i := range p {
+		p[i] ^= mask[i%4]
+	}
+	return p, nil
+}
+
+var caPEM []byte
+
+func mustKey() *ecdsa.PrivateKey {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		log.Fatal(err)
 	}
-	tmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "target"},
-		DNSNames: []string{"target"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour)}
-	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	return key
+}
+
+func issue(tmpl, parent *x509.Certificate, pub, signer any) []byte {
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, parent, pub, signer)
 	if err != nil {
 		log.Fatal(err)
 	}
-	cfg := &tls.Config{Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: key}}}
+	return der
+}
+
+func leaf(serial int64, name string, from, to time.Time) *x509.Certificate {
+	return &x509.Certificate{SerialNumber: big.NewInt(serial), Subject: pkix.Name{CommonName: name},
+		DNSNames: []string{name}, NotBefore: from, NotAfter: to,
+		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
+}
+
+func main() {
+	now := time.Now()
+	caKey := mustKey()
+	caTmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "zap-hardened smoke test CA"},
+		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(24 * time.Hour), IsCA: true, BasicConstraintsValid: true,
+		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign}
+	caDER := issue(caTmpl, caTmpl, &caKey.PublicKey, caKey)
+	caCert, err := x509.ParseCertificate(caDER)
+	if err != nil {
+		log.Fatal(err)
+	}
+	caPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caDER})
+	// The smoke test reads the CA from the log before it starts ZAP.
+	_, _ = os.Stderr.Write(caPEM)
+
+	key := mustKey()
+	pair := func(der ...[]byte) *tls.Config {
+		return &tls.Config{Certificates: []tls.Certificate{{Certificate: der, PrivateKey: key}}}
+	}
+	good := pair(issue(leaf(2, "target", now.Add(-time.Hour), now.Add(24*time.Hour)), caCert, &key.PublicKey, caKey))
+	selfTmpl := leaf(3, "target", now.Add(-time.Hour), now.Add(24*time.Hour))
+	self := pair(issue(selfTmpl, selfTmpl, &key.PublicKey, key))
+	wrong := pair(issue(leaf(4, "other", now.Add(-time.Hour), now.Add(24*time.Hour)), caCert, &key.PublicKey, caKey))
+	expired := pair(issue(leaf(5, "target", now.Add(-48*time.Hour), now.Add(-24*time.Hour)), caCert, &key.PublicKey, caKey))
+
 	mux := http.NewServeMux()
-	mux.HandleFunc("/", handler)
-	for _, addr := range []string{":8443", ":9443"} {
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if !special(w, r) {
+			handler(w, r)
+		}
+	})
+	for addr, cfg := range map[string]*tls.Config{":8443": good, ":9443": good, ":8444": self, ":8445": wrong, ":8446": expired} {
 		srv := &http.Server{Addr: addr, Handler: mux, TLSConfig: cfg, ReadHeaderTimeout: 10 * time.Second}
 		go func() { log.Fatal(srv.ListenAndServeTLS("", "")) }()
 	}

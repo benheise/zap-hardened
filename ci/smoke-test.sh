@@ -2,7 +2,9 @@
 # Smoke test for the zap-hardened image, run with the same hardening as the
 # Portainer stack (read-only root, no capabilities, no-new-privileges, tmpfs
 # /tmp). Fully offline: a local target container (ci/target) serves HTTP and
-# HTTPS, so nothing here needs the internet.
+# HTTPS, so nothing here needs the internet. Besides proxying and passive
+# alerts it attacks the egress guard (bad certificates, a gzip bomb, oversized
+# bodies), and checks the HTTPS-only API, session rotation and exclusions.
 #
 #   ci/smoke-test.sh IMAGE
 #
@@ -44,7 +46,8 @@ hardened=(--read-only --cap-drop ALL --security-opt no-new-privileges --pids-lim
 # environment; --noproxy '' makes sure it is used even for local names.
 port=""
 pcurl() { curl -sS --noproxy '' --max-time 30 -x "http://127.0.0.1:$port" "$@"; }
-api() { pcurl -H "X-ZAP-API-Key: $key" "http://zap$1"; }
+# The API answers over HTTPS only (ZAP_API_HTTPS defaults to true).
+api() { pcurl --cacert "$tmp/ca.crt" -H "X-ZAP-API-Key: $key" "https://zap$1"; }
 
 wait_healthy() { # container -> 0 when healthy
   local c=$1 deadline=$((SECONDS + ready_timeout)) s
@@ -81,11 +84,22 @@ pass "runtime: $runtime"
 # --- test network and target --------------------------------------------------
 docker network create "$net" >/dev/null
 docker build -q -t zap-smoke-target "$root/ci/target" >/dev/null
-docker run -d --name "$target_ctr" --network "$net" --network-alias "$target" zap-smoke-target >/dev/null
+docker run -d --name "$target_ctr" --network "$net" --network-alias "$target" \
+  --network-alias lab --network-alias passthru zap-smoke-target >/dev/null
+# The target's test CA, handed to the egress guard through ZAP_TLS_CA_FILE.
+for _ in $(seq 1 30); do
+  docker logs "$target_ctr" 2>&1 | sed -n '/BEGIN CERTIFICATE/,/END CERTIFICATE/p' > "$tmp/test-ca.pem"
+  grep -q 'END CERTIFICATE' "$tmp/test-ca.pem" && break
+  sleep 1
+done
+chmod 755 "$tmp"; chmod 644 "$tmp/test-ca.pem"
+check "test CA fetched from the target" grep -q 'BEGIN CERTIFICATE' "$tmp/test-ca.pem"
 
-# --- run A: generated API key, default allowlist, one pass-through host --------
+# --- run A: generated API key, default allowlist, pass-through, egress guard ---
 if ! docker run -d --name "$main" "${hardened[@]}" --network "$net" -p 127.0.0.1::8090 \
-     -e ZAP_PASSTHROUGH='re:^target:9443$' -v "$vol:/home/zap" "$image" >/dev/null; then
+     -e ZAP_PASSTHROUGH='re:^target:9443$,passthru' -e ZAP_TLS_CA_FILE=/etc/zap/test-ca.pem \
+     -e ZAP_TLS_SKIP_VERIFY=lab -v "$tmp/test-ca.pem:/etc/zap/test-ca.pem:ro" \
+     -v "$vol:/home/zap" "$image" >/dev/null; then
   fail "container did not start"; exit 1
 fi
 if wait_healthy "$main"; then
@@ -94,10 +108,17 @@ else
   fail "not healthy within ${ready_timeout}s"; docker logs --tail 40 "$main" || true; exit 1
 fi
 port=$(docker port "$main" 8090/tcp | sed -n '1s/.*://p')
+docker exec "$main" /usr/bin/zap-launcher ca > "$tmp/ca.crt"
+logs=$(docker logs "$main" 2>&1)
+check "egress guard is up (healthcheck)" bash -c 'docker exec "$1" /usr/bin/zap-launcher healthcheck | grep -q "egress guard up"' _ "$main"
+check "launcher warns that ZAP_API_ALLOW is the broad default" grep -q "ZAP_API_ALLOW is not set" <<<"$logs"
+session_now="passive-$(date -u +%G-W%V)"
+check "weekly session $session_now opened" grep -q "session $session_now (rotated weekly" <<<"$logs"
 
 top=$(docker top "$main" -o pid,user,args)
 check "zap-launcher and java run as UID 65532" bash -c '[[ $(awk "NR>1 && \$2 != 65532" <<<"$1" | wc -l) -eq 0 ]] && grep -q zap-launcher <<<"$1" && grep -q java <<<"$1"' _ "$top"
 check "API key is not on the java command line" bash -c '! grep -q "api.key" <<<"$1"' _ "$top"
+check "JVM sized for the container (heap 70%, direct memory capped)" bash -c 'grep -q "MaxRAMPercentage=70" <<<"$1" && grep -q "MaxDirectMemorySize=256m" <<<"$1"' _ "$top"
 
 key=$(docker exec "$main" /usr/bin/zap-launcher api-key)
 check "generated API key is 64 hex characters" bash -c '[[ $1 =~ ^[0-9a-f]{64}$ ]]' _ "$key"
@@ -105,16 +126,17 @@ check "generated API key is 64 hex characters" bash -c '[[ $1 =~ ^[0-9a-f]{64}$ 
 modes=$(docker run --rm -u 65532 --entrypoint /bin/sh -v "$vol:/h" "$helper" -c 'stat -c "%a %u %n" /h /h/api-key /h/ca/zap-root-ca.pem /h/ca/zap-root-ca.crt' 2>&1)
 check "volume, key and CA private key are 0700/0600 and owned by 65532" bash -c 'grep -q "^700 65532 /h$" <<<"$1" && grep -q "^600 65532 /h/api-key$" <<<"$1" && grep -q "^600 65532 /h/ca/zap-root-ca.pem$" <<<"$1"' _ "$modes"
 
-nokey=$(pcurl -o /dev/null -w '%{http_code}' http://zap/JSON/core/view/version/ 2>/dev/null || true)
+nokey=$(pcurl --cacert "$tmp/ca.crt" -o /dev/null -w '%{http_code}' https://zap/JSON/core/view/version/ 2>/dev/null || true)
 check "API refuses a request without the key (got '$nokey')" test "$nokey" != 200
+plain=$(pcurl -H "X-ZAP-API-Key: $key" -o /dev/null -w '%{http_code}' http://zap/JSON/core/view/version/ 2>/dev/null || true)
+check "API refuses plaintext HTTP even with the key (got '$plain')" test "$plain" != 200
 apiver=$(api /JSON/core/view/version/ | jq -r .version)
-check "API with the key reports ZAP $apiver" test "$apiver" = "$label"
+check "API with the key over https://zap/ reports ZAP $apiver" test "$apiver" = "$label"
 
-docker exec "$main" /usr/bin/zap-launcher ca > "$tmp/ca.crt"
 casubj=$(openssl x509 -in "$tmp/ca.crt" -noout -subject 2>/dev/null || true)
 cadays=$(( ( $(date -d "$(openssl x509 -in "$tmp/ca.crt" -noout -enddate | cut -d= -f2)" +%s) - $(date +%s) ) / 86400 ))
-check "root CA exported ($casubj), valid ${cadays} days" test "$cadays" -ge 1800
-served=$(pcurl -H "X-ZAP-API-Key: $key" http://zap/OTHER/network/other/rootCaCert/ | openssl x509 -noout -fingerprint -sha256)
+check "root CA exported ($casubj), valid ${cadays} days (2 years by default)" test "$cadays" -ge 700 -a "$cadays" -le 731
+served=$(api /OTHER/network/other/rootCaCert/ | openssl x509 -noout -fingerprint -sha256)
 check "ZAP serves the same CA as the volume" test "$served" = "$(openssl x509 -in "$tmp/ca.crt" -noout -fingerprint -sha256)"
 
 # --- proxying -----------------------------------------------------------------
@@ -131,7 +153,34 @@ check "intercepted certificate is issued by the ZAP root CA ($issuer)" bash -c '
 h2=$(pcurl --http2 --cacert "$tmp/ca.crt" -o /dev/null -w '%{http_code} HTTP/%{http_version}' "https://$target:8443/js/jquery-1.8.1.min.js" || true)
 check "client asking for HTTP/2 falls back cleanly ($h2)" test "$h2" = "200 HTTP/1.1"
 pt=$(pcurl -k -v -o /dev/null "https://$target:9443/" 2>&1 | sed -n 's/^\*  issuer: //p')
-check "pass-through host is not intercepted (issuer: $pt)" test "$pt" = "CN=target"
+check "pass-through host is not intercepted (issuer: $pt)" test "$pt" = "CN=zap-hardened smoke test CA"
+
+# --- egress guard -----------------------------------------------------------
+# ZAP itself accepts any upstream certificate (CVE-2022-27820); the guard must
+# refuse these and say why, instead of ZAP re-signing them for the browser.
+for spec in "8444:self-signed" "8445:wrong-name" "8446:expired"; do
+  p=${spec%%:*} what=${spec#*:}
+  out=$(pcurl --cacert "$tmp/ca.crt" -w '\n%{http_code}' "https://$target:$p/" 2>/dev/null || true)
+  code=$(sed -n '$p' <<<"$out")
+  check "guard refuses the $what certificate on :$p (HTTP $code)" bash -c '[[ $1 == 502 ]] && grep -q "certificate verification failed" <<<"$2"' _ "$code" "$out"
+done
+check "ZAP_TLS_SKIP_VERIFY host is fetched despite its self-signed certificate" test "$(pcurl --cacert "$tmp/ca.crt" -o /dev/null -w '%{http_code}' "https://lab:8444/")" = 200
+proto=$(pcurl --cacert "$tmp/ca.crt" "https://$target:8443/echo" | jq -r .proto)
+check "guard reaches the origin over HTTP/2 ($proto)" test "$proto" = "HTTP/2.0"
+pcurl -H 'Accept-Encoding: br, zstd' "http://$target:8080/echo" > "$tmp/echo.json"
+check "hop-by-hop headers dropped and gzip requested upstream ($(jq -c '.headers | {"Accept-Encoding", "Proxy-Connection"}' "$tmp/echo.json"))" \
+  bash -c 'jq -e ".headers[\"Proxy-Connection\"] == null and .headers[\"Accept-Encoding\"] == \"gzip\"" "$1" >/dev/null' _ "$tmp/echo.json"
+big=$(pcurl -w '\n%{http_code}' "http://$target:8080/big" 2>/dev/null || true)
+check "a 64 MiB response is refused cleanly (HTTP $(sed -n '$p' <<<"$big"))" bash -c '[[ $(sed -n "\$p" <<<"$1") == 502 ]] && grep -q "over the 32 MiB limit" <<<"$1"' _ "$big"
+br=$(pcurl -w '\n%{http_code}' "http://$target:8080/br" 2>/dev/null || true)
+check "an unrequested Content-Encoding is refused (HTTP $(sed -n '$p' <<<"$br"))" bash -c '[[ $(sed -n "\$p" <<<"$1") == 502 ]] && grep -q "\"br\"" <<<"$1"' _ "$br"
+for _ in 1 2 3; do pcurl -o /dev/null "http://$target:8080/bomb" 2>/dev/null || true; done
+check "ZAP survives three 1 GiB gzip bombs (healthcheck)" bash -c 'docker exec "$1" /usr/bin/zap-launcher healthcheck >/dev/null && docker logs "$1" 2>&1 | grep -q "cut off a response"' _ "$main"
+check "WebSocket (ws://) through ZAP and the guard: $(python3 "$root/ci/ws-check.py" "$port" "ws://$target:8080/ws" 2>&1)" \
+  python3 "$root/ci/ws-check.py" "$port" "ws://$target:8080/ws"
+check "WebSocket (wss://) through ZAP and the guard: $(python3 "$root/ci/ws-check.py" "$port" "wss://$target:8443/ws" "$tmp/ca.crt" 2>&1)" \
+  python3 "$root/ci/ws-check.py" "$port" "wss://$target:8443/ws" "$tmp/ca.crt"
+check "plain HTTP to a pass-through site is forwarded" test "$(pcurl -o /dev/null -w '%{http_code}' "http://passthru:8080/echo?password=smoke")" = 200
 
 # --- passive scan results -----------------------------------------------------
 deadline=$((SECONDS + 60))
@@ -151,8 +200,10 @@ tech=$(api "/JSON/wappalyzer/view/listSite/?site=http://$target:8080" | jq -r '.
 check "Technology Detection API lists jQuery $tech for the site" test "$tech" = "1.8.1"
 check "passive rules ran on decrypted HTTPS (10035 HSTS missing)" bash -c 'jq -e ".alerts[] | select(.pluginId == \"10035\" and (.url | contains(\":8443\")))" "$1" >/dev/null' _ "$tmp/alerts.json"
 check "no alerts for the pass-through host" bash -c '! jq -e ".alerts[] | select(.url | contains(\":9443\"))" "$1" >/dev/null' _ "$tmp/alerts.json"
+ptmsgs=$(api "/JSON/core/view/numberOfMessages/?baseurl=http://passthru:8080" | jq -r .numberOfMessages)
+check "plain HTTP to a pass-through site is not recorded ($ptmsgs messages)" test "$ptmsgs" = 0
 echo "      alert rule IDs: $ids"
-report=$(pcurl -H "X-ZAP-API-Key: $key" http://zap/OTHER/core/other/htmlreport/ | grep -c 'Vulnerable JS Library' || true)
+report=$(api /OTHER/core/other/htmlreport/ | grep -c 'Vulnerable JS Library' || true)
 check "HTML report served by the API lists the Retire.js finding" test "$report" -ge 1
 alerts_before=$(api /JSON/alert/view/numberOfAlerts/ | jq -r .numberOfAlerts)
 
@@ -164,9 +215,16 @@ code=$(docker inspect "$main" --format '{{.State.ExitCode}}')
 logs=$(docker logs "$main" 2>&1 | tail -5)
 check "SIGTERM becomes ZAP's API shutdown: exit $code in ${ms} ms" bash -c '[[ $1 == 0 && $2 -lt 45000 ]] && grep -q "terminated" <<<"$3"' _ "$code" "$ms" "$logs"
 
+# Five old weekly sessions: with ZAP_SESSION_KEEP=4 the restart keeps the
+# current one and the three newest, and deletes the two oldest.
+docker run --rm -u 65532 --entrypoint /bin/sh -v "$vol:/h" "$helper" -c \
+  'cd /h/session && for w in 1 2 3 4 5; do for s in "" .data .script .properties; do touch -d "2025-01-0$w 00:00:00" "passive-2025-W0$w.session$s"; done; done'
 docker start "$main" >/dev/null
 if wait_healthy "$main"; then
   port=$(docker port "$main" 8090/tcp | sed -n '1s/.*://p')
+  check "old rotated sessions pruned (launcher log)" bash -c 'docker logs "$1" 2>&1 | grep -q "removed 2 old session(s): passive-2025-W02, passive-2025-W01"' _ "$main"
+  left=$(docker run --rm -u 65532 --entrypoint /bin/sh -v "$vol:/h" "$helper" -c 'cd /h/session && ls *.session | tr "\n" " "')
+  check "sessions on disk: $left" bash -c '[[ $1 == *"$2.session"* && $1 == *passive-2025-W05.session* && $1 == *passive-2025-W03.session* && $1 != *passive-2025-W02* && $1 != *passive-2025-W01* ]]' _ "$left" "$session_now"
   check "same API key after restart" test "$(docker exec "$main" /usr/bin/zap-launcher api-key)" = "$key"
   check "same root CA after restart" test "$(docker exec "$main" /usr/bin/zap-launcher ca | openssl x509 -noout -fingerprint -sha256)" = "$(openssl x509 -in "$tmp/ca.crt" -noout -fingerprint -sha256)"
   after=$(api /JSON/alert/view/numberOfAlerts/ | jq -r .numberOfAlerts)
@@ -191,12 +249,14 @@ docker run -d --name "$main-b" "${hardened[@]}" --network "$net" -p 127.0.0.1::8
   -e ZAP_API_KEY="$bkey" -e ZAP_API_ALLOW="203.0.113.0/24" -e ZAP_PSCAN_DISABLE= -v "$vol-b:/home/zap" "$image" >/dev/null
 if wait_healthy "$main-b"; then
   port=$(docker port "$main-b" 8090/tcp | sed -n '1s/.*://p')
-  denied=$(pcurl -H "X-ZAP-API-Key: $bkey" -o /dev/null -w '%{http_code}' http://zap/JSON/core/view/version/ 2>/dev/null || true)
+  docker exec "$main-b" /usr/bin/zap-launcher ca > "$tmp/ca-b.crt"
+  denied=$(pcurl --cacert "$tmp/ca-b.crt" -H "X-ZAP-API-Key: $bkey" -o /dev/null -w '%{http_code}' https://zap/JSON/core/view/version/ 2>/dev/null || true)
   check "API refused for a client outside ZAP_API_ALLOW, even with the key (got '$denied')" test "$denied" != 200
   check "proxying still works for that client" test "$(pcurl -o /dev/null -w '%{http_code}' "http://$target:8080/")" = 200
   check "healthcheck (loopback) still passes" bash -c 'docker exec "$1" /usr/bin/zap-launcher healthcheck >/dev/null' _ "$main-b"
   check "an empty ZAP_PSCAN_DISABLE leaves every rule on (launcher log)" bash -c '! grep -q "passive rules disabled" <<<"$(docker logs "$1" 2>&1)"' _ "$main-b"
   check "no generated key file when ZAP_API_KEY is set" bash -c '! docker run --rm -u 65532 --entrypoint /bin/sh -v "$1:/h" "$2" -c "test -e /h/api-key"' _ "$vol-b" "$helper"
+  check "launcher warns that ZAP_API_KEY is visible in docker inspect" bash -c 'docker logs "$1" 2>&1 | grep -q "comes from ZAP_API_KEY"' _ "$main-b"
 else
   fail "run B not healthy"; docker logs --tail 30 "$main-b" || true
 fi
@@ -226,6 +286,12 @@ refuses "allowlist that matches every address" "every address" "${hardened[@]}" 
 refuses "extra argument that disables the API key" "set by the launcher" "${hardened[@]}" -- run -config api.disablekey=true
 refuses "ZAP_PSCAN_DISABLE that is not a list of rule IDs" "not a passive rule ID" "${hardened[@]}" -e ZAP_PSCAN_DISABLE=base64
 refuses "read-only root without a tmpfs on /tmp" "not writable" --read-only --cap-drop ALL --security-opt no-new-privileges
+refuses "ZAP_TLS_SKIP_VERIFY that matches every host" "verification off everywhere" "${hardened[@]}" -e ZAP_TLS_SKIP_VERIFY='re:.*'
+refuses "ZAP_TLS_CA_FILE that does not exist" "ZAP_TLS_CA_FILE" "${hardened[@]}" -e ZAP_TLS_CA_FILE=/nonexistent.pem
+refuses "extra argument that bypasses the egress guard" "set by the launcher" "${hardened[@]}" -- run -config network.connection.httpProxy.enabled=false
+refuses "extra argument that turns off the HTTPS-only API" "set by the launcher" "${hardened[@]}" -- run -config api.secure=false
+refuses "unknown ZAP_SESSION_ROTATE" "ZAP_SESSION_ROTATE" "${hardened[@]}" -e ZAP_SESSION_ROTATE=hourly
+refuses "in-flight budget below the response cap" "must be at least" "${hardened[@]}" -e ZAP_MAX_INFLIGHT_MB=16 -e ZAP_MAX_RESPONSE_MB=32
 
 echo
 if (( failures )); then echo "smoke test: $failures check(s) failed"; exit 1; fi

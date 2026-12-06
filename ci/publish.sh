@@ -48,7 +48,7 @@ case $cmd in
     docker buildx imagetools create \
       --annotation "index:org.opencontainers.image.source=$SOURCE" \
       --annotation "index:org.opencontainers.image.revision=$SHA" \
-      --annotation "index:org.opencontainers.image.description=OWASP ZAP passive-scanning proxy on Chainguard JRE" \
+      --annotation "index:org.opencontainers.image.description=OWASP ZAP passive-scanning proxy on Wolfi OpenJDK (LTS)" \
       --tag "$IMAGE:sha-$short" "${digests[@]/#/$IMAGE@}"
     digest=$(digest_of "$IMAGE:sha-$short")
     [[ "$digest" == sha256:* ]] || die "could not read the index digest"

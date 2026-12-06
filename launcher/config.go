@@ -26,7 +26,7 @@ const (
 	ZapInstall  = "/zap"
 	ProxyPort   = 8090
 	minKeyLen   = 16
-	defaultDays = 1825
+	defaultDays = 730
 )
 
 // Always permitted, whatever ZAP_API_ALLOW says: the healthcheck connects
@@ -41,6 +41,47 @@ const defaultAllow = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
 // Fetch Metadata Request Headers (90005) checks the browser's own requests,
 // not the site. Both come with the pscanrulesAlpha add-on.
 const defaultPscanOff = "10094,90005"
+
+// Per-response cap in the egress guard (after decoding). Without the guard,
+// one 400 MB response at 1 GB, or a 1 MB gzip bomb (1 GiB decoded) at 2 GB,
+// exhausted ZAP's memory.
+const defaultMaxResponseMB = 32
+
+// memLimit reads the container's memory limit (cgroup v2, then v1).
+func memLimit() int64 {
+	for _, f := range []string{"/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"} {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		v := strings.TrimSpace(string(b))
+		if v == "max" {
+			return 0
+		}
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n <= 0 || n > 1<<50 {
+			return 0
+		}
+		return n
+	}
+	return 0
+}
+
+// defaultInflightMB is an eighth of the container's memory limit (256 MiB at
+// the stack's 2 GB), between 64 and 1024 MiB; 256 MiB without a limit.
+func defaultInflightMB(limit int64) int {
+	if limit <= 0 {
+		return 256
+	}
+	mb := int(limit >> 20 / 8)
+	if mb < 64 {
+		mb = 64
+	}
+	if mb > 1024 {
+		mb = 1024
+	}
+	return mb
+}
 
 var (
 	keyChars     = regexp.MustCompile(`^[A-Za-z0-9._~-]+$`)
@@ -61,16 +102,43 @@ type Config struct {
 	KeySource   string
 	Allow       []AllowEntry
 	PassThrough []string // Java regexes matched against host:port
+	ExcludeURLs []string // the same sites as URL regexes, excluded from recording
+	GuardAddr   string   // set at run time: the egress guard's loopback address
 	Session     string   // empty: ZAP's default untitled session
 	StopTimeout int      // seconds
 	CADays      int
 	CAFile      string // CA (cert + key) ZAP loads
 	PscanOff    []int  // passive rule IDs disabled at every start
 	ExtraArgs   []string
+
+	APIHTTPS      bool     // api.secure: the API answers over HTTPS only
+	Guard         bool     // route ZAP's outbound traffic through the egress guard
+	SkipVerify    []string // host regexes the guard does not verify
+	TLSCAFile     string   // extra roots the guard trusts
+	MaxResponseMB int      // per-response cap (decoded) in the guard
+	MaxInflightMB int      // all responses the guard is passing at once
+	MemLimit      int64    // container memory limit in bytes (0: none found)
+	Rotate        string   // off, daily, weekly, monthly
+	KeepSessions  int      // rotated sessions kept, current included
+	KeyFromEnv    bool     // the key came from ZAP_API_KEY (visible in docker inspect)
+	AllowDefault  bool     // ZAP_API_ALLOW was not set
 }
 
 func splitList(s string) []string {
 	return strings.FieldsFunc(s, func(r rune) bool { return r == ',' || r == ' ' || r == '\n' || r == '\t' || r == '\r' })
+}
+
+func boolEnv(name string, def bool) (bool, error) {
+	v := strings.ToLower(strings.TrimSpace(os.Getenv(name)))
+	switch v {
+	case "":
+		return def, nil
+	case "1", "true", "yes", "on":
+		return true, nil
+	case "0", "false", "no", "off":
+		return false, nil
+	}
+	return false, fmt.Errorf("%s=%q: use true or false", name, v)
 }
 
 func intEnv(name string, def, min, max int) (int, error) {
@@ -228,6 +296,23 @@ func PassThroughRegex(item string) (string, error) {
 	return `^(?:.*\.)?` + regexp.QuoteMeta(d) + `(?::[0-9]+)?$`, nil
 }
 
+// PassThroughURLRegex turns a ZAP_PASSTHROUGH entry into a URL regex for
+// ZAP's "exclude from proxy" list. Pass-through only applies to HTTPS
+// (CONNECT); the exclusion keeps plain-HTTP requests to the same sites out of
+// the session too. They are still forwarded. A re:<regex> entry is matched
+// against host[:port], as for pass-through; one leading ^ and trailing $ are
+// dropped so it can sit inside the URL pattern.
+func PassThroughURLRegex(item string) string {
+	const tail = `(?:[/?#].*)?$`
+	if strings.HasPrefix(item, "re:") {
+		re := strings.TrimPrefix(item, "re:")
+		re = strings.TrimSuffix(strings.TrimPrefix(re, "^"), "$")
+		return `(?i)^https?://(?:` + re + `)` + tail
+	}
+	d := strings.ToLower(strings.TrimPrefix(item, "*."))
+	return `(?i)^https?://(?:[^/?#@]*\.)?` + regexp.QuoteMeta(d) + `(?::[0-9]+)?` + tail
+}
+
 // ParseRuleIDs reads ZAP_PSCAN_DISABLE: passive rule IDs separated by commas
 // or spaces.
 func ParseRuleIDs(s string) ([]int, error) {
@@ -248,7 +333,8 @@ func ParseRuleIDs(s string) ([]int, error) {
 
 // launcherOwned are ZAP options the launcher sets itself. Passing them as
 // extra arguments would silently weaken or break the configuration.
-var launcherOwned = []string{"api.key", "api.disablekey", "api.addrs", "api.nokeyforsafeops", "network.localServers.mainProxy"}
+var launcherOwned = []string{"api.key", "api.disablekey", "api.addrs", "api.nokeyforsafeops", "api.secure",
+	"network.localServers.mainProxy", "network.connection.httpProxy"}
 
 func checkExtraArgs(args []string) error {
 	for i, a := range args {
@@ -275,9 +361,11 @@ func LoadConfig(args []string, create bool) (*Config, error) {
 	if c.APIKey, c.KeySource, err = ResolveKey(create); err != nil {
 		return nil, err
 	}
+	c.KeyFromEnv = c.KeySource == "ZAP_API_KEY"
 	allow, ok := os.LookupEnv("ZAP_API_ALLOW")
 	if !ok {
 		allow = defaultAllow
+		c.AllowDefault = true
 	}
 	if c.Allow, err = ParseAllow(allow); err != nil {
 		return nil, err
@@ -288,6 +376,7 @@ func LoadConfig(args []string, create bool) (*Config, error) {
 			return nil, err
 		}
 		c.PassThrough = append(c.PassThrough, re)
+		c.ExcludeURLs = append(c.ExcludeURLs, PassThroughURLRegex(item))
 	}
 	c.Session = "passive"
 	if v, ok := os.LookupEnv("ZAP_SESSION"); ok {
@@ -297,6 +386,48 @@ func LoadConfig(args []string, create bool) (*Config, error) {
 		c.Session = ""
 	} else if !sessionName.MatchString(c.Session) {
 		return nil, fmt.Errorf("ZAP_SESSION=%q: use a simple name (letters, digits, . _ -) or none", c.Session)
+	}
+	c.Rotate = "weekly"
+	if v, ok := os.LookupEnv("ZAP_SESSION_ROTATE"); ok {
+		c.Rotate = strings.ToLower(strings.TrimSpace(v))
+	}
+	if !rotations[c.Rotate] {
+		return nil, fmt.Errorf("ZAP_SESSION_ROTATE=%q: use off, daily, weekly or monthly", c.Rotate)
+	}
+	if c.Rotate != "off" && len(c.Session) > 50 {
+		return nil, fmt.Errorf("ZAP_SESSION=%q: keep it to 50 characters when ZAP_SESSION_ROTATE is on (the period is appended)", c.Session)
+	}
+	if c.KeepSessions, err = intEnv("ZAP_SESSION_KEEP", 4, 1, 1000); err != nil {
+		return nil, err
+	}
+	if c.APIHTTPS, err = boolEnv("ZAP_API_HTTPS", true); err != nil {
+		return nil, err
+	}
+	if c.Guard, err = boolEnv("ZAP_EGRESS_GUARD", true); err != nil {
+		return nil, err
+	}
+	for _, item := range splitList(os.Getenv("ZAP_TLS_SKIP_VERIFY")) {
+		re, err := SkipVerifyRegex(item)
+		if err != nil {
+			return nil, err
+		}
+		c.SkipVerify = append(c.SkipVerify, re)
+	}
+	c.TLSCAFile = strings.TrimSpace(os.Getenv("ZAP_TLS_CA_FILE"))
+	if c.TLSCAFile != "" {
+		if _, _, err := rootPool(c.TLSCAFile); err != nil {
+			return nil, err
+		}
+	}
+	if c.MaxResponseMB, err = intEnv("ZAP_MAX_RESPONSE_MB", defaultMaxResponseMB, 1, 1024); err != nil {
+		return nil, err
+	}
+	c.MemLimit = memLimit()
+	if c.MaxInflightMB, err = intEnv("ZAP_MAX_INFLIGHT_MB", defaultInflightMB(c.MemLimit), 16, 8192); err != nil {
+		return nil, err
+	}
+	if c.MaxInflightMB < c.MaxResponseMB {
+		return nil, fmt.Errorf("ZAP_MAX_INFLIGHT_MB (%d) must be at least ZAP_MAX_RESPONSE_MB (%d)", c.MaxInflightMB, c.MaxResponseMB)
 	}
 	if c.StopTimeout, err = intEnv("ZAP_STOP_TIMEOUT", 45, 5, 600); err != nil {
 		return nil, err

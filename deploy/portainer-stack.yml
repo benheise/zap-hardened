@@ -1,8 +1,8 @@
 # Portainer stack for zap-hardened (Raspberry Pi 5 or any arm64/amd64 host).
 #
 # Portainer: Stacks > Add stack > name "zap" > Web editor > paste this >
-# replace the digest below > (optional) add ZAP_API_KEY under "Environment
-# variables" > Deploy the stack.
+# replace the digest below > Deploy the stack. The first start generates the
+# API key; show it with:  docker exec zap zap-launcher api-key
 #
 # Write the image reference literally. Portainer rejects ${VAR:...} without
 # "-" or "?" ("invalid interpolation format").
@@ -23,9 +23,11 @@ services:
     security_opt:
       - no-new-privileges:true
     pids_limit: 256
-    # JVM heap = 75% of this. 2 GB suits a Pi 5 with 8 GB or more; on a 4 GB
-    # board use 1g (Technology Detection keeps about 850 MiB in use there).
-    # Override exactly with JDK_JAVA_OPTIONS: "-Xmx1g".
+    # The launcher sizes the JVM from this (heap 70%, off-heap buffers 1/8)
+    # and the egress guard's in-flight budget (1/8). Tested at 2g: three 1 GiB
+    # gzip bombs, 24 concurrent 30 MB downloads and 8 concurrent bombs, and ZAP
+    # stayed up (peak 1.75 GiB). 1g survived the same tests with less headroom
+    # (peak 945 MiB); use it only on a 4 GB board.
     mem_limit: 2g
     tmpfs:
       - /tmp:rw,nosuid,nodev,size=256m,mode=1777
@@ -33,26 +35,44 @@ services:
     # session database. Docker's default 10 s can cut that short.
     stop_grace_period: 60s
     environment:
-      # API key (16+ characters: letters, digits, . _ ~ -). Set it in
-      # Portainer's "Environment variables" section, or leave it empty: the
-      # first start then generates one, shown by
-      #   docker exec zap zap-launcher api-key
-      ZAP_API_KEY: ${ZAP_API_KEY:-}
+      # The API key is generated on first start and kept in the volume (0600).
+      # Avoid ZAP_API_KEY: docker inspect and Portainer show it to anyone who
+      # can see the container. To bring your own, mount a file and set
+      # ZAP_API_KEY_FILE instead.
+      #
       # Who may use the API (client address, and the Host header of direct
       # requests). The proxy itself is not restricted by this. Entries:
       # IPv4 address or CIDR, hostname, re:<regex>. 127.0.0.1, localhost and
-      # "zap" are always allowed.
-      ZAP_API_ALLOW: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
-      # Sites ZAP must not decrypt (tunnelled untouched, never analysed):
-      # banking, health, anything certificate-pinned. A domain covers its
+      # "zap" are always allowed. Narrow it to your LAN: the default (every
+      # private range, Docker networks included) logs a warning.
+      ZAP_API_ALLOW: "192.168.0.0/16"
+      # The API answers over HTTPS only: https://zap/ through the proxy, so
+      # the key never crosses the LAN in plaintext. "false" restores HTTP.
+      ZAP_API_HTTPS: "true"
+      # Sites ZAP must not decrypt or record: banking, health, anything
+      # certificate-pinned. HTTPS is tunnelled untouched; plain HTTP to them
+      # is forwarded but kept out of the session. A domain covers its
       # subdomains. Example: "mybank.com,login.example.org"
       ZAP_PASSTHROUGH: ""
+      # Egress guard (on by default): ZAP sends everything through a guard in
+      # the launcher that verifies every site's certificate (ZAP itself does
+      # not) and caps response sizes. A site with a bad certificate gets a 502
+      # page that says why, instead of a padlock.
+      #   ZAP_TLS_CA_FILE      extra CA to trust (internal PKI), mounted read-only
+      #   ZAP_TLS_SKIP_VERIFY  hosts not to verify (lab devices with self-signed
+      #                        certificates), e.g. "portainer.lan,192.168.1.20"
+      #   ZAP_MAX_RESPONSE_MB  per-response cap after decoding (default 32)
+      ZAP_TLS_SKIP_VERIFY: ""
       # Passive rules switched off at every start: Base64 Disclosure (noisy)
       # and Fetch Metadata Request Headers (checks the browser, not the site).
       ZAP_PSCAN_DISABLE: "10094,90005"
       # Persistent session (captured traffic and alerts) in the volume.
       # "none" starts empty on every restart.
       ZAP_SESSION: "passive"
+      # A new session every week (passive-2026-W49, ...); the 4 newest are
+      # kept and older ones deleted. off, daily, weekly or monthly.
+      ZAP_SESSION_ROTATE: "weekly"
+      ZAP_SESSION_KEEP: "4"
     ports:
       # Proxy and API on every interface of the host. Anyone who can reach
       # this port can use the proxy (it has no authentication) and reach
@@ -62,7 +82,9 @@ services:
       - "8090:8090"
     volumes:
       # Root CA (with its private key), API key, ZAP settings and every
-      # request and response that went through the proxy. Sensitive.
+      # request and response that went through the proxy. Sensitive: anyone
+      # with this volume (a backup, a Portainer admin) can impersonate any
+      # site to browsers that trust the CA.
       - zap-data:/home/zap
     logging:
       driver: json-file
