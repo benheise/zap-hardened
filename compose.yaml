@@ -28,8 +28,35 @@ services:
       # Proxy and API. Publish the same port number on the host. Loopback here;
       # see the Portainer stack for LAN use.
       - "127.0.0.1:8090:8090"
+    environment:
+      # The sidecar reads the API key, the public root CA and the guard's
+      # per-site TLS log from here.
+      ZAP_SHARE_DIR: /share
     volumes:
       - zap-data:/home/zap
+      - zap-share:/share
+
+  # zap-hardened-sidecar: more detectors and vulnerability enrichment, raised
+  # as ZAP alerts. Remove this service to run ZAP alone.
+  sidecar:
+    image: zap-hardened-sidecar:local
+    build:
+      context: sidecar
+    restart: unless-stopped
+    depends_on: [zap]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 384m
+    environment:
+      SIDECAR_ZAP_ADDR: zap:8090
+    volumes:
+      - zap-share:/share:ro
+      - zap-sidecar-data:/data
 
 volumes:
   zap-data:
+  zap-share:
+  zap-sidecar-data:

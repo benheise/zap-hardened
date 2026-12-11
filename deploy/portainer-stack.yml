@@ -1,8 +1,13 @@
-# Portainer stack for zap-hardened (Raspberry Pi 5 or any arm64/amd64 host).
+# Portainer stack for zap-hardened (Raspberry Pi 5 or any arm64/amd64 host),
+# with the optional zap-hardened-sidecar (more detectors and vulnerability
+# enrichment, raised as ZAP alerts).
 #
 # Portainer: Stacks > Add stack > name "zap" > Web editor > paste this >
-# replace the digest below > Deploy the stack. The first start generates the
-# API key; show it with:  docker exec zap zap-launcher api-key
+# replace both digests below > Deploy the stack. The first start generates
+# the API key; show it with:  docker exec zap zap-launcher api-key
+#
+# Without the sidecar: delete the "sidecar" service and the zap-sidecar-data
+# volume. The rest can stay as it is.
 #
 # Write the image reference literally. Portainer rejects ${VAR:...} without
 # "-" or "?" ("invalid interpolation format").
@@ -45,7 +50,8 @@ services:
       # IPv4 address or CIDR, hostname, re:<regex>. 127.0.0.1, localhost and
       # "zap" are always allowed. Narrow it to your LAN: the default (every
       # private range, Docker networks included) logs a warning.
-      ZAP_API_ALLOW: "192.168.0.0/16"
+      # The second range is this stack's network (below), for the sidecar.
+      ZAP_API_ALLOW: "192.168.0.0/16,172.30.213.0/28"
       # The API answers over HTTPS only: https://zap/ through the proxy, so
       # the key never crosses the LAN in plaintext. "false" restores HTTP.
       ZAP_API_HTTPS: "true"
@@ -73,6 +79,9 @@ services:
       # kept and older ones deleted. off, daily, weekly or monthly.
       ZAP_SESSION_ROTATE: "weekly"
       ZAP_SESSION_KEEP: "4"
+      # For the sidecar: the launcher writes the API key, the public root CA
+      # and the egress guard's per-site TLS log (origins.jsonl) here.
+      ZAP_SHARE_DIR: "/share"
     ports:
       # Proxy and API on every interface of the host. Anyone who can reach
       # this port can use the proxy (it has no authentication) and reach
@@ -86,11 +95,69 @@ services:
       # with this volume (a backup, a Portainer admin) can impersonate any
       # site to browsers that trust the CA.
       - zap-data:/home/zap
+      # Read by the sidecar. Holds the API key: whoever can read this volume
+      # can drive ZAP's API.
+      - zap-share:/share
+    networks: [zapnet]
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
 
+  sidecar:
+    # Verify it the same way: scripts/verify-image.sh
+    # ghcr.io/benheise/zap-hardened-sidecar@sha256:...
+    image: ghcr.io/benheise/zap-hardened-sidecar@sha256:REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST
+    container_name: zap-sidecar
+    restart: unless-stopped
+    depends_on: [zap]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    # The EPSS table (about 425,000 scores) is the largest thing it holds.
+    mem_limit: 384m
+    environment:
+      # ZAP's API, dialled directly on the stack network (HTTPS, verified
+      # against ZAP's root CA from the share volume, Host and SNI "zap").
+      SIDECAR_ZAP_ADDR: "zap:8090"
+      # true: download CISA KEV and EPSS daily, look up versions in OSV, the
+      # NVD and endoflife.date, and resolve CNAMEs (subdomain takeover, CDN
+      # aliases). false: only cached feeds, no DNS, no lookups.
+      SIDECAR_ONLINE: "true"
+      # all, a list ("tech,secrets,exposure"), or exclusions
+      # ("-params,-js-endpoints"). Names: tech secrets jwt oauth cors bigip
+      # params exposure refs js-endpoints favicon takeover tls cdn enrich
+      SIDECAR_DETECTORS: "all"
+      # Put in front of every alert name, so the sidecar's alerts group
+      # together in ZAP. Empty for none.
+      SIDECAR_ALERT_PREFIX: "Sidecar: "
+      # An NVD API key raises the NVD's rate limit (one lookup every 6 s
+      # without one). Mount it as a file, never as a variable:
+      #   SIDECAR_NVD_API_KEY_FILE: /run/secrets/nvd-api-key
+    volumes:
+      - zap-share:/share:ro
+      # Findings log (findings.jsonl), enrichment cache, dedupe state, and the
+      # key secrets are fingerprinted with. No secret is stored in clear.
+      - zap-sidecar-data:/data
+    networks: [zapnet]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  # A fixed range so ZAP_API_ALLOW can name it. If Docker reports that it
+  # overlaps another network, pick another private /28 and change both.
+  zapnet:
+    ipam:
+      config:
+        - subnet: 172.30.213.0/28
+
 volumes:
   zap-data:
+  zap-share:
+  zap-sidecar-data:

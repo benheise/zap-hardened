@@ -1,0 +1,49 @@
+zap-hardened-sidecar
+Copyright the zap-hardened authors. Licensed under the Apache License 2.0.
+
+This image contains or downloads data from the projects below. Their licence
+texts are in /usr/share/zap-sidecar/licenses/ where a licence requires it.
+
+Bundled in the image (pinned in data.lock)
+------------------------------------------
+
+gitleaks.toml
+  gitleaks default rules, https://github.com/gitleaks/gitleaks (v8.30.1)
+  Copyright (c) 2019 Zachary Rice. MIT License.
+
+sources_data.json
+  ProjectDiscovery cdncheck provider data, https://github.com/projectdiscovery/cdncheck (v1.4.0)
+  Copyright (c) 2021 ProjectDiscovery, Inc. MIT License.
+
+fingerprints.json
+  "Can I take over XYZ?" by EdOverflow and contributors,
+  https://github.com/EdOverflow/can-i-take-over-xyz
+  Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/. Used unmodified; the sidecar
+  uses only the services marked vulnerable that have an HTTP fingerprint.
+
+technologies.json
+  Written for this project, not derived from Wappalyzer, webappanalyzer,
+  HTTPArchive/wappalyzer or wappalyzergo. Apache License 2.0. CPE names
+  follow the NVD CPE dictionary.
+
+Go modules compiled into zap-sidecar
+------------------------------------
+
+github.com/BurntSushi/toml        MIT License
+github.com/tdewolff/parse/v2      MIT License
+golang.org/x/net                  BSD 3-Clause License
+Go standard library               BSD 3-Clause License
+
+Fetched at run time (when SIDECAR_ONLINE is true) and cached in /data/cache
+-------------------------------------------------------------------------
+
+CISA Known Exploited Vulnerabilities catalog,
+  https://www.cisa.gov/known-exploited-vulnerabilities-catalog (public domain)
+EPSS scores, FIRST.org and Empirical Security, https://www.first.org/epss/
+  "EPSS data courtesy of FIRST.org and Empirical Security."
+NVD CVE API, https://nvd.nist.gov/developers
+  This product uses the NVD API but is not endorsed or certified by the NVD.
+OSV, https://osv.dev (advisory data under the licences of its sources;
+  GitHub Security Advisories are CC BY 4.0)
+endoflife.date, https://endoflife.date (MIT License)

@@ -41,6 +41,7 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/http/httputil"
 	"os"
 	"regexp"
@@ -67,6 +68,7 @@ type Guard struct {
 	outer   *http.Server
 	inner   *http.Server
 	tunnels *chanListener
+	origins *originLog // nil unless ZAP_SHARE_DIR is set
 }
 
 type ctxKey int
@@ -284,6 +286,11 @@ func NewGuard(c *Config) (*Guard, error) {
 	for _, re := range c.SkipVerify {
 		g.skip = append(g.skip, regexp.MustCompile(re))
 	}
+	if c.ShareDir != "" {
+		if g.origins, err = openOriginLog(c.ShareDir); err != nil {
+			return nil, fmt.Errorf("origins log in ZAP_SHARE_DIR: %w", err)
+		}
+	}
 	g.proxy = &httputil.ReverseProxy{
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			// The transport then asks for gzip itself and decodes it, so the
@@ -343,6 +350,9 @@ func (g *Guard) Close() {
 	_ = g.outer.Shutdown(ctx)
 	_ = g.inner.Shutdown(ctx)
 	g.tunnels.Close()
+	if g.origins != nil {
+		g.origins.Close()
+	}
 	_ = os.Remove(GuardAddrFile)
 }
 
@@ -359,10 +369,24 @@ func (g *Guard) skipVerify(host string) bool {
 // RoundTrip sends a request with the verifying transport, or the
 // non-verifying one for hosts in ZAP_TLS_SKIP_VERIFY.
 func (g *Guard) RoundTrip(req *http.Request) (*http.Response, error) {
-	if req.URL.Scheme == "https" && g.skipVerify(req.URL.Hostname()) {
-		return g.insecure.RoundTrip(req)
+	skip := req.URL.Scheme == "https" && g.skipVerify(req.URL.Hostname())
+	t := g.verified
+	if skip {
+		t = g.insecure
 	}
-	return g.verified.RoundTrip(req)
+	if g.origins == nil {
+		return t.RoundTrip(req)
+	}
+	var remote connAddr
+	trace := &httptrace.ClientTrace{GotConn: func(i httptrace.GotConnInfo) {
+		if i.Conn != nil {
+			remote.set(i.Conn.RemoteAddr())
+		}
+	}}
+	req = req.WithContext(httptrace.WithClientTrace(req.Context(), trace))
+	resp, err := t.RoundTrip(req)
+	g.origins.observe(req, resp, err, remote.get(), skip)
+	return resp, err
 }
 
 // serveProxy handles what ZAP sends to its upstream proxy: CONNECT for HTTPS,

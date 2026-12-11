@@ -1,0 +1,589 @@
+package detect
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"math/big"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// collect runs a detector and returns its findings by name.
+func collect(d Detector, m *Message) map[string]Finding {
+	out := map[string]Finding{}
+	d.Inspect(context.Background(), m, func(f Finding) { out[f.Name] = f })
+	return out
+}
+
+func randAlnum(t *testing.T, n int) string {
+	t.Helper()
+	const set = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, n)
+	for i := range b {
+		k, err := rand.Int(rand.Reader, big.NewInt(int64(len(set))))
+		if err != nil {
+			t.Fatal(err)
+		}
+		b[i] = set[k.Int64()]
+	}
+	return string(b)
+}
+
+// realData returns a path in SIDECAR_TESTDATA (the pinned upstream data
+// files, set by the image build), or skips the test.
+func realData(t *testing.T, name string) string {
+	t.Helper()
+	dir := os.Getenv("SIDECAR_TESTDATA")
+	if dir == "" {
+		t.Skip("SIDECAR_TESTDATA not set")
+	}
+	return filepath.Join(dir, name)
+}
+
+// ------------------------------------------------------------ secrets ----
+
+func TestSecretsFixture(t *testing.T) {
+	raw, _ := os.ReadFile("testdata/secrets.toml")
+	sr, err := ParseSecretRules(string(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tok := "tok_" + randAlnum(t, 24)
+	d := &SecretsDetector{Rules: sr, HMACKey: []byte("k")}
+
+	m := msg(t, "https://app.test/main.js", "application/javascript", nil, `var a="`+tok+`";`)
+	got := collect(d, m)
+	f, ok := got["Secret Exposed: Test Token"]
+	if !ok || f.Risk != High {
+		t.Fatalf("token in body: %+v", got)
+	}
+	if strings.Contains(f.Evidence+f.OtherInfo+f.Description, tok) {
+		t.Fatal("raw secret leaked into the finding")
+	}
+	if f.Data["fingerprint"] != Fingerprint([]byte("k"), tok) {
+		t.Fatal("fingerprint mismatch")
+	}
+
+	cases := []struct {
+		name, url, body string
+		want            bool
+	}{
+		{"path allowlist", "https://app.test/vendor.min.js", `"` + tok + `"`, false},
+		{"rule allowlist on line", "https://app.test/a.js", `x="` + tok + `" // FAKE-FOR-DOCS`, false},
+		{"global stopword", "https://app.test/a.js", `api_secret = "example-value-123"`, false},
+		{"low entropy", "https://app.test/a.js", `"tok_aaaaaaaaaaaaaaaaaaaaaaaa"`, false},
+		{"assignment", "https://app.test/a.js", `api_secret = "` + randAlnum(t, 20) + `"`, true},
+	}
+	for _, c := range cases {
+		got := collect(d, msg(t, c.url, "application/javascript", nil, c.body))
+		if (len(got) > 0) != c.want {
+			t.Errorf("%s: got %v", c.name, got)
+		}
+	}
+
+	m = msg(t, "https://app.test/cb?key="+tok, "text/html", nil, "<p>ok</p>")
+	if f := collect(d, m)["Secret Exposed: Test Token"]; f.Risk != Medium {
+		t.Errorf("token in query: %+v", f)
+	}
+}
+
+func TestSecretsGitleaksRules(t *testing.T) {
+	sr, err := LoadSecretRules(realData(t, "gitleaks.toml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sr.Rules() < 150 {
+		t.Fatalf("only %d rules loaded", sr.Rules())
+	}
+	// Generated at run time: GitHub push protection blocks committed tokens.
+	pat := "ghp_" + randAlnum(t, 36)
+	hits := sr.Scan("/static/app.js", `const t = "`+pat+`";`)
+	ok := false
+	for _, h := range hits {
+		if h.RuleID == "github-pat" && h.Secret == pat {
+			ok = true
+		}
+	}
+	if !ok {
+		t.Fatalf("github-pat not found: %+v", hits)
+	}
+	if hits := sr.Scan("/static/app.js", `const t = "ghp_EXAMPLE";`); len(hits) != 0 {
+		t.Fatalf("false positive: %+v", hits)
+	}
+}
+
+func TestSecretTitle(t *testing.T) {
+	for desc, want := range map[string]string{
+		"Uncovered a GitHub Personal Access Token, potentially leading to unauthorized repository access.": "GitHub Personal Access Token",
+		"Identified a potential Adafruit API Key, which could lead to unauthorized access.":                "Adafruit API Key",
+		"Found a Mailgun private API token, risking unauthorized email service operations.":                "Mailgun private API token",
+		"Discovered a potential basic authorization token provided in a curl command, which could ...":     "Basic authorization token provided",
+		"Detected an AWS Access Key ID": "AWS Access Key ID",
+		"":                              "rule-id",
+	} {
+		if got := SecretTitle("rule-id", desc); got != want {
+			t.Errorf("%q -> %q, want %q", desc, got, want)
+		}
+	}
+}
+
+func TestRedact(t *testing.T) {
+	r := Redact("ghp_abcdefghijklmnopqrstuvwxyz0123456789")
+	if !strings.HasPrefix(r, "ghp_******") || strings.Contains(r, "abcdef") {
+		t.Fatal(r)
+	}
+	if Redact("short") != "*****" {
+		t.Fatal(Redact("short"))
+	}
+}
+
+// ---------------------------------------------------------------- JWT ----
+
+func jwt(header, payload map[string]any, sig string) string {
+	h, _ := json.Marshal(header)
+	p, _ := json.Marshal(payload)
+	return base64.RawURLEncoding.EncodeToString(h) + "." + base64.RawURLEncoding.EncodeToString(p) + "." + sig
+}
+
+func TestJWT(t *testing.T) {
+	none := jwt(map[string]any{"alg": "none", "typ": "JWT"}, map[string]any{"sub": "u1", "exp": time.Now().Add(time.Hour).Unix()}, "")
+	m := msg(t, "https://api.test/me", "application/json", nil, `{"ok":true}`)
+	m.ReqHeader.Set("Authorization", "Bearer "+none)
+	got := collect(JWTDetector{}, m)
+	var high bool
+	for _, f := range got {
+		if f.Risk == High && strings.Contains(f.Name, "none") {
+			high = true
+		}
+	}
+	if !high {
+		t.Fatalf("alg none not reported High: %v", names(got))
+	}
+
+	long := jwt(map[string]any{"alg": "HS256", "kid": "../../keys/k"}, map[string]any{"sub": "u1", "password": "x"}, "c2ln")
+	m = msg(t, "https://api.test/cb?token="+long, "text/html", nil, "")
+	got = collect(JWTDetector{}, m)
+	for _, want := range []string{"URL", "Key ID", "Expiry", "Sensitive"} {
+		hit := false
+		for n := range got {
+			if strings.Contains(n, want) {
+				hit = true
+			}
+		}
+		if !hit {
+			t.Errorf("no finding mentioning %q: %v", want, names(got))
+		}
+	}
+}
+
+func names(m map[string]Finding) []string {
+	var out []string
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
+}
+
+// -------------------------------------------------------------- OAuth ----
+
+func TestOAuth(t *testing.T) {
+	got := collect(OAuthDetector{}, msg(t, "https://idp.test/authorize?response_type=token&client_id=c&redirect_uri=https%3A%2F%2Fapp.test%2Fcb", "text/html", nil, ""))
+	if !hasRisk(got, Medium, "mplicit") {
+		t.Errorf("implicit flow: %v", names(got))
+	}
+	got = collect(OAuthDetector{}, msg(t, "https://idp.test/authorize?response_type=code&client_id=c&redirect_uri=http%3A%2F%2Fapp.test%2Fcb", "text/html", nil, ""))
+	if !hasRisk(got, Medium, "state") || !hasRisk(got, Medium, "HTTP") {
+		t.Errorf("code flow, no state/PKCE, http redirect: %v", names(got))
+	}
+	got = collect(OAuthDetector{}, msg(t, "https://idp.test/authorize?response_type=code&client_id=c&state=s&code_challenge=abc&code_challenge_method=S256&redirect_uri=https%3A%2F%2Fapp.test%2Fcb", "text/html", nil, ""))
+	if len(got) != 0 {
+		t.Errorf("well-formed request flagged: %v", names(got))
+	}
+	got = collect(OAuthDetector{}, msg(t, "https://app.test/cb?access_token=abcdefghijklmnopqrstuvwxyz", "text/html", nil, ""))
+	if f, ok := got["OAuth Token in URL Query"]; !ok || strings.Contains(f.Evidence, "ghijklmnop") {
+		t.Errorf("token in URL: %+v", got)
+	}
+}
+
+func hasRisk(got map[string]Finding, r Risk, nameHas string) bool {
+	for n, f := range got {
+		if f.Risk == r && strings.Contains(n, nameHas) {
+			return true
+		}
+	}
+	return false
+}
+
+// --------------------------------------------------------------- CORS ----
+
+func corsMsg(t *testing.T, target, origin, acao, creds string) *Message {
+	m := msg(t, target, "application/json", map[string]string{"Access-Control-Allow-Origin": acao}, "{}")
+	if creds != "" {
+		m.RespHeader.Set("Access-Control-Allow-Credentials", creds)
+	}
+	m.ReqHeader.Set("Origin", origin)
+	return m
+}
+
+func TestCORS(t *testing.T) {
+	cases := []struct {
+		name                 string
+		target, origin, acao string
+		creds                string
+		risk                 Risk
+		want                 bool
+	}{
+		{"cross-site reflection", "https://api.bank.test/x", "https://evil.test", "https://evil.test", "true", Medium, true},
+		{"null with creds", "https://api.bank.test/x", "null", "null", "true", Medium, true},
+		{"same site", "https://api.bank.test/x", "https://www.bank.test", "https://www.bank.test", "true", Info, true},
+		{"public suffix is not a site", "https://a.example.co.uk/x", "https://b.other.co.uk", "https://b.other.co.uk", "true", Medium, true},
+		{"no credentials", "https://api.bank.test/x", "https://evil.test", "https://evil.test", "", Info, false},
+		{"wildcard", "https://api.bank.test/x", "https://evil.test", "*", "", Info, false},
+	}
+	for _, c := range cases {
+		got := collect(CORSDetector{}, corsMsg(t, c.target, c.origin, c.acao, c.creds))
+		if !c.want {
+			if len(got) != 0 {
+				t.Errorf("%s: %v", c.name, names(got))
+			}
+			continue
+		}
+		if len(got) != 1 {
+			t.Errorf("%s: %v", c.name, names(got))
+			continue
+		}
+		for _, f := range got {
+			if f.Risk != c.risk {
+				t.Errorf("%s: risk %v", c.name, f.Risk)
+			}
+		}
+	}
+}
+
+// ------------------------------------------------------------- BIG-IP ----
+
+func TestBigIP(t *testing.T) {
+	cases := map[string]string{
+		"1677787402.20480.0000":                    "10.1.1.100:80",
+		"rd5o00000000000000000000ffffc0000201o80":  "192.0.2.1:80",
+		"vi20010db8000000000000000000000001.20480": "[2001:db8::1]:80",
+		"rd3o20010db8000000000000000000000002o443": "[2001:db8::2]:443",
+		"!Zm9vYmFyYmF6cXV4cXV1eA==":                "",
+	}
+	for in, want := range cases {
+		if got := DecodeBigIP(in); got != want {
+			t.Errorf("DecodeBigIP(%q) = %q, want %q", in, got, want)
+		}
+	}
+	m := msg(t, "https://lb.test/", "text/html", map[string]string{"Set-Cookie": "BIGipServerweb_pool=1677787402.20480.0000; path=/"}, "")
+	f, ok := collect(BigIPDetector{}, m)["Internal Address in F5 BIG-IP Cookie"]
+	if !ok || f.Data["member"] != "10.1.1.100:80" || f.Data["pool"] != "web_pool" {
+		t.Fatalf("%+v", f)
+	}
+}
+
+// ----------------------------------------------------------- exposure ----
+
+func TestExposure(t *testing.T) {
+	cases := []struct {
+		url, mime, body, want string
+	}{
+		{"https/s/openapi.json", "application/json", `{"openapi":"3.0.1","info":{"title":"Pets"},"paths":{"/pets":{}}}`, "API Specification Exposed"},
+		{"https/s/v2/api-docs", "application/yaml", "swagger: \"2.0\"\ninfo:\n  title: x\n", "API Specification Exposed"},
+		{"https/s/graphql", "application/json", `{"data":{"__schema":{"types":[{"name":"Query"}]}}}`, "GraphQL Introspection Enabled"},
+		{"https/s/app.js.map", "application/json", `{"version":3,"sources":["webpack:///src/a.ts"],"mappings":"AAAA"}`, "Source Map Exposed"},
+		{"https/s/info.php", "text/html", `<title>PHP 8.3.1 - phpinfo()</title>`, "phpinfo() Page Exposed"},
+		{"https/s/boom", "text/html", `<title>Error // Werkzeug Debugger</title>`, "Werkzeug Debugger Exposed"},
+		{"https/s/actuator/env", "application/json", `{"activeProfiles":["prod"],"propertySources":[]}`, "Spring Boot Actuator Exposed"},
+		{"https/s/actuator", "application/json", `{"_links":{"self":{"href":"https://s/actuator"},"env":{"href":"https://s/actuator/env"}}}`, "Spring Boot Actuator Exposed"},
+		{"https/s/.git/config", "text/plain", "[core]\n\trepositoryformatversion = 0\n", "Git Repository Exposed"},
+		{"https/s/.env", "text/plain", "APP_NAME=x\nAPP_ENV=prod\nDB_PASSWORD=hunter2\n", "Environment File Exposed"},
+		{"https/s/server-status", "text/html", "<title>Apache Status</title>", "Server Status Page Exposed"},
+		{"https/s/nginx_status", "text/plain", "Active connections: 2 \nserver accepts handled requests\n 1 1 1\n", "nginx stub_status Exposed"},
+		{"https/s/metrics", "text/plain", "# HELP up x\n# TYPE up gauge\nup 1\n", "Metrics Endpoint Exposed"},
+		{"https/s/config.php.bak", "application/octet-stream", "<?php $db='x';", "Backup or Editor File Served"},
+	}
+	for _, c := range cases {
+		u := strings.Replace(c.url, "https/s", "https://s.test", 1)
+		got := collect(ExposureDetector{}, msg(t, u, c.mime, nil, c.body))
+		if _, ok := got[c.want]; !ok {
+			t.Errorf("%s: want %q, got %v", u, c.want, names(got))
+		}
+	}
+	// Ordinary pages stay quiet.
+	for _, c := range []struct{ url, mime, body string }{
+		{"https://s.test/", "text/html", "<html><body>.env files and phpinfo() explained</body></html>"},
+		{"https://s.test/.env", "text/html", "<html>Not found</html>"},
+		{"https://s.test/data.json", "application/json", `{"version":3,"name":"x"}`},
+	} {
+		if got := collect(ExposureDetector{}, msg(t, c.url, c.mime, nil, c.body)); len(got) != 0 {
+			t.Errorf("%s: false positive %v", c.url, names(got))
+		}
+	}
+	js := "console.log(1);\n//# sourceMappingURL=app.js.map\n"
+	if _, ok := collect(ExposureDetector{}, msg(t, "https://s.test/app.js", "application/javascript", nil, js))["Source Map Referenced"]; !ok {
+		t.Error("source map reference")
+	}
+}
+
+// --------------------------------------------------------- references ----
+
+func TestReferences(t *testing.T) {
+	sas := "https://acct01.blob.core.windows.net/c/f.txt?sv=2022-11-02&se=2030-01-01&sp=r&sig=" + randAlnum(t, 40)
+	body := `fetch("https://assets-prod.s3.us-east-1.amazonaws.com/a.png");
+		img = "https://storage.googleapis.com/my-gcs-bucket/x.png";
+		api = "http://billing.corp:8080/v1"; dl = "` + sas + `"`
+	got := map[string][]Finding{}
+	ReferencesDetector{}.Inspect(context.Background(), msg(t, "https://s.test/app.js", "application/javascript", nil, body), func(f Finding) {
+		got[f.Name] = append(got[f.Name], f)
+	})
+	buckets := map[string]bool{}
+	for _, f := range got["Cloud Storage Referenced"] {
+		buckets[f.Data["bucket"].(string)] = true
+	}
+	for _, b := range []string{"assets-prod", "my-gcs-bucket", "acct01"} {
+		if !buckets[b] {
+			t.Errorf("bucket %s not found: %v", b, buckets)
+		}
+	}
+	if len(got["Internal Hostname Referenced"]) != 1 {
+		t.Errorf("internal host: %+v", got["Internal Hostname Referenced"])
+	}
+	s := got["Azure SAS Token in Page"]
+	if len(s) != 1 || strings.Contains(s[0].Evidence, sas[len(sas)-30:]) {
+		t.Errorf("SAS: %+v", s)
+	}
+}
+
+// -------------------------------------------------------- JS endpoints ---
+
+func TestJSEndpoints(t *testing.T) {
+	src := `
+		const base = "/api/v2";
+		fetch("/api/v1/users?active=1");
+		axios.get("/api/items/" + id);
+		fetch(` + "`/api/orders/${id}/lines/${n}`" + `);
+		const ext = "https://partner.example.com/hook";
+		const style = css` + "`color: red`" + `;
+		var x = "logo.png", y = "/img/logo.png", z = "text/html", w = "hello world";
+	`
+	eps, err := ExtractEndpoints([]byte(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	have := map[string]bool{}
+	for _, e := range eps {
+		have[e] = true
+	}
+	for _, want := range []string{"/api/v2", "/api/v1/users?active=1", "/api/items/{var}", "/api/orders/{var}/lines/{var}", "https://partner.example.com/hook"} {
+		if !have[want] {
+			t.Errorf("missing %q in %v", want, eps)
+		}
+	}
+	for _, not := range []string{"/img/logo.png", "text/html", "logo.png", "color: red"} {
+		if have[not] {
+			t.Errorf("unexpected %q", not)
+		}
+	}
+	if _, err := ExtractEndpoints([]byte("function (")); err == nil {
+		t.Error("expected a parse error")
+	}
+}
+
+// ------------------------------------------------------------ favicon ----
+
+func TestFaviconHash(t *testing.T) {
+	// Reference values from Python's mmh3 (mmh3.hash), the library Shodan uses.
+	for in, want := range map[string]int32{"foo": -156908512, "hello": 613153351, "abc": -1277324294} {
+		if got := int32(murmur3([]byte(in), 0)); got != want {
+			t.Errorf("murmur3(%q) = %d, want %d", in, got, want)
+		}
+	}
+	data, _ := os.ReadFile("testdata/favicon.bin")
+	if got := FaviconHash(data); got != -1959936275 {
+		t.Errorf("FaviconHash = %d", got)
+	}
+	m := msg(t, "https://s.test/favicon.ico", "image/x-icon", nil, string(data))
+	if f := collect(FaviconDetector{}, m)["Favicon Hash"]; f.Evidence != "-1959936275" {
+		t.Errorf("%+v", f)
+	}
+}
+
+// ------------------------------------------------------------ origins ----
+
+func collectOrigin(d OriginDetector, o *Origin) map[string]Finding {
+	out := map[string]Finding{}
+	d.InspectOrigin(context.Background(), o, 5, "https://"+o.Host+"/", func(f Finding) { out[f.Name] = f })
+	return out
+}
+
+func TestTLS(t *testing.T) {
+	now := time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)
+	d := TLSDetector{Now: func() time.Time { return now }}
+	o := &Origin{Scheme: "https", Host: "old.test", Port: "443", Verified: true, TLSVersion: "TLS 1.2", Cipher: "TLS_RSA_WITH_AES_128_CBC_SHA",
+		Chain: []OriginCert{
+			{Subject: "CN=old.test", NotBefore: now.AddDate(-2, 0, 0), NotAfter: now.Add(5 * 24 * time.Hour), KeyType: "RSA", KeyBits: 1024, SigAlg: "SHA1-RSA"},
+			{Subject: "CN=CA", NotAfter: now.AddDate(5, 0, 0), KeyType: "RSA", KeyBits: 4096, SigAlg: "SHA256-RSA"},
+		}}
+	got := collectOrigin(d, o)
+	for name, risk := range map[string]Risk{
+		"Site Certificate Expires Within 7 Days":      Medium,
+		"Weak Key in Site Certificate":                Medium,
+		"Weak Signature in Site Certificate":          Medium,
+		"TLS Without Forward Secrecy":                 Low,
+		"TLS Uses a CBC Cipher Suite":                 Info,
+		"Site Certificate Valid Longer Than 398 Days": Info,
+	} {
+		if f, ok := got[name]; !ok || f.Risk != risk || f.MessageID != 5 {
+			t.Errorf("%s: %+v", name, f)
+		}
+	}
+
+	good := &Origin{Scheme: "https", Host: "ok.test", Port: "443", Verified: true, TLSVersion: "TLS 1.3", Cipher: "TLS_AES_128_GCM_SHA256",
+		Chain: []OriginCert{{NotBefore: now.AddDate(0, -1, 0), NotAfter: now.AddDate(0, 2, 0), KeyType: "ECDSA", KeyBits: 256, SigAlg: "ECDSA-SHA256"}}}
+	if got := collectOrigin(d, good); len(got) != 0 {
+		t.Errorf("good site flagged: %v", names(got))
+	}
+	bad := &Origin{Scheme: "https", Host: "mitm.test", Port: "443", Error: "certificate verification failed: x509: certificate signed by unknown authority"}
+	if f := collectOrigin(d, bad)["Site Certificate Failed Verification"]; f.Risk != Medium {
+		t.Errorf("verify failure: %+v", f)
+	}
+}
+
+func TestCDN(t *testing.T) {
+	r, err := LoadCDNRanges("testdata/cdn.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ip, want := range map[string]string{
+		"198.51.100.200":      "waf/examplewaf", // most specific range wins
+		"198.51.100.5":        "cdn/examplecdn",
+		"198.51.7.7":          "cloud/examplecloud",
+		"2001:db8:aa::1":      "waf/examplewaf",
+		"::ffff:198.51.100.5": "cdn/examplecdn",
+	} {
+		k, p, ok := r.Lookup(ip)
+		if !ok || k+"/"+p != want {
+			t.Errorf("Lookup(%s) = %s/%s", ip, k, p)
+		}
+	}
+	if _, _, ok := r.Lookup("192.0.2.1"); ok {
+		t.Error("unexpected match")
+	}
+	d := CDNDetector{Ranges: r, LookupCNAME: func(_ context.Context, h string) (string, error) { return "a1.edge.example.net.", nil }}
+	got := collectOrigin(d, &Origin{Scheme: "https", Host: "www.shop.test", Port: "443", IP: "192.0.2.10"})
+	if f := got["Hosting Provider Identified (CDN)"]; f.Data["provider"] != "examplecdn" || !strings.Contains(f.Evidence, "CNAME") {
+		t.Errorf("CNAME attribution: %+v", got)
+	}
+}
+
+func TestCDNRealData(t *testing.T) {
+	r, err := LoadCDNRanges(realData(t, "sources_data.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k, p, ok := r.Lookup("104.16.0.1"); !ok || p != "cloudflare" {
+		t.Errorf("104.16.0.1: %s %s %v", k, p, ok)
+	}
+}
+
+// ----------------------------------------------------------- takeover ----
+
+func TestTakeover(t *testing.T) {
+	db, err := LoadTakeoverDB("testdata/takeover.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if db.Services() != 2 { // the not-vulnerable, NXDOMAIN and no-CNAME entries are left out
+		t.Fatalf("services = %d", db.Services())
+	}
+	page := "<h1>404</h1><p>There is no site configured at this address.</p>"
+	mk := func(body string) *Message { return msg(t, "https://docs.shop.test/", "text/html", nil, body) }
+	cname := func(c string) func(context.Context, string) (string, error) {
+		return func(context.Context, string) (string, error) { return c, nil }
+	}
+
+	d := TakeoverDetector{DB: db, LookupCNAME: cname("shop.pages.example.org.")}
+	if f := collect(d, mk(page))["Potential Subdomain Takeover (Example Pages)"]; f.Risk != High || f.Data["cname"] != "shop.pages.example.org" {
+		t.Errorf("CNAME match: %+v", f)
+	}
+	if f := collect(d, mk("Error: no app here (code 17)"))["Potential Subdomain Takeover (Regex Host)"]; f.Risk != High {
+		t.Errorf("regex fingerprint: %+v", f)
+	}
+	for name, c := range map[string]string{"CNAME elsewhere": "lb.shop.test.", "no CNAME": "docs.shop.test."} {
+		d.LookupCNAME = cname(c)
+		if got := collect(d, mk(page)); len(got) != 0 {
+			t.Errorf("%s: %v", name, names(got))
+		}
+	}
+	d.LookupCNAME = nil
+	if got := collect(d, mk(page)); len(got) != 0 {
+		t.Errorf("offline: %v", names(got))
+	}
+	d.LookupCNAME = cname("shop.pages.example.org.")
+	if got := collect(d, mk("404 Not Found")); len(got) != 0 {
+		t.Errorf("generic page: %v", names(got))
+	}
+}
+
+func TestTakeoverRealData(t *testing.T) {
+	db, err := LoadTakeoverDB(realData(t, "fingerprints.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if db.Services() < 10 {
+		t.Errorf("only %d services", db.Services())
+	}
+}
+
+// ------------------------------------------------------------- params ----
+
+func TestParams(t *testing.T) {
+	got := collect(ParamsDetector{}, msg(t, "https://s.test/go?url=https://x.test&next=/home&file=a.txt&q=shoes", "text/html", nil, ""))
+	if len(got) == 0 {
+		t.Fatal("no parameter findings")
+	}
+	for _, f := range got {
+		if f.Risk != Info {
+			t.Errorf("%s: %v", f.Name, f.Risk)
+		}
+		if f.Param == "q" {
+			t.Error("q is not interesting")
+		}
+	}
+	_ = http.Header{}
+}
+
+func TestTakeoverRealFingerprints(t *testing.T) {
+	db, err := LoadTakeoverDB(realData(t, "fingerprints.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]*takeoverService{}
+	for i := range db.services {
+		byName[db.services[i].Service] = &db.services[i]
+	}
+	if _, ok := byName["Helprace"]; ok {
+		t.Error("HTTP_STATUS fingerprints are not body fingerprints")
+	}
+	for svc, body := range map[string]string{
+		"Ngrok":  "Tunnel abc123.ngrok.io not found",
+		"Ghost":  "Failed to resolve DNS path for this host",
+		"AWS/S3": "<Code>NoSuchBucket</Code><Message>The specified bucket does not exist</Message>",
+	} {
+		s := byName[svc]
+		if s == nil {
+			t.Errorf("%s missing", svc)
+			continue
+		}
+		if _, ok := s.matches(body); !ok {
+			t.Errorf("%s does not match %q", svc, body)
+		}
+	}
+}

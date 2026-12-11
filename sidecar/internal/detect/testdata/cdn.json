@@ -1,0 +1,6 @@
+{
+  "cdn": {"examplecdn": ["198.51.100.0/24"]},
+  "waf": {"examplewaf": ["198.51.100.128/25", "2001:db8:aa::/48"]},
+  "cloud": {"examplecloud": ["198.51.0.0/16"]},
+  "common": {"examplecdn": ["edge.example.net"]}
+}

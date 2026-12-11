@@ -118,6 +118,7 @@ type Config struct {
 	MaxResponseMB int      // per-response cap (decoded) in the guard
 	MaxInflightMB int      // all responses the guard is passing at once
 	MemLimit      int64    // container memory limit in bytes (0: none found)
+	ShareDir      string   // shared with the sidecar: API key, public CA, origins log
 	Rotate        string   // off, daily, weekly, monthly
 	KeepSessions  int      // rotated sessions kept, current included
 	KeyFromEnv    bool     // the key came from ZAP_API_KEY (visible in docker inspect)
@@ -421,6 +422,10 @@ func LoadConfig(args []string, create bool) (*Config, error) {
 	}
 	if c.MaxResponseMB, err = intEnv("ZAP_MAX_RESPONSE_MB", defaultMaxResponseMB, 1, 1024); err != nil {
 		return nil, err
+	}
+	c.ShareDir = strings.TrimSpace(os.Getenv("ZAP_SHARE_DIR"))
+	if c.ShareDir != "" && !filepath.IsAbs(c.ShareDir) {
+		return nil, fmt.Errorf("ZAP_SHARE_DIR=%q: use an absolute path", c.ShareDir)
 	}
 	c.MemLimit = memLimit()
 	if c.MaxInflightMB, err = intEnv("ZAP_MAX_INFLIGHT_MB", defaultInflightMB(c.MemLimit), 16, 8192); err != nil {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/tls"
+	"encoding/json"
 	"encoding/pem"
 	"fmt"
 	"io"
@@ -360,5 +361,41 @@ func TestPruneSessions(t *testing.T) {
 	}
 	if left, _ := filepath.Glob(filepath.Join(dir, "passive-2026-W45*")); len(left) != 0 {
 		t.Errorf("leftovers: %v", left)
+	}
+}
+
+func TestGuardRecordsOrigins(t *testing.T) {
+	origin := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, "ok") }))
+	defer origin.Close()
+	share := t.TempDir()
+	g := startGuard(t, &Config{TLSCAFile: caFile(t, origin), ShareDir: share})
+	cl := zapLike(t, g)
+	u, _ := url.Parse(origin.URL)
+	if code, _ := get(t, cl, origin.URL); code != 200 {
+		t.Fatalf("trusted origin: HTTP %d", code)
+	}
+	get(t, cl, origin.URL) // a repeat within six hours is not logged again
+	get(t, cl, "https://localhost:"+u.Port()+"/")
+	g.Close()
+	data, err := os.ReadFile(filepath.Join(share, "origins.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("want 2 records, got %d:\n%s", len(lines), data)
+	}
+	var ok, bad OriginRecord
+	if err := json.Unmarshal([]byte(lines[0]), &ok); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal([]byte(lines[1]), &bad); err != nil {
+		t.Fatal(err)
+	}
+	if !ok.Verified || ok.IP != "127.0.0.1" || ok.TLSVersion == "" || len(ok.Chain) == 0 || ok.Chain[0].KeyBits == 0 {
+		t.Errorf("verified record incomplete: %+v", ok)
+	}
+	if bad.Host != "localhost" || !strings.Contains(bad.Error, "certificate") || bad.Verified {
+		t.Errorf("failed record wrong: %+v", bad)
 	}
 }

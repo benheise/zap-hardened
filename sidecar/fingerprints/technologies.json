@@ -1,0 +1,2773 @@
+{
+ "_meta": {
+  "license": "Apache-2.0, as the rest of this repository",
+  "provenance": "Original. Written for zap-hardened from vendor documentation and the products' documented default behaviour (headers they set, cookie names, generator tags, library license banners). Not derived from Wappalyzer, webappanalyzer, HTTPArchive/wappalyzer or wappalyzergo data. CPE vendor:product names follow the NVD CPE dictionary.",
+  "format": "rules: in = header (key: header name) | cookie (key: name regex) | meta (key: name) | html | script (script src) | url | js | css; match is a Go regexp; a (?P<v>...) group or the version regex captures the version."
+ },
+ "technologies": [
+  {
+   "id": "php",
+   "name": "PHP",
+   "category": "Programming language",
+   "website": "https://www.php.net/",
+   "cpe": [
+    "cpe:2.3:a:php:php"
+   ],
+   "eol": "php",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-powered-by",
+     "match": "(?i)\\bPHP/?(?P<v>\\d+(?:\\.\\d+)+)?"
+    },
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)\\bPHP/(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "cookie",
+     "key": "^PHPSESSID$"
+    }
+   ]
+  },
+  {
+   "id": "python",
+   "name": "Python",
+   "category": "Programming language",
+   "website": "https://www.python.org/",
+   "cpe": [
+    "cpe:2.3:a:python:python"
+   ],
+   "eol": "python",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)\\bPython/(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "ruby",
+   "name": "Ruby",
+   "category": "Programming language",
+   "website": "https://www.ruby-lang.org/",
+   "eol": "ruby",
+   "rules": []
+  },
+  {
+   "id": "java",
+   "name": "Java",
+   "category": "Programming language",
+   "website": "https://www.java.com/",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^JSESSIONID$"
+    }
+   ]
+  },
+  {
+   "id": "nodejs",
+   "name": "Node.js",
+   "category": "Runtime",
+   "website": "https://nodejs.org/",
+   "cpe": [
+    "cpe:2.3:a:nodejs:node.js"
+   ],
+   "eol": "nodejs",
+   "rules": []
+  },
+  {
+   "id": "perl",
+   "name": "Perl",
+   "category": "Programming language",
+   "website": "https://www.perl.org/",
+   "cpe": [
+    "cpe:2.3:a:perl:perl"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)\\bPerl/v?(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "openssl",
+   "name": "OpenSSL",
+   "category": "Library",
+   "website": "https://www.openssl.org/",
+   "cpe": [
+    "cpe:2.3:a:openssl:openssl"
+   ],
+   "eol": "openssl",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)\\bOpenSSL/(?P<v>\\d+\\.\\d+\\.\\d+[a-z]?)"
+    }
+   ]
+  },
+  {
+   "id": "nginx",
+   "name": "nginx",
+   "category": "Web server",
+   "website": "https://nginx.org/",
+   "cpe": [
+    "cpe:2.3:a:f5:nginx",
+    "cpe:2.3:a:nginx:nginx"
+   ],
+   "eol": "nginx",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^nginx(?:/(?P<v>\\d+(?:\\.\\d+)+))?"
+    }
+   ]
+  },
+  {
+   "id": "apache-httpd",
+   "name": "Apache HTTP Server",
+   "category": "Web server",
+   "website": "https://httpd.apache.org/",
+   "cpe": [
+    "cpe:2.3:a:apache:http_server"
+   ],
+   "eol": "apache-http-server",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^apache(?:/(?P<v>\\d+(?:\\.\\d+)+))?(?:\\s|$)"
+    }
+   ]
+  },
+  {
+   "id": "iis",
+   "name": "Microsoft IIS",
+   "category": "Web server",
+   "website": "https://www.iis.net/",
+   "cpe": [
+    "cpe:2.3:a:microsoft:internet_information_services"
+   ],
+   "eol": "iis",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^microsoft-iis(?:/(?P<v>\\d+(?:\\.\\d+)*))?"
+    }
+   ]
+  },
+  {
+   "id": "litespeed",
+   "name": "LiteSpeed Web Server",
+   "category": "Web server",
+   "website": "https://www.litespeedtech.com/",
+   "cpe": [
+    "cpe:2.3:a:litespeedtech:litespeed_web_server"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^litespeed"
+    }
+   ]
+  },
+  {
+   "id": "openresty",
+   "name": "OpenResty",
+   "category": "Web server",
+   "website": "https://openresty.org/",
+   "cpe": [
+    "cpe:2.3:a:openresty:openresty"
+   ],
+   "implies": [
+    "nginx"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^openresty(?:/(?P<v>\\d+(?:\\.\\d+)+))?"
+    }
+   ]
+  },
+  {
+   "id": "caddy",
+   "name": "Caddy",
+   "category": "Web server",
+   "website": "https://caddyserver.com/",
+   "cpe": [
+    "cpe:2.3:a:caddyserver:caddy"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^caddy$"
+    }
+   ]
+  },
+  {
+   "id": "tomcat",
+   "name": "Apache Tomcat",
+   "category": "Web server",
+   "website": "https://tomcat.apache.org/",
+   "cpe": [
+    "cpe:2.3:a:apache:tomcat"
+   ],
+   "eol": "tomcat",
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^apache-coyote"
+    },
+    {
+     "in": "html",
+     "match": "<h3>Apache Tomcat/(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "jetty",
+   "name": "Eclipse Jetty",
+   "category": "Web server",
+   "website": "https://jetty.org/",
+   "cpe": [
+    "cpe:2.3:a:eclipse:jetty"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^jetty(?:\\((?P<v>\\d+(?:\\.\\d+)+)[^)]*\\))?"
+    }
+   ]
+  },
+  {
+   "id": "gunicorn",
+   "name": "Gunicorn",
+   "category": "Web server",
+   "website": "https://gunicorn.org/",
+   "cpe": [
+    "cpe:2.3:a:gunicorn:gunicorn"
+   ],
+   "implies": [
+    "python"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^gunicorn(?:/(?P<v>\\d+(?:\\.\\d+)+))?"
+    }
+   ]
+  },
+  {
+   "id": "uvicorn",
+   "name": "Uvicorn",
+   "category": "Web server",
+   "website": "https://www.uvicorn.org/",
+   "implies": [
+    "python"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^uvicorn$"
+    }
+   ]
+  },
+  {
+   "id": "werkzeug",
+   "name": "Werkzeug",
+   "category": "Web server",
+   "website": "https://werkzeug.palletsprojects.com/",
+   "cpe": [
+    "cpe:2.3:a:palletsprojects:werkzeug"
+   ],
+   "implies": [
+    "python"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^werkzeug(?:/(?P<v>\\d+(?:\\.\\d+)+))?"
+    }
+   ]
+  },
+  {
+   "id": "kestrel",
+   "name": "Kestrel",
+   "category": "Web server",
+   "website": "https://learn.microsoft.com/aspnet/core/fundamentals/servers/kestrel",
+   "implies": [
+    "aspnet-core"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^kestrel$"
+    }
+   ]
+  },
+  {
+   "id": "envoy",
+   "name": "Envoy",
+   "category": "Reverse proxy",
+   "website": "https://www.envoyproxy.io/",
+   "cpe": [
+    "cpe:2.3:a:envoyproxy:envoy"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^envoy$"
+    },
+    {
+     "in": "header",
+     "key": "x-envoy-upstream-service-time"
+    }
+   ]
+  },
+  {
+   "id": "squid",
+   "name": "Squid",
+   "category": "Reverse proxy",
+   "website": "https://www.squid-cache.org/",
+   "cpe": [
+    "cpe:2.3:a:squid-cache:squid"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^squid(?:/(?P<v>\\d+(?:\\.\\d+)+))?"
+    },
+    {
+     "in": "header",
+     "key": "via",
+     "match": "(?i)\\(squid(?:/(?P<v>\\d+(?:\\.\\d+)+))?\\)"
+    }
+   ]
+  },
+  {
+   "id": "varnish",
+   "name": "Varnish",
+   "category": "Cache",
+   "website": "https://varnish-cache.org/",
+   "eol": "varnish",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-varnish"
+    },
+    {
+     "in": "header",
+     "key": "via",
+     "match": "(?i)\\bvarnish\\b"
+    }
+   ]
+  },
+  {
+   "id": "traefik",
+   "name": "Traefik",
+   "category": "Reverse proxy",
+   "website": "https://traefik.io/",
+   "cpe": [
+    "cpe:2.3:a:traefik:traefik"
+   ],
+   "eol": "traefik",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<title>Traefik</title>"
+    }
+   ]
+  },
+  {
+   "id": "express",
+   "name": "Express",
+   "category": "Web framework",
+   "website": "https://expressjs.com/",
+   "cpe": [
+    "cpe:2.3:a:expressjs:express"
+   ],
+   "npm": "express",
+   "implies": [
+    "nodejs"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-powered-by",
+     "match": "^Express$"
+    }
+   ]
+  },
+  {
+   "id": "aspnet",
+   "name": "ASP.NET",
+   "category": "Web framework",
+   "website": "https://dotnet.microsoft.com/apps/aspnet",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-aspnet-version"
+    },
+    {
+     "in": "header",
+     "key": "x-powered-by",
+     "match": "(?i)^ASP\\.NET$"
+    },
+    {
+     "in": "cookie",
+     "key": "(?i)^ASP\\.NET_SessionId$"
+    },
+    {
+     "in": "html",
+     "match": "<input[^>]+name=\"__VIEWSTATE\""
+    }
+   ]
+  },
+  {
+   "id": "aspnet-mvc",
+   "name": "ASP.NET MVC",
+   "category": "Web framework",
+   "website": "https://dotnet.microsoft.com/apps/aspnet/mvc",
+   "implies": [
+    "aspnet"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-aspnetmvc-version",
+     "match": "(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "aspnet-core",
+   "name": "ASP.NET Core",
+   "category": "Web framework",
+   "website": "https://dotnet.microsoft.com/apps/aspnet",
+   "eol": "dotnet",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^\\.AspNetCore\\."
+    }
+   ]
+  },
+  {
+   "id": "blazor",
+   "name": "Blazor",
+   "category": "Web framework",
+   "website": "https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor",
+   "implies": [
+    "aspnet-core"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "_framework/blazor\\.(?:web|server|webassembly)\\.js"
+    },
+    {
+     "in": "script",
+     "match": "_framework/blazor\\.(?:web|server|webassembly)\\.js"
+    }
+   ]
+  },
+  {
+   "id": "django",
+   "name": "Django",
+   "category": "Web framework",
+   "website": "https://www.djangoproject.com/",
+   "cpe": [
+    "cpe:2.3:a:djangoproject:django"
+   ],
+   "eol": "django",
+   "implies": [
+    "python"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<input[^>]+name=\"csrfmiddlewaretoken\""
+    },
+    {
+     "in": "cookie",
+     "key": "^csrftoken$"
+    },
+    {
+     "in": "html",
+     "match": "You're seeing this error because you have <code>DEBUG = True</code>"
+    }
+   ]
+  },
+  {
+   "id": "rails",
+   "name": "Ruby on Rails",
+   "category": "Web framework",
+   "website": "https://rubyonrails.org/",
+   "cpe": [
+    "cpe:2.3:a:rubyonrails:rails"
+   ],
+   "eol": "rails",
+   "implies": [
+    "ruby"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "csrf-param",
+     "match": "^authenticity_token$"
+    },
+    {
+     "in": "html",
+     "match": "Action Controller: Exception caught"
+    }
+   ]
+  },
+  {
+   "id": "laravel",
+   "name": "Laravel",
+   "category": "Web framework",
+   "website": "https://laravel.com/",
+   "cpe": [
+    "cpe:2.3:a:laravel:framework"
+   ],
+   "eol": "laravel",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^laravel_session$"
+    }
+   ]
+  },
+  {
+   "id": "symfony",
+   "name": "Symfony",
+   "category": "Web framework",
+   "website": "https://symfony.com/",
+   "cpe": [
+    "cpe:2.3:a:sensiolabs:symfony"
+   ],
+   "eol": "symfony",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<div[^>]+class=\"sf-toolbar"
+    },
+    {
+     "in": "header",
+     "key": "x-debug-token-link"
+    }
+   ]
+  },
+  {
+   "id": "codeigniter",
+   "name": "CodeIgniter",
+   "category": "Web framework",
+   "website": "https://codeigniter.com/",
+   "cpe": [
+    "cpe:2.3:a:codeigniter:codeigniter"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^ci_session$"
+    }
+   ]
+  },
+  {
+   "id": "cakephp",
+   "name": "CakePHP",
+   "category": "Web framework",
+   "website": "https://cakephp.org/",
+   "cpe": [
+    "cpe:2.3:a:cakephp:cakephp"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^CAKEPHP$"
+    }
+   ]
+  },
+  {
+   "id": "spring-boot",
+   "name": "Spring Boot",
+   "category": "Web framework",
+   "website": "https://spring.io/projects/spring-boot",
+   "cpe": [
+    "cpe:2.3:a:vmware:spring_boot"
+   ],
+   "eol": "spring-boot",
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<h1>Whitelabel Error Page</h1>"
+    }
+   ]
+  },
+  {
+   "id": "flask-debugger",
+   "name": "Werkzeug debugger",
+   "category": "Development tool",
+   "website": "https://werkzeug.palletsprojects.com/debug/",
+   "implies": [
+    "werkzeug"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<title>[^<]*// Werkzeug Debugger</title>"
+    },
+    {
+     "in": "html",
+     "match": "The debugger caught an exception in your WSGI application"
+    }
+   ]
+  },
+  {
+   "id": "nextjs",
+   "name": "Next.js",
+   "category": "JavaScript framework",
+   "website": "https://nextjs.org/",
+   "cpe": [
+    "cpe:2.3:a:vercel:next.js"
+   ],
+   "npm": "next",
+   "eol": "nextjs",
+   "implies": [
+    "react"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-powered-by",
+     "match": "^Next\\.js(?: (?P<v>\\d+(?:\\.\\d+)+))?"
+    },
+    {
+     "in": "html",
+     "match": "<script id=\"__NEXT_DATA__\""
+    },
+    {
+     "in": "script",
+     "match": "/_next/static/"
+    }
+   ]
+  },
+  {
+   "id": "nuxt",
+   "name": "Nuxt",
+   "category": "JavaScript framework",
+   "website": "https://nuxt.com/",
+   "npm": "nuxt",
+   "eol": "nuxt",
+   "implies": [
+    "vue"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "window\\.__NUXT__|<div id=\"__nuxt\""
+    },
+    {
+     "in": "script",
+     "match": "/_nuxt/"
+    }
+   ]
+  },
+  {
+   "id": "gatsby",
+   "name": "Gatsby",
+   "category": "Static site generator",
+   "website": "https://www.gatsbyjs.com/",
+   "npm": "gatsby",
+   "implies": [
+    "react"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<div id=\"___gatsby\""
+    },
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Gatsby (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "remix",
+   "name": "Remix",
+   "category": "JavaScript framework",
+   "website": "https://remix.run/",
+   "npm": "@remix-run/react",
+   "implies": [
+    "react"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "window\\.__remixContext"
+    }
+   ]
+  },
+  {
+   "id": "sveltekit",
+   "name": "SvelteKit",
+   "category": "JavaScript framework",
+   "website": "https://kit.svelte.dev/",
+   "npm": "@sveltejs/kit",
+   "implies": [
+    "svelte"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "data-sveltekit-[a-z-]+="
+    }
+   ]
+  },
+  {
+   "id": "astro",
+   "name": "Astro",
+   "category": "Static site generator",
+   "website": "https://astro.build/",
+   "npm": "astro",
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Astro v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "html",
+     "match": "<astro-island"
+    }
+   ]
+  },
+  {
+   "id": "angular",
+   "name": "Angular",
+   "category": "JavaScript framework",
+   "website": "https://angular.dev/",
+   "npm": "@angular/core",
+   "eol": "angular",
+   "rules": [
+    {
+     "in": "html",
+     "match": " ng-version=\"(?P<v>\\d+(?:\\.\\d+)+)\""
+    }
+   ]
+  },
+  {
+   "id": "angularjs",
+   "name": "AngularJS",
+   "category": "JavaScript framework",
+   "website": "https://angularjs.org/",
+   "cpe": [
+    "cpe:2.3:a:angularjs:angular.js"
+   ],
+   "npm": "angular",
+   "eol": "angularjs",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<[a-z]+[^>]+\\bng-app(?:=\"[^\"]*\")?[\\s>]"
+    },
+    {
+     "in": "js",
+     "match": "@license AngularJS v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "script",
+     "match": "/angular(?:js)?/(?P<v>1\\.\\d+\\.\\d+)/angular(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "category": "JavaScript library",
+   "website": "https://react.dev/",
+   "cpe": [
+    "cpe:2.3:a:facebook:react"
+   ],
+   "npm": "react",
+   "eol": "react",
+   "rules": [
+    {
+     "in": "js",
+     "match": "@license React(?: v(?P<v>\\d+(?:\\.\\d+)+))?"
+    },
+    {
+     "in": "html",
+     "match": "\\bdata-reactroot\\b"
+    }
+   ]
+  },
+  {
+   "id": "vue",
+   "name": "Vue.js",
+   "category": "JavaScript framework",
+   "website": "https://vuejs.org/",
+   "cpe": [
+    "cpe:2.3:a:vuejs:vue.js"
+   ],
+   "npm": "vue",
+   "eol": "vue",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Vue\\.js v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "html",
+     "match": "\\bdata-v-[0-9a-f]{8}\\b"
+    }
+   ]
+  },
+  {
+   "id": "svelte",
+   "name": "Svelte",
+   "category": "JavaScript framework",
+   "website": "https://svelte.dev/",
+   "npm": "svelte",
+   "rules": [
+    {
+     "in": "html",
+     "match": "class=\"[^\"]*\\bsvelte-[a-z0-9]{5,7}\\b"
+    }
+   ]
+  },
+  {
+   "id": "ember",
+   "name": "Ember.js",
+   "category": "JavaScript framework",
+   "website": "https://emberjs.com/",
+   "npm": "ember-source",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<meta name=\"[a-z0-9-]+/config/environment\""
+    }
+   ]
+  },
+  {
+   "id": "alpinejs",
+   "name": "Alpine.js",
+   "category": "JavaScript framework",
+   "website": "https://alpinejs.dev/",
+   "npm": "alpinejs",
+   "rules": [
+    {
+     "in": "script",
+     "match": "alpinejs(?:@(?P<v>\\d+(?:\\.\\d+)+))?"
+    },
+    {
+     "in": "html",
+     "match": "<[a-z]+[^>]+\\sx-data=\""
+    }
+   ]
+  },
+  {
+   "id": "htmx",
+   "name": "htmx",
+   "category": "JavaScript library",
+   "website": "https://htmx.org/",
+   "npm": "htmx.org",
+   "rules": [
+    {
+     "in": "script",
+     "match": "htmx(?:\\.org)?(?:@(?P<v>\\d+(?:\\.\\d+)+))?(?:/dist)?/htmx(?:\\.min)?\\.js|/htmx(?:\\.min)?\\.js"
+    },
+    {
+     "in": "html",
+     "match": "<[a-z]+[^>]+\\shx-(?:get|post|put|patch|delete)=\""
+    }
+   ]
+  },
+  {
+   "id": "jquery",
+   "name": "jQuery",
+   "category": "JavaScript library",
+   "website": "https://jquery.com/",
+   "cpe": [
+    "cpe:2.3:a:jquery:jquery"
+   ],
+   "npm": "jquery",
+   "eol": "jquery",
+   "rules": [
+    {
+     "in": "script",
+     "match": "jquery[.-](?P<v>\\d+\\.\\d+\\.\\d+)(?:\\.slim)?(?:\\.min)?\\.js"
+    },
+    {
+     "in": "script",
+     "match": "/jquery/(?P<v>\\d+\\.\\d+\\.\\d+)/jquery(?:\\.slim)?(?:\\.min)?\\.js"
+    },
+    {
+     "in": "js",
+     "match": "/\\*! jQuery v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "js",
+     "match": "jQuery JavaScript Library v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "jquery-ui",
+   "name": "jQuery UI",
+   "category": "JavaScript library",
+   "website": "https://jqueryui.com/",
+   "cpe": [
+    "cpe:2.3:a:jqueryui:jquery_ui"
+   ],
+   "npm": "jquery-ui",
+   "implies": [
+    "jquery"
+   ],
+   "rules": [
+    {
+     "in": "js",
+     "match": "/\\*! jQuery UI - v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "script",
+     "match": "jquery-ui[.-](?P<v>\\d+\\.\\d+\\.\\d+)(?:\\.custom)?(?:\\.min)?\\.js"
+    },
+    {
+     "in": "script",
+     "match": "/jqueryui/(?P<v>\\d+\\.\\d+\\.\\d+)/jquery-ui(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "jquery-migrate",
+   "name": "jQuery Migrate",
+   "category": "JavaScript library",
+   "website": "https://github.com/jquery/jquery-migrate",
+   "npm": "jquery-migrate",
+   "implies": [
+    "jquery"
+   ],
+   "rules": [
+    {
+     "in": "js",
+     "match": "/\\*! jQuery Migrate v(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "script",
+     "match": "jquery-migrate[.-](?P<v>\\d+\\.\\d+\\.\\d+)(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "bootstrap",
+   "name": "Bootstrap",
+   "category": "UI framework",
+   "website": "https://getbootstrap.com/",
+   "cpe": [
+    "cpe:2.3:a:getbootstrap:bootstrap"
+   ],
+   "npm": "bootstrap",
+   "eol": "bootstrap",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Bootstrap v(?P<v>\\d+(?:\\.\\d+)+) \\(https://getbootstrap\\.com/\\)"
+    },
+    {
+     "in": "css",
+     "match": "Bootstrap v(?P<v>\\d+(?:\\.\\d+)+) \\(https://getbootstrap\\.com/\\)"
+    },
+    {
+     "in": "script",
+     "match": "/bootstrap(?:@|/)(?P<v>\\d+\\.\\d+\\.\\d+)/(?:dist/)?(?:js/)?bootstrap(?:\\.bundle)?(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "lodash",
+   "name": "Lodash",
+   "category": "JavaScript library",
+   "website": "https://lodash.com/",
+   "cpe": [
+    "cpe:2.3:a:lodash:lodash"
+   ],
+   "npm": "lodash",
+   "rules": [
+    {
+     "in": "js",
+     "match": "@license\\s+Lodash",
+     "version": "VERSION\\s*=\\s*[\"'](?P<v>\\d+\\.\\d+\\.\\d+)[\"']"
+    },
+    {
+     "in": "script",
+     "match": "/lodash(?:\\.js)?(?:@|/)(?P<v>\\d+\\.\\d+\\.\\d+)/lodash(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "underscore",
+   "name": "Underscore.js",
+   "category": "JavaScript library",
+   "website": "https://underscorejs.org/",
+   "cpe": [
+    "cpe:2.3:a:underscorejs:underscore"
+   ],
+   "npm": "underscore",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Underscore\\.js (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "moment",
+   "name": "Moment.js",
+   "category": "JavaScript library",
+   "website": "https://momentjs.com/",
+   "cpe": [
+    "cpe:2.3:a:momentjs:moment"
+   ],
+   "npm": "moment",
+   "rules": [
+    {
+     "in": "js",
+     "match": "//! moment\\.js",
+     "version": "//! version : (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "handlebars",
+   "name": "Handlebars",
+   "category": "JavaScript library",
+   "website": "https://handlebarsjs.com/",
+   "cpe": [
+    "cpe:2.3:a:handlebarsjs:handlebars"
+   ],
+   "npm": "handlebars",
+   "rules": [
+    {
+     "in": "js",
+     "match": "@license handlebars v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "name": "D3",
+   "category": "JavaScript library",
+   "website": "https://d3js.org/",
+   "npm": "d3",
+   "rules": [
+    {
+     "in": "js",
+     "match": "https://d3js\\.org v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "chartjs",
+   "name": "Chart.js",
+   "category": "JavaScript library",
+   "website": "https://www.chartjs.org/",
+   "npm": "chart.js",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Chart\\.js v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "axios",
+   "name": "Axios",
+   "category": "JavaScript library",
+   "website": "https://axios-http.com/",
+   "cpe": [
+    "cpe:2.3:a:axios:axios"
+   ],
+   "npm": "axios",
+   "rules": [
+    {
+     "in": "js",
+     "match": "/\\*! Axios v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "popper",
+   "name": "Popper",
+   "category": "JavaScript library",
+   "website": "https://popper.js.org/",
+   "npm": "@popperjs/core",
+   "rules": [
+    {
+     "in": "js",
+     "match": "@popperjs/core v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "fontawesome",
+   "name": "Font Awesome",
+   "category": "Font library",
+   "website": "https://fontawesome.com/",
+   "npm": "@fortawesome/fontawesome-free",
+   "rules": [
+    {
+     "in": "css",
+     "match": "Font Awesome (?:Free|Pro) (?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "js",
+     "match": "Font Awesome (?:Free|Pro) (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "modernizr",
+   "name": "Modernizr",
+   "category": "JavaScript library",
+   "website": "https://modernizr.com/",
+   "npm": "modernizr",
+   "rules": [
+    {
+     "in": "js",
+     "match": "/\\*! modernizr (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "select2",
+   "name": "Select2",
+   "category": "JavaScript library",
+   "website": "https://select2.org/",
+   "npm": "select2",
+   "rules": [
+    {
+     "in": "js",
+     "match": "\\* Select2 (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "datatables",
+   "name": "DataTables",
+   "category": "JavaScript library",
+   "website": "https://datatables.net/",
+   "cpe": [
+    "cpe:2.3:a:datatables:datatables.net"
+   ],
+   "npm": "datatables.net",
+   "rules": [
+    {
+     "in": "js",
+     "match": "/\\*! DataTables (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "knockout",
+   "name": "Knockout",
+   "category": "JavaScript library",
+   "website": "https://knockoutjs.com/",
+   "npm": "knockout",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Knockout JavaScript library v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "backbone",
+   "name": "Backbone.js",
+   "category": "JavaScript library",
+   "website": "https://backbonejs.org/",
+   "npm": "backbone",
+   "rules": [
+    {
+     "in": "js",
+     "match": "Backbone\\.js (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "prototype",
+   "name": "Prototype",
+   "category": "JavaScript library",
+   "website": "http://prototypejs.org/",
+   "cpe": [
+    "cpe:2.3:a:prototypejs:prototype"
+   ],
+   "rules": [
+    {
+     "in": "js",
+     "match": "Prototype JavaScript framework, version (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "swiper",
+   "name": "Swiper",
+   "category": "JavaScript library",
+   "website": "https://swiperjs.com/",
+   "npm": "swiper",
+   "rules": [
+    {
+     "in": "js",
+     "match": "\\* Swiper (?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "css",
+     "match": "\\* Swiper (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "tinymce",
+   "name": "TinyMCE",
+   "category": "Rich text editor",
+   "website": "https://www.tiny.cloud/",
+   "cpe": [
+    "cpe:2.3:a:tiny:tinymce"
+   ],
+   "npm": "tinymce",
+   "rules": [
+    {
+     "in": "script",
+     "match": "/tinymce(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "ckeditor",
+   "name": "CKEditor",
+   "category": "Rich text editor",
+   "website": "https://ckeditor.com/",
+   "npm": "ckeditor4",
+   "rules": [
+    {
+     "in": "script",
+     "match": "/ckeditor(?:5)?(?:[./][^\"]*)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "swagger-ui",
+   "name": "Swagger UI",
+   "category": "API documentation",
+   "website": "https://swagger.io/tools/swagger-ui/",
+   "cpe": [
+    "cpe:2.3:a:smartbear:swagger-ui"
+   ],
+   "npm": "swagger-ui-dist",
+   "rules": [
+    {
+     "in": "script",
+     "match": "swagger-ui(?:-bundle|-standalone-preset)?(?:\\.min)?\\.js"
+    },
+    {
+     "in": "html",
+     "match": "<div id=\"swagger-ui\""
+    }
+   ]
+  },
+  {
+   "id": "redoc",
+   "name": "Redoc",
+   "category": "API documentation",
+   "website": "https://redocly.com/redoc",
+   "npm": "redoc",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<redoc\\s"
+    }
+   ]
+  },
+  {
+   "id": "graphiql",
+   "name": "GraphiQL",
+   "category": "API documentation",
+   "website": "https://github.com/graphql/graphiql",
+   "npm": "graphiql",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<div id=\"graphiql\""
+    }
+   ]
+  },
+  {
+   "id": "wordpress",
+   "name": "WordPress",
+   "category": "CMS",
+   "website": "https://wordpress.org/",
+   "cpe": [
+    "cpe:2.3:a:wordpress:wordpress"
+   ],
+   "eol": "wordpress",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^WordPress(?: (?P<v>\\d+(?:\\.\\d+)+))?"
+    },
+    {
+     "in": "html",
+     "match": "/wp-(?:content|includes)/"
+    },
+    {
+     "in": "header",
+     "key": "link",
+     "match": "rel=\"https://api\\.w\\.org/\""
+    }
+   ]
+  },
+  {
+   "id": "woocommerce",
+   "name": "WooCommerce",
+   "category": "E-commerce",
+   "website": "https://woocommerce.com/",
+   "cpe": [
+    "cpe:2.3:a:woocommerce:woocommerce"
+   ],
+   "implies": [
+    "wordpress"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "/wp-content/plugins/woocommerce/"
+    },
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^WooCommerce (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "drupal",
+   "name": "Drupal",
+   "category": "CMS",
+   "website": "https://www.drupal.org/",
+   "cpe": [
+    "cpe:2.3:a:drupal:drupal"
+   ],
+   "eol": "drupal",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-generator",
+     "match": "^Drupal (?P<v>\\d+(?:\\.\\d+)*)"
+    },
+    {
+     "in": "header",
+     "key": "x-drupal-cache"
+    },
+    {
+     "in": "header",
+     "key": "x-drupal-dynamic-cache"
+    },
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Drupal (?P<v>\\d+(?:\\.\\d+)*)"
+    }
+   ]
+  },
+  {
+   "id": "joomla",
+   "name": "Joomla!",
+   "category": "CMS",
+   "website": "https://www.joomla.org/",
+   "cpe": [
+    "cpe:2.3:a:joomla:joomla\\!"
+   ],
+   "eol": "joomla",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Joomla!"
+    },
+    {
+     "in": "html",
+     "match": "/media/(?:jui|system)/js/"
+    }
+   ]
+  },
+  {
+   "id": "ghost",
+   "name": "Ghost",
+   "category": "CMS",
+   "website": "https://ghost.org/",
+   "cpe": [
+    "cpe:2.3:a:ghost:ghost"
+   ],
+   "implies": [
+    "nodejs"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Ghost (?P<v>\\d+(?:\\.\\d+)*)"
+    }
+   ]
+  },
+  {
+   "id": "hugo",
+   "name": "Hugo",
+   "category": "Static site generator",
+   "website": "https://gohugo.io/",
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Hugo (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "jekyll",
+   "name": "Jekyll",
+   "category": "Static site generator",
+   "website": "https://jekyllrb.com/",
+   "implies": [
+    "ruby"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Jekyll v(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "category": "E-commerce",
+   "website": "https://www.shopify.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-shopid"
+    },
+    {
+     "in": "html",
+     "match": "cdn\\.shopify\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "wix",
+   "name": "Wix",
+   "category": "Website builder",
+   "website": "https://www.wix.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-wix-request-id"
+    }
+   ]
+  },
+  {
+   "id": "squarespace",
+   "name": "Squarespace",
+   "category": "Website builder",
+   "website": "https://www.squarespace.com/",
+   "rules": [
+    {
+     "in": "html",
+     "match": "static1\\.squarespace\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "webflow",
+   "name": "Webflow",
+   "category": "Website builder",
+   "website": "https://webflow.com/",
+   "rules": [
+    {
+     "in": "html",
+     "match": "<html[^>]+data-wf-page="
+    },
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Webflow"
+    }
+   ]
+  },
+  {
+   "id": "magento",
+   "name": "Magento",
+   "category": "E-commerce",
+   "website": "https://business.adobe.com/products/magento/magento-commerce.html",
+   "cpe": [
+    "cpe:2.3:a:magento:magento"
+   ],
+   "eol": "magento",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "/static/version\\d+/frontend/"
+    },
+    {
+     "in": "html",
+     "match": "Mage\\.Cookies"
+    },
+    {
+     "in": "header",
+     "key": "x-magento-cache-debug"
+    }
+   ]
+  },
+  {
+   "id": "prestashop",
+   "name": "PrestaShop",
+   "category": "E-commerce",
+   "website": "https://www.prestashop.com/",
+   "cpe": [
+    "cpe:2.3:a:prestashop:prestashop"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^PrestaShop-[0-9a-f]+$"
+    },
+    {
+     "in": "html",
+     "match": "var prestashop = \\{"
+    }
+   ]
+  },
+  {
+   "id": "mediawiki",
+   "name": "MediaWiki",
+   "category": "Wiki",
+   "website": "https://www.mediawiki.org/",
+   "cpe": [
+    "cpe:2.3:a:mediawiki:mediawiki"
+   ],
+   "eol": "mediawiki",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^MediaWiki (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "phpbb",
+   "name": "phpBB",
+   "category": "Forum",
+   "website": "https://www.phpbb.com/",
+   "cpe": [
+    "cpe:2.3:a:phpbb:phpbb"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^phpbb3?_[a-z0-9]+_(?:sid|u|k)$"
+    }
+   ]
+  },
+  {
+   "id": "discourse",
+   "name": "Discourse",
+   "category": "Forum",
+   "website": "https://www.discourse.org/",
+   "cpe": [
+    "cpe:2.3:a:discourse:discourse"
+   ],
+   "implies": [
+    "rails"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^Discourse (?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "typo3",
+   "name": "TYPO3",
+   "category": "CMS",
+   "website": "https://typo3.org/",
+   "cpe": [
+    "cpe:2.3:a:typo3:typo3"
+   ],
+   "eol": "typo3",
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "generator",
+     "match": "^TYPO3 CMS"
+    }
+   ]
+  },
+  {
+   "id": "sitecore",
+   "name": "Sitecore",
+   "category": "CMS",
+   "website": "https://www.sitecore.com/",
+   "cpe": [
+    "cpe:2.3:a:sitecore:experience_platform"
+   ],
+   "implies": [
+    "aspnet"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^SC_ANALYTICS_GLOBAL_COOKIE$"
+    }
+   ]
+  },
+  {
+   "id": "aem",
+   "name": "Adobe Experience Manager",
+   "category": "CMS",
+   "website": "https://business.adobe.com/products/experience-manager/adobe-experience-manager.html",
+   "cpe": [
+    "cpe:2.3:a:adobe:experience_manager"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "/etc\\.clientlibs/"
+    }
+   ]
+  },
+  {
+   "id": "jenkins",
+   "name": "Jenkins",
+   "category": "CI/CD",
+   "website": "https://www.jenkins.io/",
+   "cpe": [
+    "cpe:2.3:a:jenkins:jenkins"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-jenkins",
+     "match": "(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "header",
+     "key": "x-hudson"
+    }
+   ]
+  },
+  {
+   "id": "gitlab",
+   "name": "GitLab",
+   "category": "DevOps platform",
+   "website": "https://about.gitlab.com/",
+   "cpe": [
+    "cpe:2.3:a:gitlab:gitlab"
+   ],
+   "eol": "gitlab",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^_gitlab_session$"
+    }
+   ]
+  },
+  {
+   "id": "grafana",
+   "name": "Grafana",
+   "category": "Monitoring",
+   "website": "https://grafana.com/",
+   "cpe": [
+    "cpe:2.3:a:grafana:grafana"
+   ],
+   "eol": "grafana",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^grafana_session$"
+    },
+    {
+     "in": "html",
+     "match": "window\\.grafanaBootData",
+     "version": "\"buildInfo\":\\{[^}]*\"version\":\"(?P<v>\\d+\\.\\d+\\.\\d+)"
+    }
+   ]
+  },
+  {
+   "id": "kibana",
+   "name": "Kibana",
+   "category": "Monitoring",
+   "website": "https://www.elastic.co/kibana",
+   "cpe": [
+    "cpe:2.3:a:elastic:kibana"
+   ],
+   "eol": "kibana",
+   "rules": [
+    {
+     "in": "header",
+     "key": "kbn-name"
+    },
+    {
+     "in": "header",
+     "key": "kbn-version",
+     "match": "(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "elasticsearch",
+   "name": "Elasticsearch",
+   "category": "Search engine",
+   "website": "https://www.elastic.co/elasticsearch",
+   "cpe": [
+    "cpe:2.3:a:elastic:elasticsearch"
+   ],
+   "eol": "elasticsearch",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-elastic-product",
+     "match": "^Elasticsearch$"
+    }
+   ]
+  },
+  {
+   "id": "prometheus",
+   "name": "Prometheus",
+   "category": "Monitoring",
+   "website": "https://prometheus.io/",
+   "cpe": [
+    "cpe:2.3:a:prometheus:prometheus"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<title>Prometheus Time Series Collection and Processing Server</title>"
+    }
+   ]
+  },
+  {
+   "id": "nexus",
+   "name": "Sonatype Nexus Repository",
+   "category": "Artifact repository",
+   "website": "https://www.sonatype.com/products/sonatype-nexus-repository",
+   "cpe": [
+    "cpe:2.3:a:sonatype:nexus_repository_manager"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "^Nexus/(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "artifactory",
+   "name": "JFrog Artifactory",
+   "category": "Artifact repository",
+   "website": "https://jfrog.com/artifactory/",
+   "cpe": [
+    "cpe:2.3:a:jfrog:artifactory"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-artifactory-id"
+    },
+    {
+     "in": "header",
+     "key": "x-jfrog-version",
+     "match": "Artifactory/(?P<v>\\d+(?:\\.\\d+)+)"
+    }
+   ]
+  },
+  {
+   "id": "phpmyadmin",
+   "name": "phpMyAdmin",
+   "category": "Database administration",
+   "website": "https://www.phpmyadmin.net/",
+   "cpe": [
+    "cpe:2.3:a:phpmyadmin:phpmyadmin"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^phpMyAdmin$|^pma_"
+    }
+   ]
+  },
+  {
+   "id": "portainer",
+   "name": "Portainer",
+   "category": "Container management",
+   "website": "https://www.portainer.io/",
+   "cpe": [
+    "cpe:2.3:a:portainer:portainer"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<title>Portainer</title>"
+    }
+   ]
+  },
+  {
+   "id": "pihole",
+   "name": "Pi-hole",
+   "category": "DNS filtering",
+   "website": "https://pi-hole.net/",
+   "cpe": [
+    "cpe:2.3:a:pi-hole:pi-hole"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-pi-hole"
+    }
+   ]
+  },
+  {
+   "id": "home-assistant",
+   "name": "Home Assistant",
+   "category": "Home automation",
+   "website": "https://www.home-assistant.io/",
+   "cpe": [
+    "cpe:2.3:a:home-assistant:home-assistant"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "<title>Home Assistant</title>"
+    }
+   ]
+  },
+  {
+   "id": "jupyter",
+   "name": "Jupyter",
+   "category": "Notebook server",
+   "website": "https://jupyter.org/",
+   "implies": [
+    "python"
+   ],
+   "rules": [
+    {
+     "in": "html",
+     "match": "id=\"jupyter-config-data\""
+    }
+   ]
+  },
+  {
+   "id": "confluence",
+   "name": "Atlassian Confluence",
+   "category": "Wiki",
+   "website": "https://www.atlassian.com/software/confluence",
+   "cpe": [
+    "cpe:2.3:a:atlassian:confluence_server",
+    "cpe:2.3:a:atlassian:confluence_data_center"
+   ],
+   "eol": "confluence",
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-confluence-request-time"
+    },
+    {
+     "in": "meta",
+     "key": "confluence-base-url",
+     "match": ".+"
+    }
+   ]
+  },
+  {
+   "id": "jira",
+   "name": "Atlassian Jira",
+   "category": "Issue tracker",
+   "website": "https://www.atlassian.com/software/jira",
+   "cpe": [
+    "cpe:2.3:a:atlassian:jira",
+    "cpe:2.3:a:atlassian:jira_server"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "meta",
+     "key": "application-name",
+     "match": "^JIRA$"
+    }
+   ]
+  },
+  {
+   "id": "roundcube",
+   "name": "Roundcube",
+   "category": "Webmail",
+   "website": "https://roundcube.net/",
+   "cpe": [
+    "cpe:2.3:a:roundcube:webmail"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^roundcube_sessid$"
+    }
+   ]
+  },
+  {
+   "id": "zimbra",
+   "name": "Zimbra",
+   "category": "Webmail",
+   "website": "https://www.zimbra.com/",
+   "cpe": [
+    "cpe:2.3:a:zimbra:collaboration",
+    "cpe:2.3:a:synacor:zimbra_collaboration_suite"
+   ],
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^ZM_TEST$|^ZM_AUTH_TOKEN$"
+    }
+   ]
+  },
+  {
+   "id": "owa",
+   "name": "Outlook Web App",
+   "category": "Webmail",
+   "website": "https://learn.microsoft.com/exchange/clients/outlook-on-the-web/outlook-on-the-web",
+   "cpe": [
+    "cpe:2.3:a:microsoft:exchange_server"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-owa-version",
+     "match": "(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "url",
+     "match": "(?i)/owa/(?:auth/|$|\\?)"
+    }
+   ]
+  },
+  {
+   "id": "sharepoint",
+   "name": "Microsoft SharePoint",
+   "category": "Collaboration",
+   "website": "https://www.microsoft.com/microsoft-365/sharepoint",
+   "cpe": [
+    "cpe:2.3:a:microsoft:sharepoint_server"
+   ],
+   "implies": [
+    "aspnet"
+   ],
+   "rules": [
+    {
+     "in": "header",
+     "key": "microsoftsharepointteamservices",
+     "match": "(?P<v>\\d+(?:\\.\\d+)+)"
+    },
+    {
+     "in": "header",
+     "key": "sprequestguid"
+    }
+   ]
+  },
+  {
+   "id": "keycloak",
+   "name": "Keycloak",
+   "category": "Identity provider",
+   "website": "https://www.keycloak.org/",
+   "cpe": [
+    "cpe:2.3:a:redhat:keycloak"
+   ],
+   "eol": "keycloak",
+   "implies": [
+    "java"
+   ],
+   "rules": [
+    {
+     "in": "url",
+     "match": "/realms/[^/]+/protocol/openid-connect/"
+    },
+    {
+     "in": "html",
+     "match": "id=\"kc-form-login\""
+    }
+   ]
+  },
+  {
+   "id": "okta",
+   "name": "Okta",
+   "category": "Identity provider",
+   "website": "https://www.okta.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "\\.oktacdn\\.com/|okta-sign-in(?:\\.min)?\\.js"
+    }
+   ]
+  },
+  {
+   "id": "auth0",
+   "name": "Auth0",
+   "category": "Identity provider",
+   "website": "https://auth0.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "cdn\\.auth0\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "entra-id",
+   "name": "Microsoft Entra ID",
+   "category": "Identity provider",
+   "website": "https://www.microsoft.com/security/business/identity-access/microsoft-entra-id",
+   "rules": [
+    {
+     "in": "url",
+     "match": "^https://login\\.microsoftonline\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "ivanti-connect-secure",
+   "name": "Ivanti Connect Secure",
+   "category": "VPN",
+   "website": "https://www.ivanti.com/products/connect-secure-vpn",
+   "cpe": [
+    "cpe:2.3:a:ivanti:connect_secure"
+   ],
+   "rules": [
+    {
+     "in": "url",
+     "match": "/dana-na/"
+    },
+    {
+     "in": "html",
+     "match": "/dana-na/auth/"
+    }
+   ]
+  },
+  {
+   "id": "globalprotect",
+   "name": "Palo Alto GlobalProtect",
+   "category": "VPN",
+   "website": "https://www.paloaltonetworks.com/sase/globalprotect",
+   "cpe": [
+    "cpe:2.3:a:paloaltonetworks:pan-os"
+   ],
+   "rules": [
+    {
+     "in": "url",
+     "match": "/global-protect/(?:login|portal|getconfig)"
+    },
+    {
+     "in": "html",
+     "match": "/global-protect/(?:login|portal)"
+    }
+   ]
+  },
+  {
+   "id": "fortigate-sslvpn",
+   "name": "FortiGate SSL VPN",
+   "category": "VPN",
+   "website": "https://www.fortinet.com/products/next-generation-firewall",
+   "cpe": [
+    "cpe:2.3:a:fortinet:fortios"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^SVPNCOOKIE$"
+    },
+    {
+     "in": "url",
+     "match": "/remote/login(?:\\?|$)"
+    }
+   ]
+  },
+  {
+   "id": "citrix-adc",
+   "name": "Citrix NetScaler",
+   "category": "Application delivery",
+   "website": "https://www.netscaler.com/",
+   "cpe": [
+    "cpe:2.3:a:citrix:netscaler_application_delivery_controller"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^NSC_"
+    },
+    {
+     "in": "cookie",
+     "key": "^citrix_ns_id$"
+    },
+    {
+     "in": "header",
+     "key": "via",
+     "match": "(?i)\\bNS-CACHE"
+    },
+    {
+     "in": "url",
+     "match": "/vpn/index\\.html"
+    }
+   ]
+  },
+  {
+   "id": "f5-bigip",
+   "name": "F5 BIG-IP",
+   "category": "Application delivery",
+   "website": "https://www.f5.com/products/big-ip-services",
+   "cpe": [
+    "cpe:2.3:a:f5:big-ip_local_traffic_manager"
+   ],
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^BIGipServer"
+    },
+    {
+     "in": "header",
+     "key": "server",
+     "match": "^BigIP$"
+    },
+    {
+     "in": "cookie",
+     "key": "^MRHSession$|^LastMRH_Session$"
+    }
+   ]
+  },
+  {
+   "id": "cloudflare",
+   "name": "Cloudflare",
+   "category": "CDN",
+   "website": "https://www.cloudflare.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "cf-ray"
+    },
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^cloudflare$"
+    },
+    {
+     "in": "cookie",
+     "key": "^__cf_bm$|^cf_clearance$|^__cfruid$"
+    }
+   ]
+  },
+  {
+   "id": "cloudfront",
+   "name": "Amazon CloudFront",
+   "category": "CDN",
+   "website": "https://aws.amazon.com/cloudfront/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-amz-cf-id"
+    },
+    {
+     "in": "header",
+     "key": "via",
+     "match": "(?i)\\bcloudfront\\b"
+    }
+   ]
+  },
+  {
+   "id": "fastly",
+   "name": "Fastly",
+   "category": "CDN",
+   "website": "https://www.fastly.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-served-by",
+     "match": "^cache-"
+    },
+    {
+     "in": "header",
+     "key": "x-fastly-request-id"
+    }
+   ]
+  },
+  {
+   "id": "akamai",
+   "name": "Akamai",
+   "category": "CDN",
+   "website": "https://www.akamai.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^AkamaiGHost"
+    },
+    {
+     "in": "header",
+     "key": "x-akamai-transformed"
+    },
+    {
+     "in": "cookie",
+     "key": "^ak_bmsc$|^bm_sv$|^_abck$"
+    }
+   ]
+  },
+  {
+   "id": "azure-front-door",
+   "name": "Azure Front Door",
+   "category": "CDN",
+   "website": "https://azure.microsoft.com/products/frontdoor",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-azure-ref"
+    }
+   ]
+  },
+  {
+   "id": "vercel",
+   "name": "Vercel",
+   "category": "Hosting",
+   "website": "https://vercel.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^vercel$"
+    },
+    {
+     "in": "header",
+     "key": "x-vercel-id"
+    }
+   ]
+  },
+  {
+   "id": "netlify",
+   "name": "Netlify",
+   "category": "Hosting",
+   "website": "https://www.netlify.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^netlify$"
+    },
+    {
+     "in": "header",
+     "key": "x-nf-request-id"
+    }
+   ]
+  },
+  {
+   "id": "github-pages",
+   "name": "GitHub Pages",
+   "category": "Hosting",
+   "website": "https://pages.github.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "^GitHub\\.com$"
+    }
+   ]
+  },
+  {
+   "id": "heroku",
+   "name": "Heroku",
+   "category": "Hosting",
+   "website": "https://www.heroku.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "via",
+     "match": "(?i)\\bvegur\\b"
+    }
+   ]
+  },
+  {
+   "id": "google-cloud",
+   "name": "Google Cloud",
+   "category": "Hosting",
+   "website": "https://cloud.google.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "^Google Frontend$"
+    },
+    {
+     "in": "header",
+     "key": "via",
+     "match": "^1\\.1 google$"
+    }
+   ]
+  },
+  {
+   "id": "aws-elb",
+   "name": "AWS Elastic Load Balancing",
+   "category": "Load balancer",
+   "website": "https://aws.amazon.com/elasticloadbalancing/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "^awselb"
+    },
+    {
+     "in": "cookie",
+     "key": "^AWSALB(?:CORS)?$|^AWSELB$"
+    }
+   ]
+  },
+  {
+   "id": "sucuri",
+   "name": "Sucuri",
+   "category": "WAF",
+   "website": "https://sucuri.net/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-sucuri-id"
+    },
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^sucuri"
+    }
+   ]
+  },
+  {
+   "id": "imperva",
+   "name": "Imperva",
+   "category": "WAF",
+   "website": "https://www.imperva.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "x-iinfo"
+    },
+    {
+     "in": "cookie",
+     "key": "^incap_ses_|^visid_incap_"
+    }
+   ]
+  },
+  {
+   "id": "barracuda-waf",
+   "name": "Barracuda WAF",
+   "category": "WAF",
+   "website": "https://www.barracuda.com/products/application-protection/web-application-firewall",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^barra_counter_session$"
+    }
+   ]
+  },
+  {
+   "id": "aws-waf",
+   "name": "AWS WAF",
+   "category": "WAF",
+   "website": "https://aws.amazon.com/waf/",
+   "rules": [
+    {
+     "in": "cookie",
+     "key": "^aws-waf-token$"
+    }
+   ]
+  },
+  {
+   "id": "ddos-guard",
+   "name": "DDoS-Guard",
+   "category": "WAF",
+   "website": "https://ddos-guard.net/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^ddos-guard$"
+    }
+   ]
+  },
+  {
+   "id": "bunnycdn",
+   "name": "Bunny CDN",
+   "category": "CDN",
+   "website": "https://bunny.net/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^BunnyCDN"
+    }
+   ]
+  },
+  {
+   "id": "keycdn",
+   "name": "KeyCDN",
+   "category": "CDN",
+   "website": "https://www.keycdn.com/",
+   "rules": [
+    {
+     "in": "header",
+     "key": "server",
+     "match": "(?i)^keycdn-engine$"
+    }
+   ]
+  },
+  {
+   "id": "jsdelivr",
+   "name": "jsDelivr",
+   "category": "Script CDN",
+   "website": "https://www.jsdelivr.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//cdn\\.jsdelivr\\.net/"
+    }
+   ]
+  },
+  {
+   "id": "unpkg",
+   "name": "unpkg",
+   "category": "Script CDN",
+   "website": "https://unpkg.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//unpkg\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "cdnjs",
+   "name": "cdnjs",
+   "category": "Script CDN",
+   "website": "https://cdnjs.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//cdnjs\\.cloudflare\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "recaptcha",
+   "name": "reCAPTCHA",
+   "category": "Security",
+   "website": "https://www.google.com/recaptcha/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//www\\.(?:google|recaptcha)\\.(?:com|net)/recaptcha/"
+    }
+   ]
+  },
+  {
+   "id": "hcaptcha",
+   "name": "hCaptcha",
+   "category": "Security",
+   "website": "https://www.hcaptcha.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//(?:js\\.)?hcaptcha\\.com/1/api\\.js"
+    }
+   ]
+  },
+  {
+   "id": "turnstile",
+   "name": "Cloudflare Turnstile",
+   "category": "Security",
+   "website": "https://www.cloudflare.com/products/turnstile/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//challenges\\.cloudflare\\.com/turnstile/"
+    }
+   ]
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "category": "Payments",
+   "website": "https://stripe.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//js\\.stripe\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "paypal",
+   "name": "PayPal",
+   "category": "Payments",
+   "website": "https://www.paypal.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//www\\.paypal\\.com/sdk/js|//www\\.paypalobjects\\.com/api/checkout"
+    }
+   ]
+  },
+  {
+   "id": "gtm",
+   "name": "Google Tag Manager",
+   "category": "Tag manager",
+   "website": "https://tagmanager.google.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//www\\.googletagmanager\\.com/gtm\\.js"
+    },
+    {
+     "in": "html",
+     "match": "//www\\.googletagmanager\\.com/ns\\.html"
+    }
+   ]
+  },
+  {
+   "id": "google-analytics",
+   "name": "Google Analytics",
+   "category": "Analytics",
+   "website": "https://marketingplatform.google.com/about/analytics/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//www\\.google-analytics\\.com/(?:ga|analytics)\\.js|//www\\.googletagmanager\\.com/gtag/js"
+    }
+   ]
+  },
+  {
+   "id": "matomo",
+   "name": "Matomo",
+   "category": "Analytics",
+   "website": "https://matomo.org/",
+   "cpe": [
+    "cpe:2.3:a:matomo:matomo"
+   ],
+   "implies": [
+    "php"
+   ],
+   "rules": [
+    {
+     "in": "script",
+     "match": "/(?:matomo|piwik)\\.js(?:\\?|$)"
+    }
+   ]
+  },
+  {
+   "id": "plausible",
+   "name": "Plausible",
+   "category": "Analytics",
+   "website": "https://plausible.io/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//plausible\\.io/js/"
+    }
+   ]
+  },
+  {
+   "id": "hotjar",
+   "name": "Hotjar",
+   "category": "Analytics",
+   "website": "https://www.hotjar.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//static\\.hotjar\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "segment",
+   "name": "Segment",
+   "category": "Analytics",
+   "website": "https://segment.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//cdn\\.segment\\.com/analytics\\.js/"
+    }
+   ]
+  },
+  {
+   "id": "hubspot",
+   "name": "HubSpot",
+   "category": "Marketing",
+   "website": "https://www.hubspot.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//js\\.hs-scripts\\.com/|//js\\.hsforms\\.net/"
+    }
+   ]
+  },
+  {
+   "id": "meta-pixel",
+   "name": "Meta Pixel",
+   "category": "Analytics",
+   "website": "https://www.facebook.com/business/tools/meta-pixel",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//connect\\.facebook\\.net/[^/]+/fbevents\\.js"
+    }
+   ]
+  },
+  {
+   "id": "clarity",
+   "name": "Microsoft Clarity",
+   "category": "Analytics",
+   "website": "https://clarity.microsoft.com/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//www\\.clarity\\.ms/tag/"
+    }
+   ]
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "category": "Error monitoring",
+   "website": "https://sentry.io/",
+   "rules": [
+    {
+     "in": "script",
+     "match": "//browser\\.sentry-cdn\\.com/"
+    }
+   ]
+  },
+  {
+   "id": "newrelic",
+   "name": "New Relic",
+   "category": "Monitoring",
+   "website": "https://newrelic.com/",
+   "rules": [
+    {
+     "in": "html",
+     "match": "\\bNREUM\\b"
+    },
+    {
+     "in": "script",
+     "match": "//js-agent\\.newrelic\\.com/"
+    }
+   ]
+  }
+ ]
+}

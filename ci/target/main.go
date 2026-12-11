@@ -13,6 +13,15 @@
 // and an error page that names a server path (Full Path Disclosure). The page
 // also carries a long base64 string and the requests come without Fetch
 // Metadata headers, which the two rules disabled by default would flag.
+//
+// Under /sc/ it serves what zap-hardened-sidecar's detectors look for
+// (ci/sidecar-smoke.sh): a GitHub token and a .env password generated at
+// start (printed to the log so the test can check they never reach a
+// finding), exposed .git, .env, Actuator, OpenAPI, GraphQL and source-map
+// documents, a Werkzeug debugger page, script references to endpoints,
+// cloud storage and an internal host, a favicon, an unsigned JWT, a BIG-IP
+// persistence cookie, CORS that reflects any origin with credentials, and an
+// OAuth implicit-flow endpoint.
 package main
 
 import (
@@ -148,8 +157,98 @@ func gzipBomb() []byte {
 	return bomb
 }
 
+// Planted secrets, generated at start: GitHub push protection rejects
+// committed tokens, and the test must not depend on a fixed value.
+var (
+	plantedToken = "ghp_" + randAlnum(36)
+	plantedPass  = randAlnum(24)
+)
+
+func randAlnum(n int) string {
+	const set = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	b := make([]byte, n)
+	for i := range b {
+		k, err := rand.Int(rand.Reader, big.NewInt(int64(len(set))))
+		if err != nil {
+			log.Fatal(err)
+		}
+		b[i] = set[k.Int64()]
+	}
+	return string(b)
+}
+
+// unsignedJWT is a token with "alg": "none" and no signature.
+func unsignedJWT() string {
+	enc := base64.RawURLEncoding.EncodeToString
+	return enc([]byte(`{"alg":"none","typ":"JWT"}`)) + "." +
+		enc([]byte(fmt.Sprintf(`{"sub":"smoke","exp":%d}`, time.Now().Add(time.Hour).Unix()))) + "."
+}
+
+// sidecarFixture serves /sc/; it reports whether it handled r.
+func sidecarFixture(w http.ResponseWriter, r *http.Request) bool {
+	h := w.Header()
+	body := ""
+	switch r.URL.Path {
+	case "/sc/":
+		h.Set("Content-Type", "text/html")
+		body = `<html><head><title>sidecar fixtures</title><link rel="icon" href="/sc/favicon.ico">
+<script src="/sc/app.js"></script><script>var gh = "` + plantedToken + `";</script></head><body>ok</body></html>`
+	case "/sc/app.js":
+		h.Set("Content-Type", "application/javascript")
+		body = "const api = \"/api/v1/users?active=1\";\n" +
+			"function lines(id) { return fetch(`/api/orders/${id}/lines`); }\n" +
+			"const logo = \"https://assets-prod.s3.amazonaws.com/logo.png\";\n" +
+			"const billing = \"http://billing.corp:8080/v1/invoices\";\n" +
+			"//# sourceMappingURL=app.js.map\n"
+	case "/sc/app.js.map":
+		h.Set("Content-Type", "application/json")
+		body = `{"version":3,"file":"app.js","sources":["webpack:///src/app.ts","webpack:///src/api/orders.ts"],"names":[],"mappings":"AAAA"}`
+	case "/sc/.git/config":
+		h.Set("Content-Type", "text/plain")
+		body = "[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n[remote \"origin\"]\n\turl = git@example.com:shop/web.git\n"
+	case "/sc/.env":
+		h.Set("Content-Type", "text/plain")
+		body = "APP_ENV=production\nDB_HOST=db.internal\nDB_USER=shop\nDB_PASSWORD=" + plantedPass + "\n"
+	case "/sc/actuator/env":
+		h.Set("Content-Type", "application/json")
+		body = `{"activeProfiles":["prod"],"propertySources":[{"name":"systemEnvironment","properties":{}}]}`
+	case "/sc/openapi.json":
+		h.Set("Content-Type", "application/json")
+		body = `{"openapi":"3.0.3","info":{"title":"Shop API","version":"1"},"paths":{"/api/v1/users":{},"/api/orders/{id}":{}}}`
+	case "/sc/graphql":
+		h.Set("Content-Type", "application/json")
+		body = `{"data":{"__schema":{"queryType":{"name":"Query"},"types":[{"name":"Query"},{"name":"User"}]}}}`
+	case "/sc/console":
+		h.Set("Content-Type", "text/html")
+		w.WriteHeader(http.StatusInternalServerError)
+		body = `<html><head><title>ZeroDivisionError // Werkzeug Debugger</title></head><body>The debugger caught an exception in your WSGI application.</body></html>`
+	case "/sc/favicon.ico":
+		h.Set("Content-Type", "image/x-icon")
+		_, _ = w.Write(photo)
+		return true
+	case "/sc/api/me":
+		h.Set("Content-Type", "application/json")
+		if o := r.Header.Get("Origin"); o != "" {
+			h.Set("Access-Control-Allow-Origin", o)
+			h.Set("Access-Control-Allow-Credentials", "true")
+		}
+		http.SetCookie(w, &http.Cookie{Name: "BIGipServerweb_pool", Value: "1677787402.20480.0000", Path: "/"})
+		body = `{"user":"smoke","token":"` + unsignedJWT() + `"}`
+	case "/sc/authorize":
+		h.Set("Content-Type", "text/html")
+		body = "<html><body>sign in</body></html>"
+	default:
+		return false
+	}
+	_, _ = io.WriteString(w, body)
+	return true
+}
+
 // special serves the guard test endpoints; it reports whether it handled r.
 func special(w http.ResponseWriter, r *http.Request) bool {
+	if sidecarFixture(w, r) {
+		return true
+	}
 	switch r.URL.Path {
 	case "/test-ca.pem":
 		_, _ = w.Write(caPEM)
@@ -273,6 +372,7 @@ func main() {
 	caPEM = pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caDER})
 	// The smoke test reads the CA from the log before it starts ZAP.
 	_, _ = os.Stderr.Write(caPEM)
+	fmt.Fprintf(os.Stderr, "planted-token %s\nplanted-password %s\n", plantedToken, plantedPass)
 
 	key := mustKey()
 	pair := func(der ...[]byte) *tls.Config {

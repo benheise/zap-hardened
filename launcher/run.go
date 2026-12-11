@@ -179,6 +179,14 @@ func Run(args []string) int {
 		logf("WARNING: ZAP_API_HTTPS=false: the API key travels in plaintext whenever http://zap/ is used")
 	}
 
+	if c.ShareDir != "" {
+		if err := writeShare(c, ca); err != nil {
+			logf("ZAP_SHARE_DIR: %v", err)
+			return 1
+		}
+		logf("sharing the API key, the public root CA and the origins log in %s (for zap-hardened-sidecar)", c.ShareDir)
+	}
+
 	if c.Guard {
 		g, err := StartGuard(c)
 		if err != nil {
@@ -286,6 +294,19 @@ func Run(args []string) int {
 		stopRotation()
 		return stop(cmd, exited, api, c, sig)
 	}
+}
+
+// writeShare puts what the sidecar needs in ZAP_SHARE_DIR: the API key
+// (0600) and the public root CA. The CA's private key and the sessions stay
+// in /home/zap, which the sidecar never mounts.
+func writeShare(c *Config, ca *CAInfo) error {
+	if err := checkWritable(c.ShareDir); err != nil {
+		return fmt.Errorf("%s is not writable (mount a volume owned by UID 65532 there): %w", c.ShareDir, err)
+	}
+	if err := writeFileAtomic(filepath.Join(c.ShareDir, "api-key"), []byte(c.APIKey+"\n"), 0o600); err != nil {
+		return err
+	}
+	return writeFileAtomic(filepath.Join(c.ShareDir, "zap-root-ca.crt"), ca.CertPEM, 0o644)
 }
 
 // applyExclusions keeps plain-HTTP requests to pass-through sites out of the
