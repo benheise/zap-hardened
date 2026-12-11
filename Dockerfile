@@ -101,7 +101,7 @@ RUN --mount=type=secret,id=ca,required=false \
     ln -s "zap-${ZAP_VERSION}.jar" /out/zap/zap.jar; \
     echo "zap-hardened" > /out/zap/container; \
     chmod -R u=rwX,go=rX /out/zap; \
-    install -d -m 0700 /out/home/zap /out/home/zap/.ZAP /out/home/zap/ca /out/home/zap/session; \
+    install -d -m 0700 /out/home/zap /out/home/zap/.ZAP /out/home/zap/ca /out/home/zap/session /out/shareroot/share; \
     ls -l /out/zap/plugin /out/zap/sbom
 
 # ------------------------------------------------------------------------------
@@ -157,6 +157,9 @@ ARG ZAP_VERSION JDK_MAJOR GO_IMAGE WOLFI_BASE
 COPY --link --from=runtime /rootfs/ /
 COPY --link --from=zap /out/zap /zap
 COPY --link --from=zap --chown=65532:65532 /out/home/ /home/
+# ZAP_SHARE_DIR target for zap-hardened-sidecar (API key, public root CA,
+# origins log). A named volume mounted here starts with this owner.
+COPY --link --from=zap --chown=65532:65532 /out/shareroot/ /
 COPY --link --from=launcher /out/zap-launcher /usr/bin/zap-launcher
 
 ENV HOME=/home/zap \

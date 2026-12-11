@@ -1,0 +1,3 @@
+# Build context for sidecar/Dockerfile
+/zap-sidecar
+*.swp

@@ -93,6 +93,11 @@ tools=(
   "cosign|$(pin "$workflow" 's/.*cosign-release: v\([0-9.]*\).*/\1/p')|$(gh_latest sigstore/cosign)"
   "zizmor|$(pin "$workflow" 's/.*ZIZMOR_VERSION: \([0-9.]*\).*/\1/p')|$(curl -fsS https://pypi.org/pypi/zizmor/json | jq -r .info.version)"
   "govulncheck|$(current GOVULNCHECK_VERSION | tr -d v)|$(curl -fsS https://proxy.golang.org/golang.org/x/vuln/@latest | jq -r .Version | tr -d v)"
+  # Sidecar data files (sidecar/data.lock). Updating one means a new URL and
+  # SHA-256 there, then the sidecar's tests and smoke test.
+  "gitleaks rules|$(pin sidecar/data.lock 's#.*gitleaks/v\([0-9.]*\)/config/.*#\1#p')|$(gh_latest gitleaks/gitleaks)"
+  "cdncheck data|$(pin sidecar/data.lock 's#.*cdncheck/v\([0-9.]*\)/sources_data.*#\1#p')|$(gh_latest projectdiscovery/cdncheck)"
+  "takeover data|$(pin sidecar/data.lock 's#.*can-i-take-over-xyz/\([0-9a-f]\{12\}\).*/fingerprints.json#\1#p')|$(git ls-remote https://github.com/EdOverflow/can-i-take-over-xyz HEAD 2>/dev/null | cut -c1-12)"
 )
 echo
 printf '%-22s %-16s %s\n' tool pinned latest

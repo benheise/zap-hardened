@@ -48,7 +48,7 @@ Removed add-ons include every browser and webdriver (`selenium`, `webdriverlinux
 | Image Location and Privacy Scanner (`imagelocationscanner`) | GPS coordinates, camera serial numbers, owner names and similar metadata left in served images |
 | Passive rules, alpha (`pscanrulesAlpha`) | Full Path Disclosure: server file paths in error responses. The add-on's other two rules, Base64 Disclosure (10094) and Fetch Metadata Request Headers (90005), are switched off at every start by `ZAP_PSCAN_DISABLE`: the first flags any long base64-looking string, the second checks the browser's own requests rather than the site |
 
-Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV.
+Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV. The optional [sidecar](#sidecar-zap-hardened-sidecar) does those lookups for you, and adds detectors ZAP doesn't have.
 
 ## Egress guard
 
@@ -148,6 +148,62 @@ To feed a SIEM (an EFK stack, for example), poll `/JSON/alert/view/alerts/` on a
 
 The API refuses requests without the key, plaintext requests, and requests from clients outside `ZAP_API_ALLOW`, by closing the connection (curl reports an empty reply). ZAP checks the client address and, for direct requests, the Host header against that list.
 
+## Sidecar (zap-hardened-sidecar)
+
+A second, optional container that reads what ZAP recorded, runs detectors ZAP doesn't have, looks up vulnerability data, and raises its findings as ZAP alerts (named `Sidecar: ...`). It is one static Go binary (15 MB image, no shell, UID 65532), built, tested, scanned, signed and published with the ZAP image as `ghcr.io/benheise/zap-hardened-sidecar`.
+
+| Detector | Finds | Risk |
+|---|---|---|
+| `tech` | Servers, frameworks, CMSs and JavaScript libraries, with versions, from headers, cookies, meta tags, script URLs and content. Its own fingerprint database (`sidecar/fingerprints/technologies.json`, 159 technologies), written for this project and not derived from Wappalyzer's GPL-3.0 data; CPE names follow the NVD dictionary | Info |
+| `enrich` | For each version found: known vulnerabilities from OSV (npm packages) or the NVD (by CPE), with CISA KEV and EPSS for each CVE, and end-of-life status from endoflife.date. Also adds KEV and EPSS context to ZAP's own alerts that name CVEs, Retire.js's included | KEV: High. Vulnerable component: High at EPSS ≥ 10% or CVSS ≥ 9, else Medium. End of life: Medium |
+| `secrets` | Credentials in responses and in URLs, with gitleaks' default rules (221 content patterns, with their entropy checks and allowlists). The value is never stored or sent to ZAP: alerts carry a redacted prefix and an HMAC fingerprint | High in a response, Medium in a URL, Low for gitleaks' generic rule |
+| `exposure` | OpenAPI/Swagger documents, GraphQL introspection, source maps (served or referenced), phpinfo, the Werkzeug debugger, Django/Laravel/Rails debug pages, Spring Boot Actuator, `.git`, `.env`, Apache server-status, nginx stub_status, Prometheus metrics, backup files | Werkzeug, `.git` and `.env`: High. Others Low to Medium |
+| `jwt` | Tokens with `alg: none` or no signature, key-source headers (`jku`, `x5u`, `jwk`), path characters in `kid`, no expiry or a long life, tokens in URLs, sensitive claims | High to Low |
+| `oauth` | Implicit flow, missing `state` and PKCE, `plain` PKCE, HTTP redirect URIs, tokens in URLs | Medium to Low |
+| `cors` | `null` origin allowed with credentials; any cross-site origin reflected with credentials | Medium |
+| `bigip` | Back-end addresses decoded from F5 BIG-IP persistence cookies | Low |
+| `tls` | From the egress guard's log of each site's real certificate (ZAP only sees its own re-signed one): failed verification, expiry within 30 or 7 days, weak keys and signatures, no forward secrecy, `ZAP_TLS_SKIP_VERIFY` hosts | Medium to Info |
+| `cdn` | The CDN, WAF or cloud provider in front of each site, from the address the guard connected to (ProjectDiscovery cdncheck's ranges) or its CNAME | Info |
+| `takeover` | A provider's "unclaimed resource" page on a host whose CNAME points at that provider (can-i-take-over-xyz fingerprints). Needs DNS, so it is off when offline | High |
+| `refs` | Cloud storage buckets (S3, GCS, Azure, DigitalOcean, Firebase) and internal hostnames named in pages and scripts; Azure SAS URLs | Info, Low, Medium |
+| `js-endpoints` | Paths and URLs a script refers to, read from its syntax tree, so concatenated and template-literal paths (`/api/orders/{var}/lines`) are found | Info |
+| `favicon` | Each site's favicon hash in Shodan's format (`http.favicon.hash:`), to find other hosts running the same thing | Info |
+| `params` | Parameters named like redirect, URL-fetch, file and command inputs, worth a manual look | Info |
+
+**How it connects.** Set `ZAP_SHARE_DIR=/share` on ZAP and give both containers a shared volume there. The launcher writes the API key, the public root CA and the egress guard's per-site TLS log (`origins.jsonl`) into it; the sidecar mounts it read-only. The sidecar dials ZAP's API on the stack network over HTTPS (Host and SNI `zap`) and checks ZAP's certificate against that CA. It follows ZAP's history by message ID (each response once, ZAP's hidden types included), follows the TLS log, and polls ZAP's alerts for CVEs. It notices session rotation and starts over in the new session. Findings are deduplicated per site and session, survive restarts, and are raised at most `SIDECAR_ALERTS_PER_MINUTE` a minute.
+
+**Deploy.** `deploy/portainer-stack.yml` includes it: verify the sidecar's digest like the ZAP image's (`scripts/verify-image.sh ghcr.io/benheise/zap-hardened-sidecar:latest`) and replace `REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST`. The stack puts both on a network with a fixed range (`172.30.213.0/28`) and adds that range to `ZAP_API_ALLOW`; change both if the range is taken. Without `ZAP_API_ALLOW` (the private-range default), no change is needed. To run ZAP alone, delete the `sidecar` service.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SIDECAR_ZAP_ADDR` | `zap:8090` | Where to dial ZAP's API. |
+| `SIDECAR_ONLINE` | `true` | `false`: no downloads, lookups or DNS. KEV and EPSS come from what is already cached, versions found later aren't looked up, and the takeover check is off. |
+| `SIDECAR_DETECTORS` | `all` | A list (`tech,secrets,exposure`) or exclusions (`-params,-js-endpoints`). Unknown names are refused. |
+| `SIDECAR_ALERT_PREFIX` | `Sidecar: ` | Put in front of each alert name. |
+| `SIDECAR_ALERTS_PER_MINUTE` | `120` | Rate at which findings become ZAP alerts. The rest wait in a queue of 5,000; every finding is in `findings.jsonl` either way. |
+| `SIDECAR_NVD_API_KEY_FILE` | unset | File holding an NVD API key. Without one, NVD lookups are spaced 6 s apart. |
+| `SIDECAR_POLL_SECONDS` | `3` | How often to look for new messages. |
+| `SIDECAR_MAX_BODY_MB` | `4` | How much of each response the detectors read. |
+| `SIDECAR_MAX_HAR_MB` | `64` | Largest message to fetch from ZAP (base64 makes it a third larger than the response). Larger ones are skipped and logged. |
+| `SIDECAR_SHARE_DIR`, `SIDECAR_DATA_DIR` | `/share`, `/data` | Mount points. |
+
+**Its volume** (`/data`): `findings.jsonl` (every finding as JSON, rotated at 32 MiB, three old files kept), `cache/` (KEV, EPSS and lookup answers, refreshed daily), `state.json` (position in ZAP's history and the TLS log), `seen-*.txt` (what was already raised in the current session) and `hmac.key` (0600, the key secrets are fingerprinted with). To feed a SIEM, ship `findings.jsonl`.
+
+**Offline use.** `zap-sidecar scan-har FILE` runs the detectors over a HAR file exported from a browser or from ZAP and prints findings as JSON lines:
+
+```sh
+docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/zap-hardened-sidecar:latest scan-har /in.har
+```
+
+**Limits.**
+
+- Versions come from what sites show, so a backported fix looks vulnerable. The vulnerable-component alert says so, and its confidence is Medium.
+- The NVD's matching can over- or under-report for a product; OSV is used instead for npm packages because it matches package versions exactly.
+- `cors` sees only the origins your browser sends. A reflected cross-site origin may be an allow-listed partner, so that alert has Low confidence until you repeat the request with an unrelated `Origin`.
+- `js-endpoints` and `params` are leads for manual testing, not vulnerabilities.
+- Online, the sidecar tells OSV, the NVD and endoflife.date which components and versions you came across, and resolves the hostnames you visit.
+- Data it bundles, pinned by SHA-256 in `sidecar/data.lock`: gitleaks' rules (MIT), cdncheck's ranges (MIT), can-i-take-over-xyz's fingerprints (CC BY 4.0). Attribution and licences are in `/usr/share/zap-sidecar/` (`NOTICE`, `licenses/`).
+
 ## Configuration
 
 | Variable | Default | Meaning |
@@ -166,6 +222,7 @@ The API refuses requests without the key, plaintext requests, and requests from 
 | `ZAP_SESSION` | `passive` | Base name of the persistent session in `/home/zap/session`. `none` gives a fresh, temporary session on every start. |
 | `ZAP_SESSION_ROTATE` | `weekly` | `off`, `daily`, `weekly` (ISO week) or `monthly`. The period is appended to the name (`passive-2026-W49`); when it changes, the launcher switches ZAP to a new session through the API. |
 | `ZAP_SESSION_KEEP` | `4` | Rotated sessions to keep, the current one included. Older ones are deleted at start and at each rotation. Sessions under other names, and the unrotated base name, are never touched. |
+| `ZAP_SHARE_DIR` | unset | A directory (a volume shared with [the sidecar](#sidecar-zap-hardened-sidecar)) where the launcher writes the API key (0600), the public root CA and the egress guard's per-site TLS log `origins.jsonl` (0600, rolled at 8 MiB). Must be writable by UID 65532; a volume mounted at `/share` is. |
 | `ZAP_STOP_TIMEOUT` | `45` | Seconds to wait for ZAP's API shutdown before signalling it. Keep the stack's `stop_grace_period` above this. |
 | `ZAP_CA_DAYS` | `730` | Validity of a newly generated root CA (2 years). A shorter life limits how long a stolen CA key is useful; replacing it means re-importing it in Firefox. |
 | `ZAP_CA_FILE` | unset | Use your own root CA: a PEM file with the certificate and its unencrypted PKCS#8 RSA key. ZAP accepts only RSA root CAs. |
@@ -187,6 +244,8 @@ The launcher fails closed. It stops the container with a message saying what to 
 - a forbidden extra option.
 
 ## The volume
+
+With `ZAP_SHARE_DIR`, a second volume holds copies of the API key and the public root CA, and the egress guard's TLS log, for the sidecar (see [Sidecar](#sidecar-zap-hardened-sidecar)). The volume below is ZAP's own.
 
 | Path | Contents |
 |---|---|
@@ -264,9 +323,9 @@ After `--apply`, rebuild, run the smoke test and re-scan before publishing.
 
 | Job | Pull request | `main` (push, schedule, manual) |
 |---|---|---|
-| Lint | hadolint, shellcheck, launcher `go vet`/tests, actionlint, zizmor (pedantic) | same |
-| Build (amd64 and arm64, native runners) | build, smoke test, scan, gate; nothing pushed | fresh build pushed **by digest only**, then pulled back and smoke-tested, scanned and gated as pushed |
-| Publish (environment `release`) | — | after approval: index, sign, attest, verify, then move tags |
+| Lint | hadolint (both Dockerfiles), shellcheck, launcher and sidecar `go vet`/tests, actionlint, zizmor (pedantic) | same |
+| Build (amd64 and arm64, native runners) | build both images, smoke tests, scan, gate; nothing pushed | fresh builds pushed **by digest only**, then pulled back and smoke-tested, scanned and gated as pushed |
+| Publish (environment `release`) | — | after approval: for each image, index, sign, attest; verify both, then move tags |
 
 The smoke test (`ci/smoke-test.sh`) needs no internet. It starts a local target (`ci/target`) that serves HTTP and HTTPS responses built to trip passive rules, then runs the image read-only with no capabilities and checks:
 
@@ -285,6 +344,14 @@ The smoke test (`ci/smoke-test.sh`) needs no internet. It starts a local target 
 - restarts: the same API key, CA and alerts after a restart, and the same CA after `docker kill`;
 - that the launcher refuses to start on bad configuration, including extra options that would bypass the guard or the HTTPS-only API.
 
+The sidecar's smoke test (`ci/sidecar-smoke.sh ZAP_IMAGE SIDECAR_IMAGE`) is offline too: it runs both images hardened, seeds the KEV and EPSS caches with two entries, sends traffic to fixtures under the target's `/sc/` (a GitHub token and a password generated at start, exposed documents, a Werkzeug page, an unsigned JWT, a BIG-IP cookie, reflected CORS, an OAuth implicit flow, an expiring and an expired certificate) and checks:
+
+- the image: user, no shell, the bundled data files matching `sidecar/data.lock`; refusal to start without the share volume or with an unknown detector;
+- the share volume's permissions, and that it holds no private key;
+- one finding from every detector except `takeover` and `cdn` (which need DNS or a provider address) and the lookups (which need the internet), including the KEV finding from ZAP's own Retire.js alert;
+- that neither planted secret reaches `findings.jsonl` or ZAP, and that the secret's ZAP alert is High with redacted evidence;
+- alerts raised in ZAP with plugin ID -1; the healthcheck; no duplicates after a restart; `scan-har` on a HAR exported from ZAP.
+
 The vulnerability gate (`ci/gate.sh`) fails on any HIGH or CRITICAL finding from Trivy or Grype that has a fix. Unfixed findings are reported but don't fail. To accept a finding, add it to `ci/allowlist.txt` with an expiry date and a reason; expired entries stop applying.
 
 Publishing happens only if every platform passed, and in the `release` environment: once a required reviewer is set there, a merge alone cannot publish a signed image; the run waits for that person's approval (weekly scheduled runs too). `ci/publish.sh` then:
@@ -294,20 +361,23 @@ Publishing happens only if every platform passed, and in the `release` environme
 3. Attests each platform's SPDX SBOM (Syft) and vulnerability report (Trivy, cosign-vuln format), and adds GitHub build provenance for the index.
 4. Runs `scripts/verify-image.sh` against the digest. Only if every signature and attestation verifies does it move `latest`, `zap-<version>` and `<YYYY-MM-DD>`, and it then checks that each tag resolves to the signed digest.
 
+The sidecar goes through the same steps under `ghcr.io/benheise/zap-hardened-sidecar`, tagged `latest`, `<YYYY-MM-DD>` and `sha-<commit>` (the same commit tag as the ZAP image it was tested with). Both images are verified before either image's tags move.
+
 Where the results go:
 
 - **Images and attestations:** GHCR. Signatures, SBOMs and vulnerability reports are attached to each image as OCI referrers, or as `sha256-…` tags on registries without the referrers API.
 - **Code scanning:** Trivy and Grype SARIF per platform, in the Security tab.
-- **Workflow artifacts** (90 days): `scan-<arch>` holds all scan outputs, both SBOM formats (SPDX and CycloneDX) and the gate summary. `verified-attestations` holds the SBOMs and reports as extracted from the signed attestations.
+- **Workflow artifacts** (90 days): `scan-<arch>` (and `sidecar-scan-<arch>`) holds all scan outputs, both SBOM formats (SPDX and CycloneDX) and the gate summary. `verified-attestations` holds the SBOMs and reports as extracted from the signed attestations.
 - **Run summary:** per-platform scan counts, digests and tags, plus the `scripts/bump-versions.sh` drift report.
 
 ### Verifying an image
 
 ```sh
 scripts/verify-image.sh ghcr.io/benheise/zap-hardened:latest ./attestations
+scripts/verify-image.sh ghcr.io/benheise/zap-hardened-sidecar:latest ./attestations-sidecar
 ```
 
-This checks the keyless signature on the index and each platform, the SBOM and vulnerability attestations, and the GitHub build provenance (needs `gh`, logged in). It accepts only signatures from `build.yml` on `refs/heads/main` of the repository in the image path, and rejects provenance from self-hosted runners. With a directory argument, it writes each platform's verified SBOM and vulnerability report there. It needs docker (buildx), cosign 3.x and jq. On the Pi, a wrapper that runs the cosign image works.
+This checks the keyless signature on the index and each platform, the SBOM and vulnerability attestations, and the GitHub build provenance (needs `gh`, logged in). It accepts only signatures from `build.yml` on `refs/heads/main` of the repository in the image path (for the sidecar, the repository without `-sidecar`), and rejects provenance from self-hosted runners. With a directory argument, it writes each platform's verified SBOM and vulnerability report there. It needs docker (buildx), cosign 3.x and jq. On the Pi, a wrapper that runs the cosign image works.
 
 ### Setting up the repository
 
@@ -316,6 +386,7 @@ This checks the keyless signature on the index and each platform, the SBOM and v
 - `ubuntu-24.04-arm` runners are free on public repositories. On private repositories they have 2 vCPUs and use the plan's included Actions minutes.
 - Code scanning needs a public repository or GitHub Advanced Security. Without it the SARIF upload is skipped, and the SARIF is still in the artifact.
 - Require the `Lint`, `Build amd64` and `Build arm64` checks in branch protection for `main`.
+- The sidecar's first publish creates a second private GHCR package, `zap-hardened-sidecar`; make it public too if you want anonymous pulls.
 - Settings > Environments > `release` (created by the first run that reaches it): add yourself as a required reviewer and limit deployment branches to `main`. Until then the publish job runs unattended. The cosign identity doesn't change: it is the workflow file and ref.
 - GitHub disables scheduled workflows after 60 days without repository activity. Re-enable the workflow from the Actions tab if that happens.
 - On `main`, each build pushes platform images by digest before testing them. A run that fails the smoke test or gate leaves those untagged, unsigned digests in GHCR. Nothing references them; a GHCR retention policy or cleanup action can remove untagged versions.
@@ -327,6 +398,9 @@ This checks the keyless signature on the index and each platform, the SBOM and v
 docker buildx build -t zap-hardened:local .
 ci/smoke-test.sh zap-hardened:local
 ci/scan.sh zap-hardened:local scan && ci/gate.sh scan
+docker buildx build -t zap-hardened-sidecar:local sidecar
+ci/sidecar-smoke.sh zap-hardened:local zap-hardened-sidecar:local
+ci/scan.sh zap-hardened-sidecar:local sidecar-scan && ci/gate.sh sidecar-scan
 ```
 
 The scanners run as digest-pinned containers, so local results match CI.

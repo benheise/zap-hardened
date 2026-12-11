@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Verify a published zap-hardened image before deploying it.
+# Verify a published zap-hardened or zap-hardened-sidecar image before
+# deploying it.
 #
 #   scripts/verify-image.sh IMAGE[:TAG|@DIGEST] [OUTDIR]
 #
@@ -10,7 +11,8 @@
 # With OUTDIR, the verified SBOM and vulnerability report for each platform
 # are written there.
 #
-#   GITHUB_REPOSITORY  owner/repo that built the image (default: from IMAGE)
+#   GITHUB_REPOSITORY  owner/repo that built the image (default: from IMAGE;
+#                      the sidecar, <repo>-sidecar, is built by <repo>)
 #   WORKFLOW_REF       ref the workflow ran on (default: refs/heads/main)
 #   COSIGN_KEY         verify with a public key instead (testing only)
 #   COSIGN_IGNORE_TLOG set to 1 to skip transparency-log checks (testing only)
@@ -27,6 +29,7 @@ done
 repo_path=${ref%@*}                          # strip @digest
 [[ "${repo_path##*/}" == *:* ]] && repo_path=${repo_path%:*}   # strip :tag
 gh_repo=${GITHUB_REPOSITORY:-$(cut -d/ -f2- <<<"$repo_path")}
+gh_repo=${gh_repo%-sidecar}
 workflow_ref=${WORKFLOW_REF:-refs/heads/main}
 identity="https://github.com/${gh_repo}/.github/workflows/build.yml@${workflow_ref}"
 issuer="https://token.actions.githubusercontent.com"

@@ -1,4 +1,6 @@
-# Build, test, scan and publish the zap-hardened image.
+# Build, test, scan and publish the zap-hardened image and its companion
+# zap-hardened-sidecar image (sidecar/), which share build images, tests,
+# gates and signing.
 #
 # Pull requests: build both platforms on native runners, smoke-test them
 # against a local target (proxying, TLS interception, the egress guard,
@@ -60,15 +62,17 @@ jobs:
           persist-credentials: false
 
       - name: hadolint
-        run: docker run --rm -i "$HADOLINT_IMAGE" hadolint - < Dockerfile
+        run: |
+          docker run --rm -i "$HADOLINT_IMAGE" hadolint - < Dockerfile
+          docker run --rm -i "$HADOLINT_IMAGE" hadolint - < sidecar/Dockerfile
 
       - name: shellcheck
         run: shellcheck -S warning ci/*.sh scripts/*.sh
 
-      - name: Launcher and test target vet and tests
+      - name: Launcher, sidecar and test target vet and tests
         run: >-
           docker run --rm -v "$PWD:/src" -w /src --entrypoint /bin/sh "$GO_IMAGE"
-          -c 'cd launcher && go vet ./... && go test ./... && cd ../ci/target && go vet ./...'
+          -c 'cd launcher && go vet ./... && go test ./... && cd ../sidecar && go vet ./... && go test ./... && cd ../ci/target && go vet ./...'
 
       - name: actionlint
         run: >-
@@ -108,7 +112,9 @@ jobs:
 
       - name: Image name
         id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "sidecar=ghcr.io/${GITHUB_REPOSITORY,,}-sidecar" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -247,8 +253,114 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      # --- zap-hardened-sidecar: same build images, tested next to the ZAP
+      # image above, scanned and gated the same way.
+      - name: Sidecar build and push by digest
+        id: sidecar-push
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: sidecar
+          platforms: linux/${{ matrix.arch }}
+          pull: true
+          no-cache: true
+          provenance: false
+          sbom: false
+          build-args: |
+            ${{ steps.bases.outputs.args }}
+            SIDECAR_VERSION=${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-to: type=gha,mode=max,scope=sidecar-${{ matrix.arch }}
+          outputs: type=image,name=${{ steps.name.outputs.sidecar }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Sidecar build (pull request, not pushed)
+        if: env.PUBLISH != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: sidecar
+          platforms: linux/${{ matrix.arch }}
+          pull: true
+          provenance: false
+          sbom: false
+          build-args: |
+            ${{ steps.bases.outputs.args }}
+            SIDECAR_VERSION=${{ github.sha }}
+          cache-from: type=gha,scope=sidecar-${{ matrix.arch }}
+          load: true
+          tags: zap-hardened-sidecar:ci
+
+      - name: Select sidecar under test
+        id: sidecar-under-test
+        env:
+          IMAGE: ${{ steps.name.outputs.sidecar }}
+          DIGEST: ${{ steps.sidecar-push.outputs.digest }}
+        run: |
+          if [ "$PUBLISH" = true ]; then
+            docker pull "$IMAGE@$DIGEST"
+            echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=zap-hardened-sidecar:ci" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sidecar smoke test
+        env:
+          ZAP_REF: ${{ steps.under-test.outputs.ref }}
+          REF: ${{ steps.sidecar-under-test.outputs.ref }}
+        run: ci/sidecar-smoke.sh "$ZAP_REF" "$REF"
+
+      - name: Sidecar scan
+        id: sidecar-scan
+        if: ${{ !cancelled() && steps.sidecar-under-test.outcome == 'success' }}
+        env:
+          REF: ${{ steps.sidecar-under-test.outputs.ref }}
+          DIGEST: ${{ steps.sidecar-push.outputs.digest }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          ci/scan.sh "$REF" sidecar-scan
+          echo "$ARCH" > sidecar-scan/platform
+          if [ -n "$DIGEST" ]; then echo "$DIGEST" > sidecar-scan/digest; fi
+
+      - name: Sidecar vulnerability gate
+        id: sidecar-gate
+        if: ${{ !cancelled() && steps.sidecar-scan.outcome == 'success' }}
+        continue-on-error: true
+        run: ci/gate.sh sidecar-scan
+
+      - name: Sidecar job summary
+        if: ${{ !cancelled() && steps.sidecar-scan.outcome == 'success' }}
+        env:
+          ARCH: ${{ matrix.arch }}
+          REF: ${{ steps.sidecar-under-test.outputs.ref }}
+        run: |
+          {
+            echo "## sidecar linux/$ARCH"
+            echo
+            echo "Image: \`$REF\`"
+            echo
+            cat sidecar-scan/summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload sidecar Trivy results to code scanning
+        if: ${{ !cancelled() && steps.sidecar-scan.outcome == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: sidecar-scan/trivy.sarif
+          category: sidecar-trivy-${{ matrix.arch }}
+
+      - name: Upload sidecar scans and SBOMs
+        if: ${{ !cancelled() && steps.sidecar-scan.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sidecar-scan-${{ matrix.arch }}
+          path: sidecar-scan/
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Enforce vulnerability gate
-        if: ${{ !cancelled() && steps.gate.outcome == 'failure' }}
+        if: ${{ !cancelled() && (steps.gate.outcome == 'failure' || steps.sidecar-gate.outcome == 'failure') }}
         run: |
           echo "::error::Fixable HIGH/CRITICAL findings; see the job summary. Waivers go in ci/allowlist.txt."
           exit 1
@@ -279,12 +391,19 @@ jobs:
 
       - name: Image name
         id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "sidecar=ghcr.io/${GITHUB_REPOSITORY,,}-sidecar" >> "$GITHUB_OUTPUT"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: scan-*
           path: scans
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sidecar-scan-*
+          path: sidecar-scans
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -319,22 +438,54 @@ jobs:
           subject-digest: ${{ steps.index.outputs.digest }}
           push-to-registry: true
 
+      - name: Sidecar index (candidate tag only)
+        id: sidecar-index
+        env:
+          IMAGE: ${{ steps.name.outputs.sidecar }}
+          SCANS: sidecar-scans
+          SHA: ${{ github.sha }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+          DESCRIPTION: Detectors and vulnerability enrichment for zap-hardened
+        run: ci/publish.sh index
+
+      - name: Sidecar sign and attest
+        env:
+          IMAGE: ${{ steps.name.outputs.sidecar }}
+          SCANS: sidecar-scans
+          DIGEST: ${{ steps.sidecar-index.outputs.digest }}
+        run: ci/publish.sh sign "$DIGEST"
+
+      - name: Sidecar build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.name.outputs.sidecar }}
+          subject-digest: ${{ steps.sidecar-index.outputs.digest }}
+          push-to-registry: true
+
       # Verifies signature, SBOMs, vulnerability reports and provenance before
-      # any public tag moves, then checks every tag resolves to the signed digest.
+      # any public tag moves, then checks every tag resolves to the signed
+      # digest. Both images are verified before either image's tags move.
       - name: Verify and promote tags
         id: promote
         env:
           IMAGE: ${{ steps.name.outputs.image }}
           DIGEST: ${{ steps.index.outputs.digest }}
+          SIDECAR: ${{ steps.name.outputs.sidecar }}
+          SIDECAR_DIGEST: ${{ steps.sidecar-index.outputs.digest }}
           SHA: ${{ github.sha }}
           GH_TOKEN: ${{ github.token }}
-        run: ci/publish.sh promote "$DIGEST"
+        run: |
+          IMAGE="$SIDECAR" VERIFIED_DIR=verified/sidecar ci/publish.sh verify "$SIDECAR_DIGEST"
+          ci/publish.sh promote "$DIGEST"
+          IMAGE="$SIDECAR" VERSION_TAG='' VERIFIED_DIR=verified/sidecar GITHUB_OUTPUT='' ci/publish.sh promote "$SIDECAR_DIGEST"
 
       - name: Summary
         if: ${{ !cancelled() }}
         env:
           IMAGE: ${{ steps.name.outputs.image }}
           DIGEST: ${{ steps.index.outputs.digest }}
+          SIDECAR: ${{ steps.name.outputs.sidecar }}
+          SIDECAR_DIGEST: ${{ steps.sidecar-index.outputs.digest }}
           TAGS: ${{ steps.promote.outputs.tags }}
         run: |
           {
@@ -348,11 +499,17 @@ jobs:
             for dir in scans/scan-*; do
               echo "| linux/$(cat "$dir/platform") | \`$(cat "$dir/digest")\` |"
             done
+            echo "| Sidecar | \`$SIDECAR\` |"
+            echo "| Sidecar index digest | \`$SIDECAR_DIGEST\` |"
+            for dir in sidecar-scans/sidecar-scan-*; do
+              echo "| sidecar linux/$(cat "$dir/platform") | \`$(cat "$dir/digest")\` |"
+            done
             echo
             echo "Verify before deploying:"
             echo
             echo '```sh'
             echo "scripts/verify-image.sh $IMAGE@$DIGEST"
+            echo "scripts/verify-image.sh $SIDECAR@$SIDECAR_DIGEST"
             echo '```'
             echo
             echo "## Pinned versions"

@@ -46,10 +46,22 @@ applying, so every waiver is revisited.
 - **The proxy port has no authentication.** Anyone who can reach it can use
   the proxy, and the proxy can reach whatever the host can. Keep it on your
   LAN.
+- **The sidecar holds the API key.** With `ZAP_SHARE_DIR` set, the launcher
+  copies the API key into the share volume for zap-hardened-sidecar, which
+  mounts it read-only. Whoever can read that volume, or take over the
+  sidecar, can drive ZAP's API. The share volume never holds the CA's private
+  key. The sidecar reads every response ZAP recorded; it stores findings,
+  never captured traffic, and stores secrets only as a redacted prefix and an
+  HMAC fingerprint keyed by `/data/hmac.key`.
+- **The sidecar's outbound requests.** Online (the default), it downloads the
+  CISA KEV catalog and EPSS scores, sends component names and versions to
+  OSV, the NVD and endoflife.date, and resolves the CNAMEs of sites you
+  visit. Set `SIDECAR_ONLINE=false` if that is more than you want to disclose.
 
 ## Publishing
 
-Images are signed only by `build.yml` on `main`, and the publish job runs in
+Images (zap-hardened and zap-hardened-sidecar) are signed only by
+`build.yml` on `main`, and the publish job runs in
 the `release` environment. With a required reviewer set on that environment,
 a merged pull request (with or without approvals) cannot publish a signed
 image until the reviewer approves the run.
