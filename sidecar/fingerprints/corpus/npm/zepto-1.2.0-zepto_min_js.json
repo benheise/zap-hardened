@@ -1,0 +1,15 @@
+{
+ "source": "npm:zepto@1.2.0 dist/zepto.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/zepto.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/* Zepto v1.2.0 - zepto event ajax form ie - zeptojs.com/license */\n!function(t,e){\"function\"==typeof define\u0026\u0026define.amd?define(function(){return e(t)}):e(t)}(this,function(t){var e=function(){function $(t){return null==t?String(t):S[C.call(t)]||\"object\"}function F(t){return\"function\"==$(t)}function k(t){return null!=t\u0026\u0026t==t.window}function M(t){return null!=t\u0026\u0026t.nodeType==t.DOCUMENT_NODE}function R(t){return\"object\"==$(t)}function Z(t){return R(t)\u0026\u0026!k(t)\u0026\u0026Object.getPrototypeOf(t)==Object.prototype}function z(t){var e=!!t\u0026\u0026\"length\"in t\u0026\u0026t.length,n=r.type(t);return\"function\"!=n\u0026\u0026!k(t)\u0026\u0026(\"array\"==n||0===e||\"number\"==typeof e\u0026\u0026e\u003e0\u0026\u0026e-1 in t)}function q(t){return a.call(t,function(t){return null!=t})}function H(t){return t.length\u003e0?r.fn.concat.apply([],t):t}function I(t){return t.replace(/::/g,\"/\").replace(/([A-Z]+)([A-Z][a-z])/g,\"$1_$2\").replace(/([a-z\\d])([A-Z])/g,\"$1_$2\").replace(/_/g,\"-\").toLowerCase()}function V(t){return t in l?l[t]:l[t]=new RegExp(\"(^|\\\\s)\"+t+\"(\\\\s|$)\")}function _(t,e){return\"number\"!=typeof e||h[I(t)]?e:e+\"px\"}function B(t){var e,n;return c[t]||(e=f.createElement(t),f.body.appendChild(e),n=getComputedStyle(e,\"\").getPropertyValue(\"display\"),e.parentNode.removeChild(e),\"none\"==n\u0026\u0026(n=\"block\"),c[t]=n),c[t]}function U(t){return\"children\"in t?u.call(t.children):r.map(t.childNodes,function(t){return 1==t.nodeType?t:void 0})}function X(t,e){var n,r=t?t.length:0;for(n=0;r\u003en;n++)this[n]=t[n];this.length=r,this.selector=e||\"\"}function J(t,r,i){for(n in r)i\u0026\u0026(Z(r[n])",
+ "expect": {
+  "zepto": "1.2.0"
+ }
+}

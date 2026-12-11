@@ -1,0 +1,21 @@
+{
+ "source": "lab:mirror.gcr.io/library/jetty@sha256:cfd57c89498e1c90d99102a4f3ef67ba2f1d959be7c49c6378fa175e474bf7a1",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32776/no-such-page",
+ "status": 404,
+ "headers": {
+  "Cache-Control": [
+   "must-revalidate,no-cache,no-store"
+  ],
+  "Content-Type": [
+   "text/html;charset=iso-8859-1"
+  ],
+  "Server": [
+   "Jetty(12.0.25)"
+  ]
+ },
+ "body": "<html>\n<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html;charset=ISO-8859-1\"/>\n<title>Error 404 Not Found</title>\n</head>\n<body>\n<h2>HTTP ERROR 404 Not Found</h2>\n<table>\n<tr><th>URI:</th><td>http://127.0.0.1:32776/no-such-page</td></tr>\n<tr><th>STATUS:</th><td>404</td></tr>\n<tr><th>MESSAGE:</th><td>Not Found</td></tr>\n</table>\n<hr/><a href=\"https://jetty.org/\">Powered by Jetty:// 12.0.25</a><hr/>\n\n</body>\n</html>\n",
+ "expect": {
+  "jetty": "12.0.25"
+ }
+}

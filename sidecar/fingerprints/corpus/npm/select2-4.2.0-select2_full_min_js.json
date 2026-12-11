@@ -1,0 +1,15 @@
+{
+ "source": "npm:select2@4.2.0 dist/js/select2.full.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/select2.full.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! Select2 4.2.0 | https://github.com/select2/select2/blob/master/LICENSE.md */\n(n=\u003e{\"function\"==typeof define\u0026\u0026define.amd?define([\"jquery\"],n):\"object\"==typeof module\u0026\u0026module.exports?module.exports=function(e,t){return void 0===t\u0026\u0026(t=\"undefined\"!=typeof window?require(\"jquery\"):require(\"jquery\")(e)),n(t),t}:n(jQuery)})(function(t){(u=t\u0026\u0026t.fn\u0026\u0026t.fn.select2\u0026\u0026t.fn.select2.amd?t.fn.select2.amd:u)\u0026\u0026u.requirejs||(u?e=u:u={},g={},m={},y={},v={},n=Object.prototype.hasOwnProperty,i=[].slice,b=/\\.js$/,p=function(e,t){var n,i,s=c(e),o=s[0],t=t[1];return e=s[1],o\u0026\u0026(n=A(o=a(o,t))),o?e=n\u0026\u0026n.normalize?n.normalize(e,(i=t,function(e){return a(e,i)})):a(e,t):(o=(s=c(e=a(e,t)))[0],e=s[1],o\u0026\u0026(n=A(o))),{f:o?o+\"!\"+e:e,n:e,pr:o,p:n}},f={require:function(e){return w(e)},exports:function(e){var t=g[e];return void 0!==t?t:g[e]={}},module:function(e){return{id:e,uri:\"\",exports:g[e],config:(t=e,function(){return y\u0026\u0026y.config\u0026\u0026y.config[t]||{}})};var t}},o=function(e,t,n,i){var s,o,r,l,a,c=[],u=typeof n,d=x(i=i||e);if(\"undefined\"==u||\"function\"==u){for(t=!t.length\u0026\u0026n.length?[\"require\",\"exports\",\"module\"]:t,l=0;l\u003ct.length;l+=1)if(\"require\"===(o=(r=p(t[l],d)).f))c[l]=f.require(e);else if(\"exports\"===o)c[l]=f.exports(e),a=!0;else if(\"module\"===o)s=c[l]=f.module(e);else if(_(g,o)||_(m,o)||_(v,o))c[l]=A(o);else{if(!r.p)throw new Error(e+\" missing \"+o);r.p.load(r.n,w(i,!0),(t=\u003efunction(e){g[t]=e})(o),{}),c[l]=g[o]}u=n?n.apply(g[e],c):void 0,e\u0026\u0026(s\u0026\u0026s.exports!==h\u0026\u0026s.exports!==g[e]?g[e]=s.exports:u===h\u0026\u0026a||(g[e]=",
+ "expect": {
+  "select2": "4.2.0"
+ }
+}

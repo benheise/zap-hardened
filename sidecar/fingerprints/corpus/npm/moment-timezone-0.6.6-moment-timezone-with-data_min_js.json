@@ -1,0 +1,15 @@
+{
+ "source": "npm:moment-timezone@0.6.6 builds/moment-timezone-with-data.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/moment-timezone-with-data.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(M,z){\"use strict\";\"object\"==typeof module\u0026\u0026module.exports?module.exports=z(require(\"moment\")):\"function\"==typeof define\u0026\u0026define.amd?define([\"moment\"],z):z(M.moment)}(this,function(n){\"use strict\";void 0===n.version\u0026\u0026n.default\u0026\u0026(n=n.default);var f,N,c,z,W={},A={},q={},d={},R={},B=!1,X=!1,o=!1,M=(n\u0026\u0026\"string\"==typeof n.version||D(\"Moment Timezone requires Moment.js. See https://momentjs.com/timezone/docs/#/use-it/browser/\"),n.version.split(\".\")),b=+M[0],p=+M[1];function a(M){return 96\u003cM?M-87:64\u003cM?M-29:M-48}function O(M){var z=0,b=M.split(\".\"),p=b[0],O=b[1]||\"\",A=1,c=0,b=1;for(45===M.charCodeAt(0)\u0026\u0026(b=-(z=1));z\u003cp.length;z++)c=60*c+a(p.charCodeAt(z));for(z=0;z\u003cO.length;z++)A/=60,c+=a(O.charCodeAt(z))*A;return c*b}function L(M){for(var z=0;z\u003cM.length;z++)M[z]=O(M[z])}function i(M,z){for(var b=[],p=0;p\u003cz.length;p++)b[p]=M[z[p]];return b}function u(M){for(var M=M.split(\"|\"),z=M[2].split(\" \"),b=M[3].split(\"\"),p=M[4].split(\" \"),O=(L(z),L(b),L(p),p),A=b.length,c=0;c\u003cA;c++)O[c]=Math.round((O[c-1]||0)+6e4*O[c]);return O[A-1]=1/0,{name:M[0],abbrs:i(M[1].split(\" \"),b),offsets:i(z,b),untils:p,population:0|M[5]}}function e(M){M\u0026\u0026this._set(u(M))}(b\u003c2||2==b\u0026\u0026p\u003c6)\u0026\u0026D(\"Moment Timezone requires Moment.js \u003e= 2.6.0. You are using Moment.js \"+n.version+\". See momentjs.com\"),e.prototype={_set:function(M){this.name=M.name,this.abbrs=M.abbrs,this.untils=M.untils,this.offsets=M.offsets,this.population=M.population},_index:function(M){M=function(M,z){var b,p=z.length;if(M\u003cz[0])return 0;if(1\u003cp\u0026\u0026z\n/* … */\nE(b):null,O=p\u0026\u0026A?y(z,b):O\u0026\u0026A?y(z,b,!0):n.utc.apply(null,z);return!n.isMoment(M)\u0026\u0026P(O)\u0026\u0026(A||!p\u0026\u0026(A=E(b)))\u0026\u0026O.add(A.parse(O),\"minutes\"),O.tz(b),O}r._set({name:\"UTC\",abbrs:[\"UTC\"],untils:[1/0],offsets:[0],population:0}),l.prototype.scoreOffsetAt=function(M){this.offsetScore+=Math.abs(this.zone.utcOffset(M.at)-M.offset),this.zone.abbr(M.at).replace(/[^A-Z]/g,\"\")!==M.abbr\u0026\u0026this.abbrScore++},h.version=\"0.6.6\",h.dataVersion=\"\",h._zones=W,h._links=A,h._names=d,h._countries=q,h.add=m,h.link=C,h.load=S,h.zone=E,h.zoneExists=g,h.guess=function(M){return z=z\u0026\u0026!M?z:I()},h.names=function(){var M,z=[];for(M in d)T(d,M)\u0026\u0026(W[M]||W[A[M]])\u0026\u0026d[M]\u0026\u0026z.push(d[M]);return z.sort()},h.Zone=e,h.unpack=u,h.unpackBase60=O,h.needsOffset=P,h.moveInvalidForward=!0,h.moveAmbiguousForward=!1,h.countries=function(){return Object",
+ "expect": {
+  "moment-timezone": "0.6.6"
+ }
+}

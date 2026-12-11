@@ -1,0 +1,18 @@
+{
+ "source": "lab:mirror.gcr.io/library/traefik@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32778/dashboard/",
+ "status": 200,
+ "headers": {
+  "Content-Security-Policy": [
+   "frame-src 'self' https://traefik.io https://*.traefik.io;"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ]
+ },
+ "body": "<!DOCTYPE html><html><head><script>window.APIURL = \"/api/\"</script><title>Traefik</title><meta charset=utf-8><meta name=description content=\"Traefik UI\"><meta name=format-detection content=\"telephone=no\"><meta name=msapplication-tap-highlight content=no><meta name=viewport content=\"user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1,width=device-width\"><link rel=icon type=image/png href=./app-logo-128x128.png><link rel=icon type=image/png sizes=16x16 href=./icons/favicon-16x16.png><link rel=icon type=image/png sizes=32x32 href=./icons/favicon-32x32.png><link rel=icon type=image/png sizes=96x96 href=./icons/favicon-96x96.png><link rel=icon type=image/ico href=./icons/favicon.ico><link rel=apple-touch-icon href=./icons/apple-icon-152x152.png><link rel=apple-touch-icon sizes=152x152 href=./icons/apple-icon-152x152.png><link rel=apple-touch-icon sizes=167x167 href=./icons/apple-icon-167x167.png><link rel=apple-touch-icon sizes=180x180 href=./icons/apple-icon-180x180.png>  <script type=\"module\" crossorigin src=\"./assets/index-Kdwcaerg.js\"></script>\n  <link rel=\"stylesheet\" crossorigin href=\"./assets/index-jjiyEA_O.css\">\n</head><body><div id=q-app></div></body></html>",
+ "expect": {
+  "traefik": ""
+ }
+}

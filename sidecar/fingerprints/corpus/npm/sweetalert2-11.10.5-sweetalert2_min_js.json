@@ -1,0 +1,15 @@
+{
+ "source": "npm:sweetalert2@11.10.5 dist/sweetalert2.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/sweetalert2.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n* sweetalert2 v11.10.5\n* Released under the MIT License.\n*/\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).Sweetalert2=e()}(this,(function(){\"use strict\";function t(t,n,o){return n=c(n),function(t,e){if(e\u0026\u0026(\"object\"==typeof e||\"function\"==typeof e))return e;if(void 0!==e)throw new TypeError(\"Derived constructors may only return object or undefined\");return function(t){if(void 0===t)throw new ReferenceError(\"this hasn't been initialised - super() hasn't been called\");return t}(t)}(t,e()?Reflect.construct(n,o||[],c(t).constructor):n.apply(t,o))}function e(){try{var t=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){})))}catch(t){}return(e=function(){return!!t})()}function n(t){var e=function(t,e){if(\"object\"!=typeof t||!t)return t;var n=t[Symbol.toPrimitive];if(void 0!==n){var o=n.call(t,e||\"default\");if(\"object\"!=typeof o)return o;throw new TypeError(\"@@toPrimitive must return a primitive value.\")}return(\"string\"===e?String:Number)(t)}(t,\"string\");return\"symbol\"==typeof e?e:String(e)}function o(t){return o=\"function\"==typeof Symbol\u0026\u0026\"symbol\"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t\u0026\u0026\"function\"==typeof Symbol\u0026\u0026t.constructor===Symbol\u0026\u0026t!==Symbol.prototype?\"symbol\":typeof t},o(t)}function i(t,e){if(!(t instanceof e))throw new TypeError(\"Cannot call a class as a function\")}function\n/* … */\nnMessage=Je,$n.prototype.resetValidationMessage=Xe,$n.prototype.close=ge,$n.prototype.closePopup=ge,$n.prototype.closeModal=ge,$n.prototype.closeToast=ge,$n.prototype.rejectPromise=ye,$n.prototype.update=sn,$n.prototype._destroy=dn,Object.assign($n,Sn),Object.keys(hn).forEach((function(t){$n[t]=function(){var e;return Tn\u0026\u0026Tn[t]?(e=Tn)[t].apply(e,arguments):null}})),$n.DismissReason=Xt,$n.version=\"11.10.5\";var ro=$n;return ro.default=ro,ro})),void 0!==this\u0026\u0026this.Sweetalert2\u0026\u0026(this.swal=this.sweetAlert=this.Swal=this.SweetAlert=this.Sweetalert2);\n",
+ "expect": {
+  "sweetalert2": "11.10.5"
+ }
+}

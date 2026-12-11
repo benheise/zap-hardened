@@ -1,0 +1,15 @@
+{
+ "source": "npm:swiper@8.4.7 swiper-bundle.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/swiper-bundle.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * Swiper 8.4.7\n * Most modern mobile touch slider and framework with hardware accelerated transitions\n * https://swiperjs.com\n *\n * Copyright 2014-2023 Vladimir Kharlampidi\n *\n * Released under the MIT License\n *\n * Released on: January 30, 2023\n */\n\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).Swiper=t()}(this,(function(){\"use strict\";function e(e){return null!==e\u0026\u0026\"object\"==typeof e\u0026\u0026\"constructor\"in e\u0026\u0026e.constructor===Object}function t(s,a){void 0===s\u0026\u0026(s={}),void 0===a\u0026\u0026(a={}),Object.keys(a).forEach((i=\u003e{void 0===s[i]?s[i]=a[i]:e(a[i])\u0026\u0026e(s[i])\u0026\u0026Object.keys(a[i]).length\u003e0\u0026\u0026t(s[i],a[i])}))}const s={body:{},addEventListener(){},removeEventListener(){},activeElement:{blur(){},nodeName:\"\"},querySelector:()=\u003enull,querySelectorAll:()=\u003e[],getElementById:()=\u003enull,createEvent:()=\u003e({initEvent(){}}),createElement:()=\u003e({children:[],childNodes:[],style:{},setAttribute(){},getElementsByTagName:()=\u003e[]}),createElementNS:()=\u003e({}),importNode:()=\u003enull,location:{hash:\"\",host:\"\",hostname:\"\",href:\"\",origin:\"\",pathname:\"\",protocol:\"\",search:\"\"}};function a(){const e=\"undefined\"!=typeof document?document:{};return t(e,s),e}const i={document:s,navigator:{userAgent:\"\"},location:{hash:\"\",host:\"\",hostname:\"\",href:\"\",origin:\"\",pathname:\"\",protocol:\"\",search:\"\"},history:{replaceState(){},pushState(){},go(){},back(){}},CustomEvent:function(){return this},ad",
+ "expect": {
+  "swiper": "8.4.7"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:tinymce@6.8.3 tinymce.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/tinymce.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * TinyMCE version 6.8.3 (2024-02-08)\n */\n!function(){\"use strict\";var e=function(e){if(null===e)return\"null\";if(void 0===e)return\"undefined\";var t=typeof e;return\"object\"===t\u0026\u0026(Array.prototype.isPrototypeOf(e)||e.constructor\u0026\u0026\"Array\"===e.constructor.name)?\"array\":\"object\"===t\u0026\u0026(String.prototype.isPrototypeOf(e)||e.constructor\u0026\u0026\"String\"===e.constructor.name)?\"string\":t},t=function(e){return{eq:e}},n=t((function(e,t){return e===t})),o=function(e){return t((function(t,n){if(t.length!==n.length)return!1;for(var o=t.length,r=0;r\u003co;r++)if(!e.eq(t[r],n[r]))return!1;return!0}))},r=function(e){return t((function(r,s){var a=Object.keys(r),i=Object.keys(s);if(!function(e,n){return function(e,n){return t((function(t,o){return e.eq(n(t),n(o))}))}(o(e),(function(e){return function(e,t){return Array.prototype.slice.call(e).sort(t)}(e,n)}))}(n).eq(a,i))return!1;for(var l=a.length,d=0;d\u003cl;d++){var c=a[d];if(!e.eq(r[c],s[c]))return!1}return!0}))},s=t((function(t,n){if(t===n)return!0;var a=e(t);return a===e(n)\u0026\u0026(function(e){return-1!==[\"undefined\",\"boolean\",\"number\",\"string\",\"function\",\"xml\",\"null\"].indexOf(e)}(a)?t===n:\"array\"===a?o(s).eq(t,n):\"object\"===a\u0026\u0026r(s).eq(t,n))}));const a=Object.getPrototypeOf,i=(e,t,n)=\u003e{var o;return!!n(e,t.prototype)||(null===(o=e.constructor)||void 0===o?void 0:o.name)===t.name},l=e=\u003et=\u003e(e=\u003e{const t=typeof e;return null===e?\"null\":\"object\"===t\u0026\u0026Array.isArray(e)?\"array\":\"object\"===t\u0026\u0026i(e,String,((e,t)=\u003et.isPrototypeOf(e)))?\"string\":t})(t)===e,d=e=\u003et=\u003etypeof t=",
+ "expect": {
+  "tinymce": "6.8.3"
+ }
+}

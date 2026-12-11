@@ -1,0 +1,41 @@
+{
+ "source": "lab:mirror.gcr.io/roundcube/roundcubemail@sha256:78658af19b96e0e82071f83e2de2ca5c398bb2157d342a7869fcd64a18c0515a",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32825/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "private, no-cache, no-store, must-revalidate, post-check=0, pre-check=0"
+  ],
+  "Content-Language": [
+   "en"
+  ],
+  "Content-Type": [
+   "text/html; charset=UTF-8"
+  ],
+  "Pragma": [
+   "no-cache"
+  ],
+  "Server": [
+   "Apache/2.4.71 (Debian)"
+  ],
+  "Set-Cookie": [
+   "roundcube_sessid=913f81b9c9936e15c71e94ea7cde3915; path=/; HttpOnly"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Frame-Options": [
+   "sameorigin"
+  ],
+  "X-Powered-By": [
+   "PHP/8.4.28"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n\n<html lang=\"en\">\n\n<head>\n<meta http-equiv=\"content-type\" content=\"text/html; charset=UTF-8\"><title>Roundcube Webmail :: Welcome to Roundcube Webmail</title>\n\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, shrink-to-fit=no, maximum-scale=1.0\"><meta name=\"theme-color\" content=\"#f4f4f4\"><meta name=\"msapplication-navbutton-color\" content=\"#f4f4f4\">\n\t<link rel=\"shortcut icon\" href=\"static.php/skins/elastic/images/favicon.ico?s=1795431776\">\n\t<link rel=\"stylesheet\" href=\"static.php/skins/elastic/deps/bootstrap.min.css?s=1795431781\">\n\t\n\t\t<link rel=\"stylesheet\" href=\"static.php/skins/elastic/styles/styles.min.css?s=1795431776\">\n\t\t\n\t\n\t\n\t\t<script>\n\t\ttry {\n\t\t\tif (document.cookie.indexOf('colorMode=dark') > -1\n\t\t\t\t|| (document.cookie.indexOf('colorMode=light') === -1 && window.matchMedia('(prefers-color-scheme: dark)').matches)\n\t\t\t) {\n\t\t\t\tdocument.documentElement.className += ' dark-mode';\n\t\t\t}\n\t\t} catch (e) { }\n\t\t</script>\n\t\n<link rel=\"stylesheet\" type=\"text/css\" href=\"static.php/plugins/jqueryui/themes/elastic/jquery-ui.min.css?s=1795431776\"><script src=\"static.php/program/js/jquery.min.js?s=1795431779\"></script><script src=\"static.php/program/js/common.min.js?s=1795431776\"></script><script src=\"static.php/program/js/app.min.js?s=1795431776\"></script><script>\n/*\n        @licstart  The following is the entire license notice for the\n        JavaScript code in this page.\n\n        Copyright (C) The Roundcube Dev Team\n\n        The JavaScript code in this page is free software: you can redistribute\n        it and/or modify it under the terms of the GNU General Public License\n        as published by the Free Software Foundation, either version 3 of\n        the License, or (at your option) any later version.\n\n        The code is distributed WITHOUT ANY WARRANTY; without even the implied\n        warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n        See the GNU GPL for more details.\n\n        @licend  The above is the entire license notice\n        for the JavaScript code in this page.\n*/\nvar rcmail = new rcube_webmail();\nrcmail.set_env({\"task\":\"login\",\"standard_windows\":false,\"locale\":\"en_US\",\"devel_mode\":false,\"rcversion\":10707,\"cookie_domain\":\"\",\"cookie_path\":\"/\",\"cookie_secure\":false,\"dark_mode_support\":true,\"skin\":\"elastic\",\"blankpage\":\"static.php/skins/elastic/watermark.html\",\"refresh_interval\":60,\"session_lifetime\":600,\"action\":\"\",\"comm_path\":\"/?_task=login\",\"compose_extwin\":false,\"date_format\":\"yy-mm-dd\",\"date_format_localized\":\"YYYY-MM-DD\",\"request_token\":\"Nr2TveGLh6ZKhpd7xncbyjmopWNlZHSV\"});\nrcmail.add_label({\"loading\":\"Loading...\",\"servererror\":\"Server Error!\",\"connerror\":\"Connection Error (Failed to reach the server)!\",\"requesttimedout\":\"Request timed out\",\"refreshing\":\"Refreshing...\",\"windowopenerror\":\"The popup window was blocked!\",\"uploadingmany\":\"Uploading files...\",\"uploading\":\"Uploading file...\",\"close\":\"Close\",\"save\":\"Save\",\"cancel\":\"Cancel\",\"alerttitle\":\"Attention\",\"confirmationtitle\":\"Are you sure...\",\"delete\":\"Delete\",\"continue\":\"Continue\",\"ok\":\"OK\",\"back\":\"Back\",\"errortitle\":\"An error occurred!\",\"options\":\"Options\",\"plaintoggle\":\"Plain text\",\"htmltoggle\":\"HTML\",\"previous\":\"Previous\",\"next\":\"Next\",\"select\":\"Select\",\"browse\":\"Browse\",\"choosefile\":\"Choose file...\",\"choosefiles\":\"Choose files...\"});\nrcmail.gui_container(\"loginfooter\",\"login-footer\");rcmail.gui_object('loginform', 'login-form');\nrcmail.gui_object('message', 'messagestack');\n</script>\n\n<script src=\"static.php/plugins/jqueryui/js/jquery-ui.min.js?s=1795431776\"></script>\n</head>\n<body class=\"task-login action-none\">\n\t\n\t\t<div id=\"layout\">\n\t\n\n\n<h1 class=\"voice\">Roundcube Webmail Login</h1>\n\n<div id=\"layout-content\" class=\"selected no-navbar\" role=\"main\">\n\t<img src=\"static.php/skins/elastic/images/logo.svg?s=1795431776\" id=\"logo\" alt=\"Logo\">\n\t<form id=\"login-form\" name=\"login-form\" method=\"post\" class=\"propform\" action=\"/?_task=login\">\n<input type=\"hidden\" name=\"_token\" value=\"Nr2TveGLh6ZKhpd7xncbyjmopWNlZHSV\">\n\t<input type=\"hidden\" name=\"_task\" value=\"login\"><input type=\"hidden\" name=\"_action\" value=\"login\"><input type=\"hidden\" name=\"_timezone\" id=\"rcmlogintz\" value=\"_default_\"><input type=\"hidden\" name=\"_url\" id=\"rcmloginurl\" value=\"\"><table><tbody><tr><td class=\"title\"><label for=\"rcmloginuser\">Username</label></td><td class=\"input\"><input name=\"_user\" id=\"rcmloginuser\" required size=\"40\" class=\"form-control\" autocapitalize=\"off\" autocomplete=\"off\" value=\"\" type=\"text\"></td></tr><tr><td class=\"title\"><label for=\"rcmloginpwd\">Password</label></td><td class=\"input\"><input name=\"_pass\" id=\"rcmloginpwd\" required size=\"40\" class=\"form-control\" autocapitalize=\"off\" autocomplete=\"off\" type=\"password\"></td></tr></tbody></table><p class=\"formbuttons\"><button type=\"submit\" id=\"rcmloginsubmit\" class=\"button mainaction submit\">Login</button></p>\n\t\t<div id=\"login-footer\" role=\"contentinfo\">\n\t\t\tRoundcube Webmail\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t</div>\n\t</form>\n</div>\n\n<noscript>\n\t<p class=\"noscriptwarning\">Warning: This webmail service requires Javascript! In order to use it please enable Javascript in your browser's settings.</p>\n</noscript>\n\n\n</div>\n\n\n\n<div id=\"messagestack\"></div>\n<script>\n$(function() {\nrcmail.init();\n});\n</script>\n\n\n\n<script src=\"static.php/skins/elastic/deps/bootstrap.bundle.min.js?s=1795431781\"></script>\n<script src=\"static.php/skins/elastic/ui.min.js?s=1795431776\"></script>\n\n</body>\n</html>",
+ "expect": {
+  "apache-httpd": "2.4.71",
+  "php": "8.4.28",
+  "roundcube": ""
+ }
+}

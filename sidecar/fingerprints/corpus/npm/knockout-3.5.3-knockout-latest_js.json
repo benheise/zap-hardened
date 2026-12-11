@@ -1,0 +1,15 @@
+{
+ "source": "npm:knockout@3.5.3 build/output/knockout-latest.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/knockout-latest.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Knockout JavaScript library v3.5.3\n * (c) The Knockout.js team - http://knockoutjs.com/\n * License: MIT (http://www.opensource.org/licenses/mit-license.php)\n */\n\n(function() {(function(p){var z=this||(0,eval)(\"this\"),v=z.document,R=z.navigator,w=z.jQuery,G=z.JSON;w||\"undefined\"===typeof jQuery||(w=jQuery);(function(p){\"function\"===typeof define\u0026\u0026define.amd?define([\"exports\",\"require\"],p):\"object\"===typeof exports\u0026\u0026\"object\"===typeof module?p(module.exports||exports):p(z.ko={})})(function(S,T){function K(a,c){return null===a||typeof a in X?a===c:!1}function Y(b,c){var d;return function(){d||(d=a.a.setTimeout(function(){d=p;b()},c))}}function Z(b,c){var d;return function(){clearTimeout(d);\nd=a.a.setTimeout(b,c)}}function aa(a,c){c\u0026\u0026\"change\"!==c?\"beforeChange\"===c?this.pc(a):this.ib(a,c):this.qc(a)}function ba(a,c){null!==c\u0026\u0026c.s\u0026\u0026c.s()}function ca(a,c){var d=this.qd,e=d[t];e.ta||(this.Rb\u0026\u0026this.ob[c]?(d.uc(c,a,this.ob[c]),this.ob[c]=null,--this.Rb):e.I[c]||d.uc(c,a,e.K?{da:a}:d.$c(a)),a.La\u0026\u0026a.gd())}var a=\"undefined\"!==typeof S?S:{};a.b=function(b,c){for(var d=b.split(\".\"),e=a,f=0;f\u003cd.length-1;f++)e=e[d[f]];e[d[d.length-1]]=c};a.L=function(a,c,d){a[c]=d};a.version=\"3.5.3\";a.b(\"version\",\na.version);a.options={deferUpdates:!1,useOnlyNativeEvents:!1,foreachHidesDestroyed:!1};var H;if(\"undefined\"!==typeof trustedTypes)try{H=trustedTypes.createPolicy(\"knockout\",{createHTML:function(a){return a},createScript:function(a){return a}})}catch(fa){}a.a=function(){function b(a,b){for(var c in a)f.call(a,c)\u0026\u0026b(c,a[c])}function c(a,b){if(b)for(var c in b)f.call(b,c)\u0026\u0026(a[c]=b[c]",
+ "expect": {
+  "knockout": "3.5.3"
+ }
+}

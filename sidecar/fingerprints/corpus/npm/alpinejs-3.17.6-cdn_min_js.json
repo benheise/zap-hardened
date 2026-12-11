@@ -1,0 +1,15 @@
+{
+ "source": "npm:alpinejs@3.17.6 dist/cdn.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/cdn.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(()=\u003e{var bt=!1,Et=!1,B=[],vt=-1,Fe=!1,wt=!1;function gr(e){ai(e)}function xr(){wt=!0}function yr(){wt=!1,br()}function ai(e){B.includes(e)||(B.push(e),e._x_schedulerPriority!==void 0\u0026\u0026(Fe=!0)),br()}function ue(e){let t=B.indexOf(e);t!==-1\u0026\u0026t\u003evt\u0026\u0026B.splice(t,1)}function br(){if(!Et\u0026\u0026!bt){if(wt)return;bt=!0,queueMicrotask(ci)}}function ci(){bt=!1,Et=!0;for(let e=0;e\u003cB.length;e++)Fe\u0026\u0026li(e),B[e](),vt=e;B.length=0,vt=-1,Fe=!1,Et=!1}function li(e){let t=new Map,r=B.slice(e).sort((n,i)=\u003efi(n,i,t));for(let n=0;n\u003cr.length;n++)B[e+n]=r[n];Fe=!1}function fi(e,t,r){return yt(e)?yt(t)?_r(e._x_schedulerPriority.el,r)-_r(t._x_schedulerPriority.el,r)||e._x_schedulerPriority.order-t._x_schedulerPriority.order:-1:yt(t)?1:0}function yt(e){return e._x_schedulerPriority!==void 0}function _r(e,t){if(t.has(e))return t.get(e);let r=0,n=e;for(;e;)r++,e._x_teleportBack?e=e._x_teleportBack:typeof ShadowRoot==\"function\"\u0026\u0026e.parentNode instanceof ShadowRoot?e=e.parentNode.host:e=e.parentElement;return t.set(n,r),r}var D,P,H,At,ui=0,St=!0;function Er(e){St=!1,e(),St=!0}function vr(e){D=e.reactive,H=e.release,P=t=\u003ee.effect(t,{scheduler:r=\u003e{St?gr(r):r()}}),At=e.raw}function Ot(e){P=e}function wr(e){let t=()=\u003e{};return[(n,i)=\u003e{let o=i?.priority===\"structural\"?ui++:void 0,s=P(n);return o!==void 0\u0026\u0026s!==void 0\u0026\u0026(s._x_schedulerPriority={el:e,order:o}),e._x_effects||(e._x_effects=new Set,e._x_runEffects=()=\u003e{e._x_effects.forEach(a=\u003ea())}),e._x_effects.add(s),t=()=\u003e{s!==void 0\u0026\u0026(e._x_effects.delete(s),H(s))},s},()=\n/* … */\n:s),ee(e,i,r).map(s=\u003e{n.push(s.runCleanups),s()}),()=\u003e{for(;n.length;)n.pop()()}}var Dn={};function Mn(e,t){Dn[e]=t}function kn(e,t){return Object.entries(Dn).forEach(([r,n])=\u003e{Object.defineProperty(e,r,{get(){return(...i)=\u003en.bind(t)(...i)},enumerable:!1})}),e}var Gi={get reactive(){return D},get release(){return H},get effect(){return P},get raw(){return At},get transaction(){return Sr},version:\"3.17.6\",flushAndStopDeferringMutations:Mr,dontAutoEvaluateFunctions:We,disableEffectScheduling:Er,startObservingMutations:we,stopObservingMutations:Ct,setReactivityEngine:vr,onAttributeRemoved:He,onAttributesAdded:Be,closestDataStack:U,skipDuringClone:w,onlyDuringClone:Qr,addRootSelector:Qe,addInitSelector:et,setErrorHandler:jr,interceptClone:F,addScopeToNode:I,deferMutations:Dr,mapAttributes:me,evaluat",
+ "expect": {
+  "alpinejs": "3.17.6"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:@hotwired/turbo@8.0.23 dist/turbo.es2017-umd.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/turbo.es2017-umd.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\nTurbo 8.0.23\nCopyright © 2026 37signals LLC\n */\n(function (global, factory) {\n  typeof exports === 'object' \u0026\u0026 typeof module !== 'undefined' ? factory(exports) :\n  typeof define === 'function' \u0026\u0026 define.amd ? define(['exports'], factory) :\n  (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.Turbo = {}));\n})(this, (function (exports) { 'use strict';\n\n  const FrameLoadingStyle = {\n    eager: \"eager\",\n    lazy: \"lazy\"\n  };\n\n  /**\n   * Contains a fragment of HTML which is updated based on navigation within\n   * it (e.g. via links or form submissions).\n   *\n   * @customElement turbo-frame\n   * @example\n   *   \u003cturbo-frame id=\"messages\"\u003e\n   *     \u003ca href=\"/messages/expanded\"\u003e\n   *       Show all expanded messages in this frame.\n   *     \u003c/a\u003e\n   *\n   *     \u003cform action=\"/messages\"\u003e\n   *       Show response from this form within this frame.\n   *     \u003c/form\u003e\n   *   \u003c/turbo-frame\u003e\n   */\n  class FrameElement extends HTMLElement {\n    static delegateConstructor = undefined\n\n    loaded = Promise.resolve()\n\n    static get observedAttributes() {\n      return [\"disabled\", \"loading\", \"src\"]\n    }\n\n    constructor() {\n      super();\n      this.delegate = new FrameElement.delegateConstructor(this);\n    }\n\n    connectedCallback() {\n      this.delegate.connect();\n    }\n\n    disconnectedCallback() {\n      this.delegate.disconnect();\n    }\n\n    reload() {\n      return this.delegate.sourceURLReloaded()\n    }\n\n    attributeChangedCallback(name) {\n      if ",
+ "expect": {
+  "turbo": "8.0.23"
+ }
+}

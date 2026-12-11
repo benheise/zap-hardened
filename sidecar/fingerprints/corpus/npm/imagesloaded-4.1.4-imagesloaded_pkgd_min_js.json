@@ -1,0 +1,15 @@
+{
+ "source": "npm:imagesloaded@4.1.4 imagesloaded.pkgd.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/imagesloaded.pkgd.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * imagesLoaded PACKAGED v4.1.4\n * JavaScript is all like \"You images are done yet or what?\"\n * MIT License\n */\n\n!function(e,t){\"function\"==typeof define\u0026\u0026define.amd?define(\"ev-emitter/ev-emitter\",t):\"object\"==typeof module\u0026\u0026module.exports?module.exports=t():e.EvEmitter=t()}(\"undefined\"!=typeof window?window:this,function(){function e(){}var t=e.prototype;return t.on=function(e,t){if(e\u0026\u0026t){var i=this._events=this._events||{},n=i[e]=i[e]||[];return n.indexOf(t)==-1\u0026\u0026n.push(t),this}},t.once=function(e,t){if(e\u0026\u0026t){this.on(e,t);var i=this._onceEvents=this._onceEvents||{},n=i[e]=i[e]||{};return n[t]=!0,this}},t.off=function(e,t){var i=this._events\u0026\u0026this._events[e];if(i\u0026\u0026i.length){var n=i.indexOf(t);return n!=-1\u0026\u0026i.splice(n,1),this}},t.emitEvent=function(e,t){var i=this._events\u0026\u0026this._events[e];if(i\u0026\u0026i.length){i=i.slice(0),t=t||[];for(var n=this._onceEvents\u0026\u0026this._onceEvents[e],o=0;o\u003ci.length;o++){var r=i[o],s=n\u0026\u0026n[r];s\u0026\u0026(this.off(e,r),delete n[r]),r.apply(this,t)}return this}},t.allOff=function(){delete this._events,delete this._onceEvents},e}),function(e,t){\"use strict\";\"function\"==typeof define\u0026\u0026define.amd?define([\"ev-emitter/ev-emitter\"],function(i){return t(e,i)}):\"object\"==typeof module\u0026\u0026module.exports?module.exports=t(e,require(\"ev-emitter\")):e.imagesLoaded=t(e,e.EvEmitter)}(\"undefined\"!=typeof window?window:this,function(e,t){function i(e,t){for(var i in t)e[i]=t[i];return e}function n(e){if(Array.isArray(e))return e;var t=\"object\"==typeof e\u0026\u0026\"number\"==typeof e.length;r",
+ "expect": {
+  "imagesloaded": "4.1.4"
+ }
+}

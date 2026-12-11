@@ -1,0 +1,15 @@
+{
+ "source": "npm:alpinejs@3.13.5 dist/cdn.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/cdn.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(()=\u003e{var rt=!1,nt=!1,q=[],it=-1;function Vt(e){Sn(e)}function Sn(e){q.includes(e)||q.push(e),An()}function ve(e){let t=q.indexOf(e);t!==-1\u0026\u0026t\u003eit\u0026\u0026q.splice(t,1)}function An(){!nt\u0026\u0026!rt\u0026\u0026(rt=!0,queueMicrotask(On))}function On(){rt=!1,nt=!0;for(let e=0;e\u003cq.length;e++)q[e](),it=e;q.length=0,it=-1,nt=!1}var T,N,L,st,ot=!0;function qt(e){ot=!1,e(),ot=!0}function Ut(e){T=e.reactive,L=e.release,N=t=\u003ee.effect(t,{scheduler:r=\u003e{ot?Vt(r):r()}}),st=e.raw}function at(e){N=e}function Wt(e){let t=()=\u003e{};return[n=\u003e{let i=N(n);return e._x_effects||(e._x_effects=new Set,e._x_runEffects=()=\u003e{e._x_effects.forEach(o=\u003eo())}),e._x_effects.add(i),t=()=\u003e{i!==void 0\u0026\u0026(e._x_effects.delete(i),L(i))},i},()=\u003e{t()}]}function Se(e,t){let r=!0,n,i=N(()=\u003e{let o=e();JSON.stringify(o),r?n=o:queueMicrotask(()=\u003e{t(o,n),n=o}),r=!1});return()=\u003eL(i)}function U(e,t,r={}){e.dispatchEvent(new CustomEvent(t,{detail:r,bubbles:!0,composed:!0,cancelable:!0}))}function O(e,t){if(typeof ShadowRoot==\"function\"\u0026\u0026e instanceof ShadowRoot){Array.from(e.children).forEach(i=\u003eO(i,t));return}let r=!1;if(t(e,()=\u003er=!0),r)return;let n=e.firstElementChild;for(;n;)O(n,t,!1),n=n.nextElementSibling}function v(e,...t){console.warn(`Alpine Warning: ${e}`,...t)}var Gt=!1;function Jt(){Gt\u0026\u0026v(\"Alpine has already been initialized on this page. Calling Alpine.start() more than once can cause problems.\"),Gt=!0,document.body||v(\"Unable to initialize. Trying to load Alpine before `\u003cbody\u003e` is available. Did you forget to add `defer` in Alpine's `\u003cscrip\n/* … */\n.name}`,value:`\"${s.value}\"`}:s),ue(e,i,r).map(s=\u003e{n.push(s.runCleanups),s()}),()=\u003e{for(;n.length;)n.pop()()}}var Kr={};function Hr(e,t){Kr[e]=t}function Vr(e,t){return Object.entries(Kr).forEach(([r,n])=\u003e{Object.defineProperty(e,r,{get(){return(...i)=\u003en.bind(t)(...i)},enumerable:!1})}),e}var ei={get reactive(){return T},get release(){return L},get effect(){return N},get raw(){return st},version:\"3.13.5\",flushAndStopDeferringMutations:lr,dontAutoEvaluateFunctions:ke,disableEffectScheduling:qt,startObservingMutations:le,stopObservingMutations:dt,setReactivityEngine:Ut,onAttributeRemoved:Re,onAttributesAdded:Ce,closestDataStack:j,skipDuringClone:D,onlyDuringClone:Sr,addRootSelector:Ae,addInitSelector:Oe,interceptClone:z,addScopeToNode:P,deferMutations:cr,mapAttributes:re,evaluateLater:x,interceptI",
+ "expect": {
+  "alpinejs": "3.13.5"
+ }
+}

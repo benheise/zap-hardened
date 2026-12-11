@@ -1,0 +1,15 @@
+{
+ "source": "npm:katex@0.16.9 dist/katex.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/katex.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(e,t){\"object\"==typeof exports\u0026\u0026\"object\"==typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define([],t):\"object\"==typeof exports?exports.katex=t():e.katex=t()}(\"undefined\"!=typeof self?self:this,(function(){return function(){\"use strict\";var e={d:function(t,r){for(var n in r)e.o(r,n)\u0026\u0026!e.o(t,n)\u0026\u0026Object.defineProperty(t,n,{enumerable:!0,get:r[n]})},o:function(e,t){return Object.prototype.hasOwnProperty.call(e,t)}},t={};e.d(t,{default:function(){return na}});var r=function e(t,r){this.name=void 0,this.position=void 0,this.length=void 0,this.rawMessage=void 0;var n,a,i=\"KaTeX parse error: \"+t,o=r\u0026\u0026r.loc;if(o\u0026\u0026o.start\u003c=o.end){var s=o.lexer.input;n=o.start,a=o.end,n===s.length?i+=\" at end of input: \":i+=\" at position \"+(n+1)+\": \";var l=s.slice(n,a).replace(/[^]/g,\"$\u0026\\u0332\");i+=(n\u003e15?\"\\u2026\"+s.slice(n-15,n):s.slice(0,n))+l+(a+15\u003cs.length?s.slice(a,a+15)+\"\\u2026\":s.slice(a))}var h=new Error(i);return h.name=\"ParseError\",h.__proto__=e.prototype,h.position=n,null!=n\u0026\u0026null!=a\u0026\u0026(h.length=a-n),h.rawMessage=t,h};r.prototype.__proto__=Error.prototype;var n=r,a=/([A-Z])/g,i={\"\u0026\":\"\u0026amp;\",\"\u003e\":\"\u0026gt;\",\"\u003c\":\"\u0026lt;\",'\"':\"\u0026quot;\",\"'\":\"\u0026#x27;\"},o=/[\u0026\u003e\u003c\"']/g;var s=function e(t){return\"ordgroup\"===t.type||\"color\"===t.type?1===t.body.length?e(t.body[0]):t:\"font\"===t.type?e(t.body):t},l={contains:function(e,t){return-1!==e.indexOf(t)},deflt:function(e,t){return void 0===e?t:e},escape:function(e){return String(e).replace(o,(function(e){return i[e]}))},hyphenate:function(e)\n/* … */\nuitable doctype.\"),ea=function(){throw new n(\"KaTeX doesn't work in quirks mode.\")});var ta=function(e,t,r){if(r.throwOnError||!(e instanceof n))throw e;var a=Ke.makeSpan([\"katex-error\"],[new Z(t)]);return a.setAttribute(\"title\",e.toString()),a.setAttribute(\"style\",\"color:\"+r.errorColor),a},ra=function(e,t){var r=new m(t);try{var n=Qn(e,r);return Lt(n,e,r)}catch(t){return ta(t,e,r)}},na={version:\"0.16.9\",render:ea,renderToString:function(e,t){return ra(e,t).toMarkup()},ParseError:n,SETTINGS_SCHEMA:h,__parse:function(e,t){var r=new m(t);return Qn(e,r)},__renderToDomTree:ra,__renderToHTMLTree:function(e,t){var r=new m(t);try{return function(e,t,r){var n=St(e,Ot(r)),a=Ke.makeSpan([\"katex\"],[n]);return Et(a,r)}(Qn(e,r),0,r)}catch(t){return ta(t,e,r)}},__setFontMetrics:function(e,t){T[e]=t},__defineS",
+ "expect": {
+  "katex": "0.16.9"
+ }
+}

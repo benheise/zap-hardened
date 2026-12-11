@@ -1,0 +1,46 @@
+{
+ "source": "lab:mirror.gcr.io/dpage/pgadmin4@sha256:be5b963a2c81bef2aef121e88d0258842b9594f096d83eb95ab6b11f071e1077",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32810/login",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "private=True, no-store=True"
+  ],
+  "Connection": [
+   "keep-alive"
+  ],
+  "Content-Security-Policy": [
+   "default-src 'self' ws: http: data: blob:; script-src 'self' 'nonce-mxPP-sJ7ctgHJGuJRpzXGw'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self';"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Cross-Origin-Opener-Policy": [
+   "same-origin"
+  ],
+  "Server": [
+   "gunicorn"
+  ],
+  "Set-Cookie": [
+   "pga4_session=4557dedb-4c5c-42ef-99f8-9770bf51cc8f!+GyQMIy0+lpC+iMmWgROW4cUh5QXXwN5mTDHqta87KY=; Expires=Sat, 12 Dec 2026 22:53:09 GMT; HttpOnly; Path=/; SameSite=Lax"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Frame-Options": [
+   "SAMEORIGIN"
+  ],
+  "X-Xss-Protection": [
+   "1; mode=block"
+  ]
+ },
+ "body": "  \n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"utf-8\">\n    <meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge,chrome=1\">\n\n    <title>pgAdmin 4</title>\n\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n    <!-- To set pgAdmin4 shortcut icon in browser -->\n    <link rel=\"shortcut icon\" href=\"/favicon.ico?ver=92000\"/>\n    <style nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\n        .pg-sp-container {\n            position: absolute;\n            min-width: 100%;\n            min-height: 100%;\n            background: #090d1199;\n            z-index: 1056;\n            top: 0;\n        }\n        .pg-sp-container .pg-sp-content {\n            position: absolute;\n            width: 100%;\n            top: 40%;\n        }\n        .pg-sp-icon {\n          background: url(\"data:image/svg+xml;charset=UTF-8,%3c?xml version='1.0' encoding='utf-8'?%3e%3csvg version='1.1' id='Layer_1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x='0px' y='0px' viewBox='0 0 38 38' style='enable-background:new 0 0 38 38;' xml:space='preserve'%3e%3cstyle type='text/css'%3e .st0%7bfill:none;stroke:%23ebeef3;stroke-width:2;%7d .st1%7bfill:none;stroke:%23326690;stroke-width:2;%7d %3c/style%3e%3cg%3e%3cg transform='translate(1 1)'%3e%3ccircle class='st0' cx='18' cy='18' r='18'/%3e%3cpath class='st1' d='M36,18c0-9.9-8.1-18-18-18 '%3e%3canimateTransform accumulate='none' additive='replace' attributeName='transform' calcMode='linear' dur='0.7s' fill='remove' from='0 18 18' repeatCount='indefinite' restart='always' to='360 18 18' type='rotate'%3e%3c/animateTransform%3e%3c/path%3e%3c/g%3e%3c/g%3e%3c/svg%3e\") center center no-repeat;\n          height: 75px;\n          width: 100%;\n          text-align: center;\n        }\n        .pg-sp-text {\n          font-size: 20px;\n          text-align: center;\n          color: #fff;\n        }\n    </style>\n\n    <!-- Base template stylesheets -->\n    <link type=\"text/css\" rel=\"stylesheet\" href=\"/static/js/generated/style.css?ver=92000\"/>\n\n     <!--View specified stylesheets-->\n    \n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\n        /* This is used to change publicPath of webpack at runtime */\n        window.resourceBasePath = \"/static/js/generated/\";\n    </script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\"\n        src=\"/static/vendor/require/require.min.js?ver=92000\"></script>\n    <!-- Base template scripts -->\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\n            require.config({\n                baseUrl: '',\n                urlArgs: 'ver=92000',\n                waitSeconds: 0,\n                shim: {},\n                paths: {\n                    sources: \"/static/js\",\n                    datagrid: \"/static/js/generated/datagrid\",\n                    sqleditor: \"/static/js/generated/sqleditor\",\n                    'pgadmin.browser.utils': \"/browser/\" + \"js/utils\",\n                    'pgadmin.browser.endpoints': \"/browser/\" + \"js/endpoints\",\n                    'pgadmin.browser.messages': \"/browser/\" + \"js/messages\",\n                    'pgadmin.server.supported_servers': \"/browser/\" + \"server/supported_servers\",\n                    'pgadmin.user_management.current_user': \"/user_management/\" + \"current_user\",\n                    'translations': \"/tools/\" + \"translations\",\n                    'security.pages': \"/static/js/generated/security.pages\"\n                }\n            });\n\n    </script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\" src=\"/static/js/generated/vendor.react.js?ver=92000\" ></script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\" src=\"/static/js/generated/vendor.main.js?ver=92000\" ></script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\" src=\"/static/js/generated/vendor.others.js?ver=92000\" ></script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\" src=\"/static/js/generated/vendor.sqleditor.js?ver=92000\"></script>\n    <script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\" src=\"/static/js/generated/pgadmin_commons.js?ver=92000\" ></script>\n\n</head>\n<body>\n<style nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\nbody {\n  -webkit-user-select: none;\n  -moz-user-select: none;\n  -ms-user-select: none;\n  user-select: none;\n  font-size: 0.875rem;\n  height: 100vh;\n  overflow: hidden;\n  margin: 0;\n  font-family: \"Roboto\", \"Helvetica Neue\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";\n}\n</style>\n<!--[if lt IE 7]>\n<p class=\"browsehappy\">You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/\">upgrade\n    your browser</a> to improve your experience.</p>\n<![endif]-->\n\n<style nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\n    #root:not(:empty) + .pg-sp-container {\n        display: none;\n    }\n</style>\n<div id=\"root\" style=\"height: 100%\"></div>\n<div class=\"pg-sp-container\">\n    <div class=\"pg-sp-content\">\n        <div class=\"pg-sp-icon\"></div>\n    </div>\n</div>\n<script type=\"application/javascript\" nonce=\"mxPP-sJ7ctgHJGuJRpzXGw\">\n            try {\n    require(\n        ['security.pages'],\n        function() {\n            window.renderSecurityPage('login_user', {\"authSources\": [\"internal\"], \"authSourcesEnum\": {\"KERBEROS\": \"kerberos\", \"OAUTH2\": \"oauth2\"}, \"csrfToken\": \"ImMxNTFlM2VlYmQ0ZjJjMjFhZTRmYjk2MjU0ZGQxOTViOGYzODhlMDEi.axx-1Q.gbf5CjKM7Oc6Q_mrvXiTRBkdQXKXilGbNFXq0HDyDGg\", \"forgotPassUrl\": \"/browser/reset_password\", \"langOptions\": [{\"label\": \"English\", \"value\": \"en\"}, {\"label\": \"Chinese (Simplified)\", \"value\": \"zh_Hans_CN\"}, {\"label\": \"Chinese (Traditional)\", \"value\": \"zh_Hant_TW\"}, {\"label\": \"Czech\", \"value\": \"cs\"}, {\"label\": \"French\", \"value\": \"fr\"}, {\"label\": \"German\", \"value\": \"de\"}, {\"label\": \"Indonesian\", \"value\": \"id\"}, {\"label\": \"Italian\", \"value\": \"it\"}, {\"label\": \"Japanese\", \"value\": \"ja\"}, {\"label\": \"Korean\", \"value\": \"ko\"}, {\"label\": \"Polish\", \"value\": \"pl\"}, {\"label\": \"Portuguese (Brazilian)\", \"value\": \"pt_BR\"}, {\"label\": \"Russian\", \"value\": \"ru\"}, {\"label\": \"Spanish\", \"value\": \"es\"}, {\"label\": \"Swedish\", \"value\": \"sv\"}, {\"label\": \"Ukrainian\", \"value\": \"uk\"}], \"loginBanner\": \"\", \"loginUrl\": \"/authenticate/login\", \"oauth2Config\": [{\"OAUTH2_BUTTON_COLOR\": null, \"OAUTH2_DISPLAY_NAME\": \"\\u003cOauth2 Display Name\\u003e\", \"OAUTH2_ICON\": null, \"OAUTH2_NAME\": null}], \"userLanguage\": \"en\"},\n                {\"messages\": []});\n        }, function() {\n            console.log(arguments);\n        }\n    );\n} catch (err) {\n    console.log(err);\n}\n</script>\n\n</body>\n</html>",
+ "expect": {
+  "gunicorn": "",
+  "pgadmin": ""
+ }
+}

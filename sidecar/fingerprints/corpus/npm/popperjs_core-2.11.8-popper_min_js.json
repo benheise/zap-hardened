@@ -1,0 +1,15 @@
+{
+ "source": "npm:@popperjs/core@2.11.8 dist/umd/popper.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/popper.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * @popperjs/core v2.11.8 - MIT License\n */\n\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?t(exports):\"function\"==typeof define\u0026\u0026define.amd?define([\"exports\"],t):t((e=\"undefined\"!=typeof globalThis?globalThis:e||self).Popper={})}(this,(function(e){\"use strict\";function t(e){if(null==e)return window;if(\"[object Window]\"!==e.toString()){var t=e.ownerDocument;return t\u0026\u0026t.defaultView||window}return e}function n(e){return e instanceof t(e).Element||e instanceof Element}function r(e){return e instanceof t(e).HTMLElement||e instanceof HTMLElement}function o(e){return\"undefined\"!=typeof ShadowRoot\u0026\u0026(e instanceof t(e).ShadowRoot||e instanceof ShadowRoot)}var i=Math.max,a=Math.min,s=Math.round;function f(){var e=navigator.userAgentData;return null!=e\u0026\u0026e.brands\u0026\u0026Array.isArray(e.brands)?e.brands.map((function(e){return e.brand+\"/\"+e.version})).join(\" \"):navigator.userAgent}function c(){return!/^((?!chrome|android).)*safari/i.test(f())}function p(e,o,i){void 0===o\u0026\u0026(o=!1),void 0===i\u0026\u0026(i=!1);var a=e.getBoundingClientRect(),f=1,p=1;o\u0026\u0026r(e)\u0026\u0026(f=e.offsetWidth\u003e0\u0026\u0026s(a.width)/e.offsetWidth||1,p=e.offsetHeight\u003e0\u0026\u0026s(a.height)/e.offsetHeight||1);var u=(n(e)?t(e):window).visualViewport,l=!c()\u0026\u0026i,d=(a.left+(l\u0026\u0026u?u.offsetLeft:0))/f,h=(a.top+(l\u0026\u0026u?u.offsetTop:0))/p,m=a.width/f,v=a.height/p;return{width:m,height:v,top:h,right:d+m,bottom:h+v,left:d,x:d,y:h}}function u(e){var n=t(e);return{scrollLeft:n.pageXOffset,scrollTop:n.pageYOffset}}function l(e){return e?(e.nodeName||\"\").t",
+ "expect": {
+  "popper": "2.11.8"
+ }
+}

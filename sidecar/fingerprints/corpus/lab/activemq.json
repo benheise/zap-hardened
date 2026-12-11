@@ -1,0 +1,21 @@
+{
+ "source": "lab:mirror.gcr.io/apache/activemq-classic@sha256:75852a6d357991028e58e7c32a7dd190cb36802568236cf3cd189d2350033be1",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32793/",
+ "status": 401,
+ "headers": {
+  "Cache-Control": [
+   "must-revalidate,no-cache,no-store"
+  ],
+  "Content-Type": [
+   "text/html;charset=iso-8859-1"
+  ],
+  "Www-Authenticate": [
+   "basic realm=\"ActiveMQRealm\""
+  ]
+ },
+ "body": "<html>\n<head>\n<meta http-equiv=\"Content-Type\" content=\"text/html;charset=ISO-8859-1\"/>\n<title>Error 401 Unauthorized</title>\n</head>\n<body><h2>HTTP ERROR 401 Unauthorized</h2>\n<table>\n<tr><th>URI:</th><td>/</td></tr>\n<tr><th>STATUS:</th><td>401</td></tr>\n<tr><th>MESSAGE:</th><td>Unauthorized</td></tr>\n<tr><th>SERVLET:</th><td>-</td></tr>\n</table>\n\n</body>\n</html>\n",
+ "expect": {
+  "activemq": ""
+ }
+}

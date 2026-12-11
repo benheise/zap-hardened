@@ -1,0 +1,15 @@
+{
+ "source": "npm:underscore@1.13.8 underscore-min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/underscore-min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(n,r){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=r():\"function\"==typeof define\u0026\u0026define.amd?define(\"underscore\",r):(n=\"undefined\"!=typeof globalThis?globalThis:n||self,function(){var t=n._,e=n._=r();e.noConflict=function(){return n._=t,e}}())}(this,(function(){\n//     Underscore.js 1.13.8\n//     https://underscorejs.org\n//     (c) 2009-2026 Jeremy Ashkenas, Julian Gonggrijp, and DocumentCloud and Investigative Reporters \u0026 Editors\n//     Underscore may be freely distributed under the MIT license.\nvar n=\"1.13.8\",r=\"object\"==typeof self\u0026\u0026self.self===self\u0026\u0026self||\"object\"==typeof global\u0026\u0026global.global===global\u0026\u0026global||Function(\"return this\")()||{},t=Array.prototype,e=Object.prototype,u=\"undefined\"!=typeof Symbol?Symbol.prototype:null,i=t.push,o=t.slice,a=e.toString,f=e.hasOwnProperty,c=\"undefined\"!=typeof ArrayBuffer,l=\"undefined\"!=typeof DataView,s=Array.isArray,p=Object.keys,v=Object.create,h=c\u0026\u0026ArrayBuffer.isView,y=isNaN,d=isFinite,g=!{toString:null}.propertyIsEnumerable(\"toString\"),b=[\"valueOf\",\"isPrototypeOf\",\"toString\",\"propertyIsEnumerable\",\"hasOwnProperty\",\"toLocaleString\"],m=Math.pow(2,53)-1;function j(n,r){return r=null==r?n.length-1:+r,function(){for(var t=Math.max(arguments.length-r,0),e=Array(t),u=0;u\u003ct;u++)e[u]=arguments[u+r];switch(r){case 0:return n.call(this,e);case 1:return n.call(this,arguments[0],e);case 2:return n.call(this,arguments[0],arguments[1],e)}var i=Array(r+1);for(u=0;u\u003cr;u++)i[u]=arguments[u];return i[r]=e,n.apply(th",
+ "expect": {
+  "underscore": "1.13.8"
+ }
+}

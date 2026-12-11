@@ -1,0 +1,15 @@
+{
+ "source": "npm:bootstrap@5.3.9 dist/js/bootstrap.bundle.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/bootstrap.bundle.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n  * Bootstrap v5.3.9 (https://getbootstrap.com/)\n  * Copyright 2011-2026 The Bootstrap Authors (https://github.com/twbs/bootstrap/graphs/contributors)\n  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)\n  */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).bootstrap=e()}(this,function(){\"use strict\";const t=new Map,e={set(e,i,n){t.has(e)||t.set(e,new Map);const s=t.get(e);s.has(i)||0===s.size?s.set(i,n):console.error(`Bootstrap doesn't allow more than one instance per element. Bound instance: ${Array.from(s.keys())[0]}.`)},get:(e,i)=\u003et.has(e)\u0026\u0026t.get(e).get(i)||null,remove(e,i){if(!t.has(e))return;const n=t.get(e);n.delete(i),0===n.size\u0026\u0026t.delete(e)}},i=\"transitionend\",n=t=\u003e(t\u0026\u0026window.CSS\u0026\u0026window.CSS.escape\u0026\u0026(t=t.replace(/#([^\\s\"#']+)/g,(t,e)=\u003e`#${CSS.escape(e)}`)),t),s=t=\u003enull==t?`${t}`:Object.prototype.toString.call(t).match(/\\s([a-z]+)/i)[1].toLowerCase(),o=t=\u003e{t.dispatchEvent(new Event(i))},r=t=\u003e!(!t||\"object\"!=typeof t)\u0026\u0026(void 0!==t.jquery\u0026\u0026(t=t[0]),void 0!==t.nodeType),a=t=\u003er(t)?t.jquery?t[0]:t:\"string\"==typeof t\u0026\u0026t.length\u003e0?document.querySelector(n(t)):null,l=t=\u003e{if(!r(t)||0===t.getClientRects().length)return!1;const e=\"visible\"===getComputedStyle(t).getPropertyValue(\"visibility\"),i=t.closest(\"details:not([open])\");if(!i)return e;if(i!==t){const e=t.closest(\"summary\");if(e\u0026\u0026e.parentNode!==i)return!1;if(n\n/* … */\nKEY);for(const t of Object.getOwnPropertyNames(this))this[t]=null}_queueCallback(t,e,i=!0){b(t,e,i)}_getConfig(t){return t=this._mergeConfigObj(t,this._element),t=this._configAfterMerge(t),this._typeCheckConfig(t),t}static getInstance(t){return e.get(a(t),this.DATA_KEY)}static getOrCreateInstance(t,e={}){return this.getInstance(t)||new this(t,\"object\"==typeof e?e:null)}static get VERSION(){return\"5.3.9\"}static get DATA_KEY(){return`bs.${this.NAME}`}static get EVENT_KEY(){return`.${this.DATA_KEY}`}static eventName(t){return`${t}${this.EVENT_KEY}`}}const z=t=\u003e{let e=t.getAttribute(\"data-bs-target\");if(!e||\"#\"===e){let i=t.getAttribute(\"href\");if(!i||!i.includes(\"#\")\u0026\u0026!i.startsWith(\".\"))return null;i.includes(\"#\")\u0026\u0026!i.startsWith(\"#\")\u0026\u0026(i=`#${i.split(\"#\")[1]}`),e=i\u0026\u0026\"#\"!==i?i.trim():null}return e?e",
+ "expect": {
+  "bootstrap": "5.3.9"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:mustache@4.2.0 mustache.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/mustache.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(function(global,factory){typeof exports===\"object\"\u0026\u0026typeof module!==\"undefined\"?module.exports=factory():typeof define===\"function\"\u0026\u0026define.amd?define(factory):(global=global||self,global.Mustache=factory())})(this,function(){\"use strict\";var objectToString=Object.prototype.toString;var isArray=Array.isArray||function isArrayPolyfill(object){return objectToString.call(object)===\"[object Array]\"};function isFunction(object){return typeof object===\"function\"}function typeStr(obj){return isArray(obj)?\"array\":typeof obj}function escapeRegExp(string){return string.replace(/[\\-\\[\\]{}()*+?.,\\\\\\^$|#\\s]/g,\"\\\\$\u0026\")}function hasProperty(obj,propName){return obj!=null\u0026\u0026typeof obj===\"object\"\u0026\u0026propName in obj}function primitiveHasOwnProperty(primitive,propName){return primitive!=null\u0026\u0026typeof primitive!==\"object\"\u0026\u0026primitive.hasOwnProperty\u0026\u0026primitive.hasOwnProperty(propName)}var regExpTest=RegExp.prototype.test;function testRegExp(re,string){return regExpTest.call(re,string)}var nonSpaceRe=/\\S/;function isWhitespace(string){return!testRegExp(nonSpaceRe,string)}var entityMap={\"\u0026\":\"\u0026amp;\",\"\u003c\":\"\u0026lt;\",\"\u003e\":\"\u0026gt;\",'\"':\"\u0026quot;\",\"'\":\"\u0026#39;\",\"/\":\"\u0026#x2F;\",\"`\":\"\u0026#x60;\",\"=\":\"\u0026#x3D;\"};function escapeHtml(string){return String(string).replace(/[\u0026\u003c\u003e\"'`=\\/]/g,function fromEntityMap(s){return entityMap[s]})}var whiteRe=/\\s*/;var spaceRe=/\\s+/;var equalsRe=/\\s*=/;var curlyRe=/\\s*\\}/;var tagRe=/#|\\^|\\/|\u003e|\\{|\u0026|=|!/;function parseTemplate(template,tags){if(!template)return[];var lineHasNonSpace=false;var section\n/* … */\n token[1]};Writer.prototype.getConfigTags=function getConfigTags(config){if(isArray(config)){return config}else if(config\u0026\u0026typeof config===\"object\"){return config.tags}else{return undefined}};Writer.prototype.getConfigEscape=function getConfigEscape(config){if(config\u0026\u0026typeof config===\"object\"\u0026\u0026!isArray(config)){return config.escape}else{return undefined}};var mustache={name:\"mustache.js\",version:\"4.2.0\",tags:[\"{{\",\"}}\"],clearCache:undefined,escape:undefined,parse:undefined,render:undefined,Scanner:undefined,Context:undefined,Writer:undefined,set templateCache(cache){defaultWriter.templateCache=cache},get templateCache(){return defaultWriter.templateCache}};var defaultWriter=new Writer;mustache.clearCache=function clearCache(){return defaultWriter.clearCache()};mustache.parse=function parse(temp",
+ "expect": {
+  "mustache": "4.2.0"
+ }
+}

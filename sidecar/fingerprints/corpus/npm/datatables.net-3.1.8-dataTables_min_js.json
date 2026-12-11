@@ -1,0 +1,15 @@
+{
+ "source": "npm:datatables.net@3.1.8 js/dataTables.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/dataTables.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! DataTables 3.1.8\n * Copyright (c) SpryMedia Ltd - datatables.net/license\n */\n(t=\u003e{\"function\"==typeof define\u0026\u0026define.amd?define([],function(){return t(window,document)}):\"object\"==typeof exports?\"undefined\"==typeof window?module.exports=function(e){return e=e||window,t(e,e.document)}:module.exports=t(window,window.document):window.DataTable=t(window,document)})(function(A,T){let _=/['\\u00A0,$£€¥%\\u2009\\u202F\\u20BD\\u20a9\\u20BArfkɃΞ]/gi,j=/\u003c([^\u003e]*\u003e)/g,C=new RegExp(\"(\\\\\"+[\"/\",\".\",\"*\",\"+\",\"?\",\"|\",\"(\",\")\",\"[\",\"]\",\"{\",\"}\",\"\\\\\",\"$\",\"^\",\"-\"].join(\"|\\\\\")+\")\",\"g\");var S=Object.freeze({__proto__:null,isoTimezone:/[T\\s]\\d{2}.*?(Z|[+-]\\d{2}(?::?\\d{2})?)$/,reDate:/^\\d{2,4}[./-]\\d{1,2}[./-]\\d{1,2}([T ]{1}\\d{1,2}[:.]\\d{2}([.:]\\d{2})?)?$/,reFormattedNumeric:_,reHtml:j,reNewLines:/[\\r\\n\\u2028]/g,reRegexCharacters:C});let O=Math.pow(2,28),N=function(e,t){var r;return\"string\"!=typeof e?e:(r=e.normalize?e.normalize(\"NFD\"):e).length!==e.length?(!0===t?e+\" \":\"\")+r.replace(/[\\u0300-\\u036f]/g,\"\"):r},R=function(e,t=\"\"){if(!e||\"string\"!=typeof e)return e;if(e.length\u003eO)throw new Error(\"Exceeded max str len\");let r,n=e.replace(j,t);for(;(n=(r=n).replace(/\u003cscript/i,\"\"))!==r;);return r},I=function(e){e=Array.isArray(e)?e.join(\",\"):e;return\"string\"==typeof e?e.replace(/\u0026/g,\"\u0026amp;\").replace(/\u003c/g,\"\u0026lt;\").replace(/\u003e/g,\"\u0026gt;\").replace(/\"/g,\"\u0026quot;\"):e};function L(e){return e.replace(C,\"\\\\$1\")}function E(e){var t=typeof e;if(\"function\"!=t)return\"string\"==t||Array.isArray(e)?I(e):e;I=e}function M(e,t){if\n/* … */\ncontents).appendTo(a)})}},pagingButton:{_:(e,t,r,n,a)=\u003e{var e=e.classes.paging,i=[e.button];return n\u0026\u0026i.push(e.active),a\u0026\u0026i.push(e.disabled),{display:n=(\"ellipsis\"===t?P.c(\"span\").classAdd(\"ellipsis\"):P.c(\"button\").classAdd(i.join(\" \")).attr(\"role\",\"link\").attr(\"type\",\"button\")).html(r).get(0),clicker:n}}},pagingContainer:{_:(e,t)=\u003et}},rendererDisplayRowCells:qr,order:{},type:g,_unique:0,version:\"3.1.8\"};function Wr(e,t,r,n,a){for(var i,o=[],l=typeof t,s=0,c=(t=(t=t instanceof P?t.get():t)\u0026\u0026\"string\"!=l\u0026\u0026\"function\"!=l\u0026\u0026void 0!==t.length?t:[t]).length;s\u003cc;s++)(i=(i=r(\"string\"==typeof t[s]?t[s].trim():t[s])).filter(function(e){return null!=e}))\u0026\u0026i.length\u0026\u0026(o=o.concat(i));var d=$.selector[e];if(d.length)for(s=0,c=d.length;s\u003cc;s++)o=d[s](n,a,o);return _e(o)}function zr(e){return(e=e||{}).filter\u0026\u0026voi",
+ "expect": {
+  "datatables": "3.1.8"
+ }
+}

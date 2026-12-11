@@ -1,0 +1,15 @@
+{
+ "source": "npm:dompurify@3.0.8 dist/purify.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/purify.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! @license DOMPurify 3.0.8 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.0.8/LICENSE */\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).DOMPurify=t()}(this,(function(){\"use strict\";const{entries:e,setPrototypeOf:t,isFrozen:n,getPrototypeOf:o,getOwnPropertyDescriptor:r}=Object;let{freeze:i,seal:a,create:l}=Object,{apply:c,construct:s}=\"undefined\"!=typeof Reflect\u0026\u0026Reflect;i||(i=function(e){return e}),a||(a=function(e){return e}),c||(c=function(e,t,n){return e.apply(t,n)}),s||(s=function(e,t){return new e(...t)});const u=b(Array.prototype.forEach),m=b(Array.prototype.pop),f=b(Array.prototype.push),p=b(String.prototype.toLowerCase),d=b(String.prototype.toString),h=b(String.prototype.match),g=b(String.prototype.replace),T=b(String.prototype.indexOf),y=b(String.prototype.trim),E=b(RegExp.prototype.test),A=(_=TypeError,function(){for(var e=arguments.length,t=new Array(e),n=0;n\u003ce;n++)t[n]=arguments[n];return s(_,t)});var _;function b(e){return function(t){for(var n=arguments.length,o=new Array(n\u003e1?n-1:0),r=1;r\u003cn;r++)o[r-1]=arguments[r];return c(e,t,o)}}function N(e,o){let r=arguments.length\u003e2\u0026\u0026void 0!==arguments[2]?arguments[2]:p;t\u0026\u0026t(e,null);let i=o.length;for(;i--;){let t=o[i];if(\"string\"==typeof t){const e=r(t);e!==t\u0026\u0026(n(o)||(o[i]=e),t=e)}e[t]=\n/* … */\neturn null;let n=null;const o=\"data-tt-policy-suffix\";t\u0026\u0026t.hasAttribute(o)\u0026\u0026(n=t.getAttribute(o));const r=\"dompurify\"+(n?\"#\"+n:\"\");try{return e.createPolicy(r,{createHTML:e=\u003ee,createScriptURL:e=\u003ee})}catch(e){return console.warn(\"TrustedTypes policy \"+r+\" could not be created.\"),null}};var $=function t(){let n=arguments.length\u003e0\u0026\u0026void 0!==arguments[0]?arguments[0]:K();const o=e=\u003et(e);if(o.version=\"3.0.8\",o.removed=[],!n||!n.document||9!==n.document.nodeType)return o.isSupported=!1,o;let{document:r}=n;const a=r,c=a.currentScript,{DocumentFragment:s,HTMLTemplateElement:_,Node:b,Element:S,NodeFilter:F,NamedNodeMap:H=n.NamedNodeMap||n.MozNamedAttrMap,HTMLFormElement:z,DOMParser:B,trustedTypes:W}=n,Y=S.prototype,j=w(Y,\"cloneNode\"),$=w(Y,\"nextSibling\"),Z=w(Y,\"childNodes\"),J=w(Y,\"parentNode\");if(\"funct",
+ "expect": {
+  "dompurify": "3.0.8"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "source": "lab:mirror.gcr.io/library/adminer@sha256:ca19a3992ca910769482874ddea3420da330232d29b36586ee3a78e0766dbfa5",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32817/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "no-cache"
+  ],
+  "Content-Security-Policy": [
+   "script-src 'self' 'unsafe-inline' 'nonce-YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=' 'strict-dynamic'; connect-src 'self' https://www.adminer.org; frame-src https://www.adminer.org; object-src 'none'; base-uri 'none'; form-action 'self'"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Referrer-Policy": [
+   "origin-when-cross-origin"
+  ],
+  "Set-Cookie": [
+   "adminer_sid=aa3f2694604e76d779bef5c34bd94957; path=/; HttpOnly; SameSite=lax",
+   "adminer_key=e19b839c0d58da70ed69942e42721541; path=/; HttpOnly; SameSite=lax"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Frame-Options": [
+   "deny"
+  ],
+  "X-Powered-By": [
+   "PHP/8.6.0"
+  ],
+  "X-Xss-Protection": [
+   "0"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html lang='en' dir='ltr' class='ltr nojs'>\n<meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">\n<meta name=\"robots\" content=\"noindex\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Login - Adminer</title>\n<link rel=\"stylesheet\" href=\"?file=default.css&amp;version=6.3.2+5c48c0d4\">\n<link rel='stylesheet' media='(prefers-color-scheme: dark)' href='?file=dark.css&amp;version=6.3.2+5c48c0d4'>\n<meta name='color-scheme' content='light dark'>\n<script src='?file=functions.js&amp;version=6.3.2+5c48c0d4' nonce=\"YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=\"></script>\n<link rel='icon' href='data:image/gif;base64,R0lGODlhEAAQAJEAAAQCBPz+/PwCBAROZCH5BAEAAAAALAAAAAAQABAAAAI2hI+pGO1rmghihiUdvUBnZ3XBQA7f05mOak1RWXrNq5nQWHMKvuoJ37BhVEEfYxQzHjWQ5qIAADs='>\n<link rel='apple-touch-icon' href='?file=logo.svg&amp;version=6.3.2+5c48c0d4'>\n<link rel='manifest' href='?manifest=' crossorigin='use-credentials'>\n\n<body class=' adminer'>\n<script nonce=\"YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=\">onload = partial(verifyVersion, '6.3.2');\n\nconst offlineMessage = 'You are offline.';\nconst numberFormat = '#,##0';\nconst numberDigits = '0123456789';\nconst urlSeparators = '&';</script>\n<div id='help' class='jush-sql jsonly hidden' data-onmouseover='helpKeep()' data-onmouseout='helpMouseout()'></div>\n<div id='content'>\n<span id='menuopen' class='jsonly' data-onclick='menuToggle()'><button title='Menu' class='icon icon-move' aria-expanded='false'></button></span>\n<h2>Login</h2>\n<div id='ajaxstatus' role='status' class='jsonly'></div>\n<script nonce=\"YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=\">if (navigator.serviceWorker) {\n\tnavigator.serviceWorker.getRegistration().then(registration => registration && registration.unregister());\n\tcaches.keys().then(keys => keys.forEach(key => key.startsWith('adminer-') && caches.delete(key)));\n}</script>\n<form method='post'>\n<div><input type='hidden' name='token' value='51515a0300055004010107535700505357560750080c5201065359525b03565b:c0ba543b20decf26bcdf19d9d5869348'>\n</div>\n<table class='layout'>\n<tr><th>System<td><select name='auth[driver]' data-onchange='loginDriver()'><option value=\"server\" selected>MySQL / MariaDB<option value=\"pgsql\">PostgreSQL<option value=\"sqlite\">SQLite<option value=\"mssql\">MS SQL<option value=\"oracle\">Oracle</select>\n<tr><th>Server<td><input name='auth[server]' value='db' title='hostname[:port] or :socket' placeholder='localhost' autocapitalize='off'>\n<tr><th>Username<td><input name=\"auth[username]\" id=\"username\" autofocus value=\"\" autocomplete=\"username\" autocapitalize=\"off\"><script nonce=\"YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=\">fire(qs('#username').form['auth[driver]'], 'change');</script>\n\n<tr><th>Password<td><input type=\"password\" name=\"auth[password]\" autocomplete=\"current-password\">\n<tr><th>Database<td><input name=\"auth[db]\" value=\"\" autocapitalize=\"off\">\n</table>\n<p><input type='submit' value='Login'>\n<label><input type='checkbox' name='auth[permanent]' value='1'>Permanent login</label>\n</form>\n</div>\n\n<div id='foot' class='foot'>\n<div id='menu'>\n<h1><a href='https://www.adminer.org/' target=\"_blank\" rel=\"noreferrer noopener\" id='h1'><img src='?file=logo.svg&amp;version=6.3.2+5c48c0d4' width='24' height='24' alt='' id='logo'>Adminer</a> <span class='version'>6.3.2 <a href='https://www.adminer.org/#download' target=\"_blank\" rel=\"noreferrer noopener\" id='version'><noscript><iframe sandbox src='https://www.adminer.org/version/?current=6.3.2&amp;noscript=1'></iframe></noscript></a></span></h1>\n<form method='post'>\n<div id='lang'><label>Language: <select name='lang' data-onchange='formSubmit()'><option value=\"en\" selected>English<option value=\"id\">Bahasa Indonesia<option value=\"ms\">Bahasa Melayu<option value=\"bs\">Bosanski<option value=\"ca\">Català<option value=\"cs\">Čeština<option value=\"da\">Dansk<option value=\"de\">Deutsch<option value=\"et\">Eesti<option value=\"es\">Español<option value=\"fr\">Français<option value=\"gl\">Galego<option value=\"hr\">Hrvatski<option value=\"it\">Italiano<option value=\"lv\">Latviešu<option value=\"lt\">Lietuvių<option value=\"ro\">Limba Română<option value=\"hu\">Magyar<option value=\"nl\">Nederlands<option value=\"no\">Norsk<option value=\"uz\">Oʻzbekcha<option value=\"pl\">Polski<option value=\"pt\">Português<option value=\"pt-br\">Português (Brazil)<option value=\"sk\">Slovenčina<option value=\"sl\">Slovenski<option value=\"fi\">Suomi<option value=\"sv\">Svenska<option value=\"vi\">Tiếng Việt<option value=\"tr\">Türkçe<option value=\"bg\">Български<option value=\"el\">Ελληνικά<option value=\"ru\">Русский<option value=\"sr\">Српски<option value=\"uk\">Українська<option value=\"he\">עברית<option value=\"ar\">العربية<option value=\"fa\">فارسی<option value=\"hi\">हिन्दी<option value=\"bn\">বাংলা<option value=\"ta\">த‌மிழ்<option value=\"th\">ภาษาไทย<option value=\"ka\">ქართული<option value=\"ja\">日本語<option value=\"zh\">简体中文<option value=\"zh-tw\">繁體中文<option value=\"ko\">한국어</select></label> <input type='submit' value='Use' class='hidden'>\n<input type='hidden' name='token' value='02045d040d50070552545354065e5b000d5351035b0705590357545703005653:0eef8adcae0b289e8f25b23aa153a040'>\n</div>\n</form>\n</div>\n</div>\n\n<script nonce=\"YmIxMGZjZDY0NjI5NDAyNzJmMjdlM2RiNDEzOWJkYmY=\">setupSubmitHighlight(document);</script>\n",
+ "expect": {
+  "adminer": "6.3.2",
+  "php": "8.6.0"
+ }
+}

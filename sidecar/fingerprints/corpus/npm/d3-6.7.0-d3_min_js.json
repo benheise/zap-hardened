@@ -1,0 +1,15 @@
+{
+ "source": "npm:d3@6.7.0 dist/d3.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/d3.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "// https://d3js.org v6.7.0 Copyright 2021 Mike Bostock\n!function(t,n){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?n(exports):\"function\"==typeof define\u0026\u0026define.amd?define([\"exports\"],n):n((t=\"undefined\"!=typeof globalThis?globalThis:t||self).d3=t.d3||{})}(this,(function(t){\"use strict\";function n(t,n){return t\u003cn?-1:t\u003en?1:t\u003e=n?0:NaN}function e(t){let e=t,r=t;function i(t,n,e,i){for(null==e\u0026\u0026(e=0),null==i\u0026\u0026(i=t.length);e\u003ci;){const o=e+i\u003e\u003e\u003e1;r(t[o],n)\u003c0?e=o+1:i=o}return e}return 1===t.length\u0026\u0026(e=(n,e)=\u003et(n)-e,r=function(t){return(e,r)=\u003en(t(e),r)}(t)),{left:i,center:function(t,n,r,o){null==r\u0026\u0026(r=0),null==o\u0026\u0026(o=t.length);const a=i(t,n,r,o-1);return a\u003er\u0026\u0026e(t[a-1],n)\u003e-e(t[a],n)?a-1:a},right:function(t,n,e,i){for(null==e\u0026\u0026(e=0),null==i\u0026\u0026(i=t.length);e\u003ci;){const o=e+i\u003e\u003e\u003e1;r(t[o],n)\u003e0?i=o:e=o+1}return e}}}function r(t){return null===t?NaN:+t}const i=e(n),o=i.right,a=i.left,u=e(r).center;function c(t,n){let e=0;if(void 0===n)for(let n of t)null!=n\u0026\u0026(n=+n)\u003e=n\u0026\u0026++e;else{let r=-1;for(let i of t)null!=(i=n(i,++r,t))\u0026\u0026(i=+i)\u003e=i\u0026\u0026++e}return e}function f(t){return 0|t.length}function s(t){return!(t\u003e0)}function l(t){return\"object\"!=typeof t||\"length\"in t?t:Array.from(t)}function h(t,n){let e,r=0,i=0,o=0;if(void 0===n)for(let n of t)null!=n\u0026\u0026(n=+n)\u003e=n\u0026\u0026(e=n-i,i+=e/++r,o+=e*(n-i));else{let a=-1;for(let u of t)null!=(u=n(u,++a,t))\u0026\u0026(u=+u)\u003e=u\u0026\u0026(e=u-i,i+=e/++r,o+=e*(u-i))}if(r\u003e1)return o/(r-1)}function d(t,n){const e=h(t,n);return e?Math.sqrt(e):e}function p(t,n){let e,r;if(void 0===n)for(co\n/* … */\ninute=Mg,t.utcMinutes=Ag,t.utcMonday=Pg,t.utcMondays=Ig,t.utcMonth=Hg,t.utcMonths=Xg,t.utcSaturday=Fg,t.utcSaturdays=jg,t.utcSecond=Zp,t.utcSeconds=Kp,t.utcSunday=Cg,t.utcSundays=Og,t.utcThursday=qg,t.utcThursdays=Yg,t.utcTickInterval=Zg,t.utcTicks=Wg,t.utcTuesday=zg,t.utcTuesdays=Ug,t.utcWednesday=Dg,t.utcWednesdays=Bg,t.utcWeek=Cg,t.utcWeeks=Og,t.utcYear=Gg,t.utcYears=Vg,t.variance=h,t.version=\"6.7.0\",t.window=Wt,t.xml=Ru,t.zip=function(){return tt(arguments)},t.zoom=function(){var t,n,e,r=ox,i=ax,o=sx,a=cx,u=fx,c=[0,1/0],f=[[-1/0,-1/0],[1/0,1/0]],s=250,l=Dr,h=pt(\"start\",\"zoom\",\"end\"),d=500,p=0,g=10;function y(t){t.property(\"__zoom\",ux).on(\"wheel.zoom\",M).on(\"mousedown.zoom\",A).on(\"dblclick.zoom\",T).filter(u).on(\"touchstart.zoom\",S).on(\"touchmove.zoom\",E).on(\"touchend.zoom touchcancel.zoom\",k",
+ "expect": {
+  "d3": "6.7.0"
+ }
+}

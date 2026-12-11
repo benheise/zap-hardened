@@ -1,0 +1,15 @@
+{
+ "source": "npm:backbone@1.4.1 backbone-min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/backbone-min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(function(r){var n=typeof self==\"object\"\u0026\u0026self.self===self\u0026\u0026self||typeof global==\"object\"\u0026\u0026global.global===global\u0026\u0026global;if(typeof define===\"function\"\u0026\u0026define.amd){define([\"underscore\",\"jquery\",\"exports\"],function(t,e,i){n.Backbone=r(n,i,t,e)})}else if(typeof exports!==\"undefined\"){var t=require(\"underscore\"),e;try{e=require(\"jquery\")}catch(t){}r(n,exports,t,e)}else{n.Backbone=r(n,{},n._,n.jQuery||n.Zepto||n.ender||n.$)}})(function(t,h,x,e){var i=t.Backbone;var a=Array.prototype.slice;h.VERSION=\"1.4.1\";h.$=e;h.noConflict=function(){t.Backbone=i;return this};h.emulateHTTP=false;h.emulateJSON=false;var r=h.Events={};var o=/\\s+/;var l;var u=function(t,e,i,r,n){var s=0,a;if(i\u0026\u0026typeof i===\"object\"){if(r!==void 0\u0026\u0026\"context\"in n\u0026\u0026n.context===void 0)n.context=r;for(a=x.keys(i);s\u003ca.length;s++){e=u(t,e,a[s],i[a[s]],n)}}else if(i\u0026\u0026o.test(i)){for(a=i.split(o);s\u003ca.length;s++){e=t(e,a[s],r,n)}}else{e=t(e,i,r,n)}return e};r.on=function(t,e,i){this._events=u(n,this._events||{},t,e,{context:i,ctx:this,listening:l});if(l){var r=this._listeners||(this._listeners={});r[l.id]=l;l.interop=false}return this};r.listenTo=function(t,e,i){if(!t)return this;var r=t._listenId||(t._listenId=x.uniqueId(\"l\"));var n=this._listeningTo||(this._listeningTo={});var s=l=n[r];if(!s){this._listenId||(this._listenId=x.uniqueId(\"l\"));s=l=n[r]=new p(this,t)}var a=c(t,e,i,this);l=void 0;if(a)throw a;if(s.interop)s.on(e,i);return this};var n=function(t,e,i,r){if(i){var n=t[e]||(t[e]=[]);var s=r.context,a=r.ctx,o=r.list",
+ "expect": {
+  "backbone": "1.4.1"
+ }
+}

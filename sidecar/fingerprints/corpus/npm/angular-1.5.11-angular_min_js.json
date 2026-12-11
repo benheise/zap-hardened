@@ -1,0 +1,15 @@
+{
+ "source": "npm:angular@1.5.11 angular.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/angular.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*\n AngularJS v1.5.11\n (c) 2010-2017 Google, Inc. http://angularjs.org\n License: MIT\n*/\n(function(y){'use strict';function G(a,b){b=b||Error;return function(){var d=arguments[0],c;c=\"[\"+(a?a+\":\":\"\")+d+\"] http://errors.angularjs.org/1.5.11/\"+(a?a+\"/\":\"\")+d;for(d=1;d\u003carguments.length;d++){c=c+(1==d?\"?\":\"\u0026\")+\"p\"+(d-1)+\"=\";var f=encodeURIComponent,e;e=arguments[d];e=\"function\"==typeof e?e.toString().replace(/ \\{[\\s\\S]*$/,\"\"):\"undefined\"==typeof e?\"undefined\":\"string\"!=typeof e?JSON.stringify(e):e;c+=f(e)}return new b(c)}}function la(a){if(null==a||Ya(a))return!1;if(I(a)||D(a)||F\u0026\u0026a instanceof\nF)return!0;var b=\"length\"in Object(a)\u0026\u0026a.length;return ba(b)\u0026\u0026(0\u003c=b\u0026\u0026(b-1 in a||a instanceof Array)||\"function\"===typeof a.item)}function q(a,b,d){var c,f;if(a)if(C(a))for(c in a)\"prototype\"===c||\"length\"===c||\"name\"===c||a.hasOwnProperty\u0026\u0026!a.hasOwnProperty(c)||b.call(d,a[c],c,a);else if(I(a)||la(a)){var e=\"object\"!==typeof a;c=0;for(f=a.length;c\u003cf;c++)(e||c in a)\u0026\u0026b.call(d,a[c],c,a)}else if(a.forEach\u0026\u0026a.forEach!==q)a.forEach(b,d,a);else if(xc(a))for(c in a)b.call(d,a[c],c,a);else if(\"function\"===\ntypeof a.hasOwnProperty)for(c in a)a.hasOwnProperty(c)\u0026\u0026b.call(d,a[c],c,a);else for(c in a)ua.call(a,c)\u0026\u0026b.call(d,a[c],c,a);return a}function yc(a,b,d){for(var c=Object.keys(a).sort(),f=0;f\u003cc.length;f++)b.call(d,a[c[f]],c[f]);return c}function zc(a){return function(b,d){a(d,b)}}function ke(){return++sb}function Rb(a,b,d){for(var c=a.$$hashKey,f=0,e=b.length;f\u003ce;++f){var g=b[f];if(E(g)||C(g))for(var\n/* … */\nq\");break}return ub.name_=f},qe=/:/g,Oa=[\"ng-\",\"data-ng-\",\"ng:\",\"x-ng-\"],te=function(a){var b=a.currentScript,b=b\u0026\u0026b.getAttribute(\"src\");if(!b)return!0;var d=a.createElement(\"a\");d.href=b;if(a.location.origin===d.origin)return!0;switch(d.protocol){case \"http:\":case \"https:\":case \"ftp:\":case \"blob:\":case \"file:\":case \"data:\":return!0;\ndefault:return!1}}(y.document),we=/[A-Z]/g,Ic=!1,La=3,Ae={full:\"1.5.11\",major:1,minor:5,dot:11,codeName:\"princely-quest\"};W.expando=\"ng339\";var jb=W.cache={},bg=1;W._data=function(a){return this.cache[a[this.expando]]||{}};var Xf=/([:\\-_]+(.))/g,Yf=/^moz([A-Z])/,Ab={mouseleave:\"mouseout\",mouseenter:\"mouseover\"},Yb=G(\"jqLite\"),ag=/^\u003c([\\w-]+)\\s*\\/?\u003e(?:\u003c\\/\\1\u003e|)$/,Xb=/\u003c|\u0026#?\\w+;/,Zf=/\u003c([\\w:-]+)/,$f=/\u003c(?!area|br|col|embed|hr|img|input|link|meta|param)(([\\w:-]+)[^\u003e]*)\\/\u003e/g",
+ "expect": {
+  "angularjs": "1.5.11"
+ }
+}

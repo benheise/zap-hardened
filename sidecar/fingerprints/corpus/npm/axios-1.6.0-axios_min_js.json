@@ -1,0 +1,15 @@
+{
+ "source": "npm:axios@1.6.0 dist/axios.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/axios.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).axios=t()}(this,(function(){\"use strict\";function e(t){return e=\"function\"==typeof Symbol\u0026\u0026\"symbol\"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e\u0026\u0026\"function\"==typeof Symbol\u0026\u0026e.constructor===Symbol\u0026\u0026e!==Symbol.prototype?\"symbol\":typeof e},e(t)}function t(e,t){if(!(e instanceof t))throw new TypeError(\"Cannot call a class as a function\")}function n(e,t){for(var n=0;n\u003ct.length;n++){var r=t[n];r.enumerable=r.enumerable||!1,r.configurable=!0,\"value\"in r\u0026\u0026(r.writable=!0),Object.defineProperty(e,r.key,r)}}function r(e,t,r){return t\u0026\u0026n(e.prototype,t),r\u0026\u0026n(e,r),Object.defineProperty(e,\"prototype\",{writable:!1}),e}function o(e,t){return function(e){if(Array.isArray(e))return e}(e)||function(e,t){var n=null==e?null:\"undefined\"!=typeof Symbol\u0026\u0026e[Symbol.iterator]||e[\"@@iterator\"];if(null==n)return;var r,o,i=[],a=!0,s=!1;try{for(n=n.call(e);!(a=(r=n.next()).done)\u0026\u0026(i.push(r.value),!t||i.length!==t);a=!0);}catch(e){s=!0,o=e}finally{try{a||null==n.return||n.return()}finally{if(s)throw o}}return i}(e,t)||function(e,t){if(!e)return;if(\"string\"==typeof e)return i(e,t);var n=Object.prototype.toString.call(e).slice(8,-1);\"Object\"===n\u0026\u0026e.constructor\u0026\u0026(n=e.constructor.name);if(\"Map\"===n||\"Set\"===n)return Array.from(e);if(\"Arguments\"===n||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n\n/* … */\n:a,onUploadProgress:a,onDownloadProgress:a,decompress:a,maxContentLength:a,maxBodyLength:a,beforeRedirect:a,transport:a,httpAgent:a,httpsAgent:a,cancelToken:a,socketPath:a,responseEncoding:a,validateStatus:s,headers:function(e,t){return o(je(e),je(t),!0)}};return q.forEach(Object.keys(Object.assign({},e,t)),(function(r){var i=u[r]||o,a=i(e[r],t[r],r);q.isUndefined(a)\u0026\u0026i!==s||(n[r]=a)})),n}var Ne=\"1.6.0\",xe={};[\"object\",\"boolean\",\"number\",\"function\",\"string\",\"symbol\"].forEach((function(t,n){xe[t]=function(r){return e(r)===t||\"a\"+(n\u003c1?\"n \":\" \")+t}}));var Pe={};xe.transitional=function(e,t,n){function r(e,t){return\"[Axios v1.6.0] Transitional option '\"+e+\"'\"+t+(n?\". \"+n:\"\")}return function(n,o,i){if(!1===e)throw new M(r(o,\" has been removed\"+(t?\" in \"+t:\"\")),M.ERR_DEPRECATED);return t\u0026\u0026!Pe[o]\u0026\u0026(Pe[o]=!0,console.warn(r(o,\" has been deprecated since v\"+t+\" and will be removed in the near future\"))),!e||e(n,o,i)}};var ke={assertOptions:function(t,n,r){if(\"object\"!==e(t))throw new M(\"options must be an object\",M.ERR_BAD_OPTI",
+ "expect": {
+  "axios": "1.6.0"
+ }
+}

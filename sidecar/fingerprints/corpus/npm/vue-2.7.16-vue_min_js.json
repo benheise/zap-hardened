@@ -1,0 +1,15 @@
+{
+ "source": "npm:vue@2.7.16 dist/vue.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/vue.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Vue.js v2.7.16\n * (c) 2014-2023 Evan You\n * Released under the MIT License.\n */\n/*!\n * Vue.js v2.7.16\n * (c) 2014-2023 Evan You\n * Released under the MIT License.\n */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).Vue=e()}(this,(function(){\"use strict\";var t=Object.freeze({}),e=Array.isArray;function n(t){return null==t}function r(t){return null!=t}function o(t){return!0===t}function i(t){return\"string\"==typeof t||\"number\"==typeof t||\"symbol\"==typeof t||\"boolean\"==typeof t}function a(t){return\"function\"==typeof t}function s(t){return null!==t\u0026\u0026\"object\"==typeof t}var c=Object.prototype.toString;function u(t){return\"[object Object]\"===c.call(t)}function l(t){var e=parseFloat(String(t));return e\u003e=0\u0026\u0026Math.floor(e)===e\u0026\u0026isFinite(t)}function f(t){return r(t)\u0026\u0026\"function\"==typeof t.then\u0026\u0026\"function\"==typeof t.catch}function d(t){return null==t?\"\":Array.isArray(t)||u(t)\u0026\u0026t.toString===c?JSON.stringify(t,p,2):String(t)}function p(t,e){return e\u0026\u0026e.__v_isRef?e.value:e}function v(t){var e=parseFloat(t);return isNaN(e)?t:e}function h(t,e){for(var n=Object.create(null),r=t.split(\",\"),o=0;o\u003cr.length;o++)n[r[o]]=!0;return e?function(t){return n[t.toLowerCase()]}:function(t){return n[t]}}var m=h(\"slot,component\",!0),g=h(\"key,ref,slot,slot-scope,is\");function y(t,e){var n=t.length;if(n){if(e===t[n-1])return void(t.length=n-1);var r=t.indexOf(e);if(r\u003e\n/* … */\n){n=t}))}function Nn(t){return function(e,n){if(void 0===n\u0026\u0026(n=ut),n)return function(t,e,n){var r=t.$options;r[e]=$r(r[e],n)}(n,t,e)}}var Pn=Nn(\"beforeMount\"),Dn=Nn(\"mounted\"),Mn=Nn(\"beforeUpdate\"),In=Nn(\"updated\"),Ln=Nn(\"beforeDestroy\"),Rn=Nn(\"destroyed\"),Fn=Nn(\"activated\"),Hn=Nn(\"deactivated\"),Bn=Nn(\"serverPrefetch\"),Un=Nn(\"renderTracked\"),zn=Nn(\"renderTriggered\"),Vn=Nn(\"errorCaptured\");var Kn=\"2.7.16\";var Jn=Object.freeze({__proto__:null,version:Kn,defineComponent:function(t){return t},ref:function(t){return Ut(t,!1)},shallowRef:function(t){return Ut(t,!0)},isRef:Bt,toRef:Vt,toRefs:function(t){var n=e(t)?new Array(t.length):{};for(var r in t)n[r]=Vt(t,r);return n},unref:function(t){return Bt(t)?t.value:t},proxyRefs:function(t){if(Lt(t))return t;for(var e={},n=Object.keys(t),r=0;r\u003cn.length;r++",
+ "expect": {
+  "vue": "2.7.16"
+ }
+}

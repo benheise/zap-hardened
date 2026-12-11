@@ -1,0 +1,15 @@
+{
+ "source": "npm:core-js-bundle@3.35.1 minified.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/minified.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * core-js 3.35.1\n * © 2014-2024 Denis Pushkarev (zloirock.ru)\n * license: https://github.com/zloirock/core-js/blob/v3.35.1/LICENSE\n * source: https://github.com/zloirock/core-js\n */\n!function(t){\"use strict\";var r,e,n;r=[function(t,r,e){e(1),e(97),e(98),e(99),e(100),e(101),e(102),e(103),e(104),e(105),e(106),e(107),e(108),e(109),e(110),e(111),e(124),e(126),e(136),e(137),e(139),e(143),e(146),e(148),e(150),e(151),e(152),e(153),e(155),e(156),e(158),e(159),e(161),e(165),e(166),e(167),e(168),e(173),e(174),e(176),e(177),e(178),e(180),e(183),e(184),e(185),e(186),e(187),e(192),e(194),e(195),e(197),e(200),e(201),e(202),e(203),e(204),e(206),e(216),e(218),e(221),e(223),e(224),e(225),e(226),e(227),e(231),e(232),e(234),e(235),e(236),e(238),e(239),e(240),e(93),e(241),e(242),e(250),e(252),e(254),e(255),e(256),e(257),e(258),e(260),e(261),e(262),e(263),e(264),e(266),e(267),e(268),e(269),e(270),e(271),e(272),e(273),e(277),e(278),e(280),e(282),e(283),e(284),e(285),e(286),e(288),e(290),e(291),e(292),e(293),e(295),e(296),e(298),e(299),e(300),e(301),e(303),e(304),e(305),e(306),e(307),e(308),e(309),e(310),e(311),e(313),e(314),e(315),e(316),e(317),e(318),e(319),e(320),e(321),e(322),e(323),e(325),e(326),e(327),e(328),e(352),e(353),e(354),e(355),e(356),e(357),e(358),e(359),e(360),e(362),e(363),e(364),e(365),e(366),e(367),e(368),e(369),e(370),e(371),e(378),e(379),e(381),e(382),e(383),e(384),e(385),e(387),e(388),e(390),e(393),e(394),e(395),e(396),e(397),e(401),e(402),e(404),e(405),e(406),e(407),e(4\n/* … */\n))return u;throw new a(\"Can't convert object to primitive value\")}},function(t,r,e){var n=e(4),o=e(34),i=e(38),a=e(40),u=e(26),c=e(25),f=n.Symbol,s=o(\"wks\"),l=c?f[\"for\"]||f:f\u0026\u0026f.withoutSetter||a;t.exports=function(t){return i(s,t)||(s[t]=u\u0026\u0026i(f,t)?f[t]:l(\"Symbol.\"+t)),s[t]}},function(r,e,n){var o=n(35),i=n(36);(r.exports=function(r,e){return i[r]||(i[r]=e!==t?e:{})})(\"versions\",[]).push({version:\"3.35.1\",mode:o?\"pure\":\"global\",copyright:\"© 2014-2024 Denis Pushkarev (zloirock.ru)\",license:\"https://github.com/zloirock/core-js/blob/v3.35.1/LICENSE\",source:\"https://github.com/zloirock/core-js\"})},function(t,r,e){t.exports=!1},function(t,r,e){var n=e(4),o=e(37),i=\"__core-js_shared__\",a=n[i]||o(i,{});t.exports=a},function(t,r,e){var n=e(4),o=Object.defineProperty;t.exports=function(t,r){try{o(n,t,{value:r,configurable:!0,writable:!0})}catch(e){n[t]=r}return r}},function(t,r,e){var n=e(14),o=e(39),i=n({}.hasOwnProperty);t.exports=Objec",
+ "expect": {
+  "core-js": "3.35.1"
+ }
+}

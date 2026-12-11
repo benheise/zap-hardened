@@ -24,8 +24,12 @@ fingerprints.json
 
 technologies.json
   Written for this project, not derived from Wappalyzer, webappanalyzer,
-  HTTPArchive/wappalyzer or wappalyzergo. Apache License 2.0. CPE names
-  follow the NVD CPE dictionary.
+  HTTPArchive/wappalyzer or wappalyzergo. Apache License 2.0. Patterns come
+  from the files packages publish on npm, from products run in containers,
+  and from vendor documentation (each entry's "basis" says which). CPE names
+  are checked against the NVD CPE dictionary. The test corpus of library
+  excerpts and product pages stays in the repository; the image doesn't
+  contain it.
 
 Go modules compiled into zap-sidecar
 ------------------------------------

@@ -1,0 +1,21 @@
+{
+ "source": "lab:registry@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32772/v2/",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/json; charset=utf-8"
+  ],
+  "Docker-Distribution-Api-Version": [
+   "registry/2.0"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ]
+ },
+ "body": "{}",
+ "expect": {
+  "docker-registry": ""
+ }
+}

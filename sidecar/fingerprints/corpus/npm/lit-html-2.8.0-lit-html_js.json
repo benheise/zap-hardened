@@ -1,0 +1,15 @@
+{
+ "source": "npm:lit-html@2.8.0 lit-html.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/lit-html.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * @license\n * Copyright 2017 Google LLC\n * SPDX-License-Identifier: BSD-3-Clause\n */\nvar t;const i=window,s=i.trustedTypes,e=s?s.createPolicy(\"lit-html\",{createHTML:t=\u003et}):void 0,o=\"$lit$\",n=`lit$${(Math.random()+\"\").slice(9)}$`,l=\"?\"+n,h=`\u003c${l}\u003e`,r=document,u=()=\u003er.createComment(\"\"),d=t=\u003enull===t||\"object\"!=typeof t\u0026\u0026\"function\"!=typeof t,c=Array.isArray,v=t=\u003ec(t)||\"function\"==typeof(null==t?void 0:t[Symbol.iterator]),a=\"[ \\t\\n\\f\\r]\",f=/\u003c(?:(!--|\\/[^a-zA-Z])|(\\/?[a-zA-Z][^\u003e\\s]*)|(\\/?$))/g,_=/--\u003e/g,m=/\u003e/g,p=RegExp(`\u003e|${a}(?:([^\\\\s\"'\u003e=/]+)(${a}*=${a}*(?:[^ \\t\\n\\f\\r\"'\\`\u003c\u003e=]|(\"|')|))|$)`,\"g\"),g=/'/g,$=/\"/g,y=/^(?:script|style|textarea|title)$/i,w=t=\u003e(i,...s)=\u003e({_$litType$:t,strings:i,values:s}),x=w(1),b=w(2),T=Symbol.for(\"lit-noChange\"),A=Symbol.for(\"lit-nothing\"),E=new WeakMap,C=r.createTreeWalker(r,129,null,!1);function P(t,i){if(!Array.isArray(t)||!t.hasOwnProperty(\"raw\"))throw Error(\"invalid template strings array\");return void 0!==e?e.createHTML(i):i}const V=(t,i)=\u003e{const s=t.length-1,e=[];let l,r=2===i?\"\u003csvg\u003e\":\"\",u=f;for(let i=0;i\u003cs;i++){const s=t[i];let d,c,v=-1,a=0;for(;a\u003cs.length\u0026\u0026(u.lastIndex=a,c=u.exec(s),null!==c);)a=u.lastIndex,u===f?\"!--\"===c[1]?u=_:void 0!==c[1]?u=m:void 0!==c[2]?(y.test(c[2])\u0026\u0026(l=RegExp(\"\u003c/\"+c[2],\"g\")),u=p):void 0!==c[3]\u0026\u0026(u=p):u===p?\"\u003e\"===c[0]?(u=null!=l?l:f,v=-1):void 0===c[1]?v=-2:(v=u.lastIndex-c[2].length,d=c[1],u=void 0===c[3]?p:'\"'===c[3]?$:g):u===$||u===g?u=p:u===_||u===m?u=f:(u=p,l=void 0);const w=u===p\u0026\u0026t[i+1].startsWith(\"/\u003e\")?\" \":\"\n/* … */\nid 0:i.host)\u0026\u0026void 0!==s?s:this.element,t):this._$AH.handleEvent(t)}}class Z{constructor(t,i,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=i,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){S(this,t)}}const j={O:o,P:n,A:l,C:1,M:V,L:M,R:v,D:S,I:R,V:k,H:L,N:z,U:H,F:Z},B=i.litHtmlPolyfillSupport;null==B||B(N,R),(null!==(t=i.litHtmlVersions)\u0026\u0026void 0!==t?t:i.litHtmlVersions=[]).push(\"2.8.0\");const D=(t,i,s)=\u003e{var e,o;const n=null!==(e=null==s?void 0:s.renderBefore)\u0026\u0026void 0!==e?e:i;let l=n._$litPart$;if(void 0===l){const t=null!==(o=null==s?void 0:s.renderBefore)\u0026\u0026void 0!==o?o:null;n._$litPart$=l=new R(i.insertBefore(u(),t),t,void 0,null!=s?s:{})}return l._$AI(t),l};export{j as _$LH,x as html,T as noChange,A as nothing,D as render,b as svg};\n//# sourceMappingURL=lit-html.js.map\n",
+ "expect": {
+  "lit": "2.8.0"
+ }
+}

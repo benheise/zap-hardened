@@ -1,0 +1,15 @@
+{
+ "source": "npm:chart.js@4.6.3 dist/chart.umd.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/chart.umd.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Chart.js v4.6.3\n * https://www.chartjs.org\n * (c) 2026 Chart.js Contributors\n * Released under the MIT License\n */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).Chart=e()}(this,function(){\"use strict\";var t=Object.freeze({__proto__:null,get Colors(){return La},get Decimation(){return Ra},get Filler(){return Za},get Legend(){return rr},get SubTitle(){return dr},get Title(){return hr},get Tooltip(){return Ar}});function e(){}const i=(()=\u003e{let t=0;return()=\u003et++})();function s(t){return null==t}function n(t){if(Array.isArray\u0026\u0026Array.isArray(t))return!0;const e=Object.prototype.toString.call(t);return\"[object\"===e.slice(0,7)\u0026\u0026\"Array]\"===e.slice(-6)}function o(t){return null!==t\u0026\u0026\"[object Object]\"===Object.prototype.toString.call(t)}function a(t){return(\"number\"==typeof t||t instanceof Number)\u0026\u0026isFinite(+t)}function r(t,e){return a(t)?t:e}function l(t,e){return void 0===t?e:t}const h=(t,e)=\u003e\"string\"==typeof t\u0026\u0026t.endsWith(\"%\")?parseFloat(t)/100:+t/e,c=(t,e)=\u003e\"string\"==typeof t\u0026\u0026t.endsWith(\"%\")?parseFloat(t)/100*e:+t;function d(t,e,i){if(t\u0026\u0026\"function\"==typeof t.call)return t.apply(i,e)}function u(t,e,i,s){let a,r,l;if(n(t))if(r=t.length,s)for(a=r-1;a\u003e=0;a--)e.call(i,t[a],a);else for(a=0;a\u003cr;a++)e.call(i,t[a],a);else if(o(t))for(l=Object.keys(t),r=l.length,a=0;a\u003cr;a++)e.call(i,t[l[a]],l[a])}function f(t,e){let i,s,n,o;if(!t||!e||t.length!\n/* … */\n=document.getElementById(t):t\u0026\u0026t.length\u0026\u0026(t=t[0]),t\u0026\u0026t.canvas\u0026\u0026(t=t.canvas),t}const eo={},io=t=\u003e{const e=to(t);return Object.values(eo).filter(t=\u003et.canvas===e).pop()};function so(t,e,i){const s=Object.keys(t);for(const n of s){const s=+n;if(s\u003e=e){const o=t[n];delete t[n],(i\u003e0||s\u003ee)\u0026\u0026(t[s+i]=o)}}}class no{static defaults=De;static instances=eo;static overrides=me;static registry=An;static version=\"4.6.3\";static getChart=io;static register(...t){An.add(...t),oo()}static unregister(...t){An.remove(...t),oo()}constructor(t,e){const s=this.config=new Yn(e),n=to(t),o=io(n);if(o)throw new Error(\"Canvas is already in use. Chart with ID '\"+o.id+\"' must be destroyed before the canvas with ID '\"+o.canvas.id+\"' can be reused.\");const a=s.createResolver(s.chartOptionScopes(),this.getContext());this.platform",
+ "expect": {
+  "chartjs": "4.6.3"
+ }
+}

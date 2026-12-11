@@ -1,0 +1,15 @@
+{
+ "source": "npm:underscore@1.9.1 underscore-min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/underscore-min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "//     Underscore.js 1.9.1\n//     http://underscorejs.org\n//     (c) 2009-2018 Jeremy Ashkenas, DocumentCloud and Investigative Reporters \u0026 Editors\n//     Underscore may be freely distributed under the MIT license.\n!function(){var n=\"object\"==typeof self\u0026\u0026self.self===self\u0026\u0026self||\"object\"==typeof global\u0026\u0026global.global===global\u0026\u0026global||this||{},r=n._,e=Array.prototype,o=Object.prototype,s=\"undefined\"!=typeof Symbol?Symbol.prototype:null,u=e.push,c=e.slice,p=o.toString,i=o.hasOwnProperty,t=Array.isArray,a=Object.keys,l=Object.create,f=function(){},h=function(n){return n instanceof h?n:this instanceof h?void(this._wrapped=n):new h(n)};\"undefined\"==typeof exports||exports.nodeType?n._=h:(\"undefined\"!=typeof module\u0026\u0026!module.nodeType\u0026\u0026module.exports\u0026\u0026(exports=module.exports=h),exports._=h),h.VERSION=\"1.9.1\";var v,y=function(u,i,n){if(void 0===i)return u;switch(null==n?3:n){case 1:return function(n){return u.call(i,n)};case 3:return function(n,r,t){return u.call(i,n,r,t)};case 4:return function(n,r,t,e){return u.call(i,n,r,t,e)}}return function(){return u.apply(i,arguments)}},d=function(n,r,t){return h.iteratee!==v?h.iteratee(n,r):null==n?h.identity:h.isFunction(n)?y(n,r,t):h.isObject(n)\u0026\u0026!h.isArray(n)?h.matcher(n):h.property(n)};h.iteratee=v=function(n,r){return d(n,r,1/0)};var g=function(u,i){return i=null==i?u.length-1:+i,function(){for(var n=Math.max(arguments.length-i,0),r=Array(n),t=0;t\u003cn;t++)r[t]=arguments[t+i];switch(i){case 0:return u.call(this,r);case 1:return u.call(this,",
+ "expect": {
+  "underscore": "1.9.1"
+ }
+}

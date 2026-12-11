@@ -1,0 +1,15 @@
+{
+ "source": "npm:moment@2.31.0 min/moment.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/moment.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "//! moment.js\n//! version : 2.31.0\n//! authors : Tim Wood, Iskren Chernev, Moment.js contributors\n//! license : MIT\n//! momentjs.com\n((e,t)=\u003e{\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):e.moment=t()})(this,function(){var U;function y(){return U.apply(null,arguments)}function g(e){return e instanceof Array||\"[object Array]\"===Object.prototype.toString.call(e)}function F(e){return null!=e\u0026\u0026\"[object Object]\"===Object.prototype.toString.call(e)}function c(e,t){return Object.prototype.hasOwnProperty.call(e,t)}function L(e){if(Object.getOwnPropertyNames)return 0===Object.getOwnPropertyNames(e).length;for(var t in e)if(c(e,t))return;return 1}function w(e){return void 0===e}function p(e){return\"number\"==typeof e||\"[object Number]\"===Object.prototype.toString.call(e)}function V(e){return e instanceof Date||\"[object Date]\"===Object.prototype.toString.call(e)}function G(e,t){for(var n=[],s=e.length,i=0;i\u003cs;++i)n.push(t(e[i],i));return n}function k(e,t){for(var n in t)c(t,n)\u0026\u0026(e[n]=t[n]);return c(t,\"toString\")\u0026\u0026(e.toString=t.toString),c(t,\"valueOf\")\u0026\u0026(e.valueOf=t.valueOf),e}function l(e,t,n,s){return Lt(e,t,n,s,!0).utc()}function M(e){return null==e._pf\u0026\u0026(e._pf={empty:!1,unusedTokens:[],unusedInput:[],overflow:-2,charsLeftOver:0,nullInput:!1,invalidEra:null,invalidMonth:null,invalidOffset:null,invalidFormat:!1,userInvalidated:!1,iso:!1,parsedDateParts:[],era:null,meridiem:null,rfc2822:!1,weekdayMismatch:!1}),e._p\n/* … */\nate()},H.toISOString=Un,H.toString=Un,H.toJSON=Un,H.locale=an,H.localeData=on,H.toIsoString=e(\"toIsoString() is deprecated. Please use toISOString() instead (notice the capitals)\",Un),H.lang=ze,s(\"X\",0,0,\"unix\"),s(\"x\",0,0,\"valueOf\"),d(\"x\",ye),d(\"X\",/[+-]?\\d+(\\.\\d{1,3})?/),v(\"X\",function(e,t,n){n._d=new Date(1e3*parseFloat(e))}),v(\"x\",function(e,t,n){n._d=new Date(_(e))}),\n//! moment.js\ny.version=\"2.31.0\",U=R,y.fn=o,y.min=function(){return Vt(\"isBefore\",[].slice.call(arguments,0))},y.max=function(){return Vt(\"isAfter\",[].slice.call(arguments,0))},y.now=function(){return Date.now?Date.now():+new Date},y.utc=l,y.unix=function(e){return R(1e3*e)},y.months=function(e,t){return kn(e,t,\"months\")},y.isDate=V,y.locale=wt,y.invalid=A,y.duration=C,y.isMoment=D,y.weekdays=function(e,t,n){return Mn(e,t,n,\"we",
+ "expect": {
+  "moment": "2.31.0"
+ }
+}

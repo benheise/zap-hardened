@@ -1,0 +1,15 @@
+{
+ "source": "npm:imagesloaded@5.0.0 imagesloaded.pkgd.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/imagesloaded.pkgd.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * imagesLoaded PACKAGED v5.0.0\n * JavaScript is all like \"You images are done yet or what?\"\n * MIT License\n */\n!function(t,e){\"object\"==typeof module\u0026\u0026module.exports?module.exports=e():t.EvEmitter=e()}(\"undefined\"!=typeof window?window:this,(function(){function t(){}let e=t.prototype;return e.on=function(t,e){if(!t||!e)return this;let i=this._events=this._events||{},s=i[t]=i[t]||[];return s.includes(e)||s.push(e),this},e.once=function(t,e){if(!t||!e)return this;this.on(t,e);let i=this._onceEvents=this._onceEvents||{};return(i[t]=i[t]||{})[e]=!0,this},e.off=function(t,e){let i=this._events\u0026\u0026this._events[t];if(!i||!i.length)return this;let s=i.indexOf(e);return-1!=s\u0026\u0026i.splice(s,1),this},e.emitEvent=function(t,e){let i=this._events\u0026\u0026this._events[t];if(!i||!i.length)return this;i=i.slice(0),e=e||[];let s=this._onceEvents\u0026\u0026this._onceEvents[t];for(let n of i){s\u0026\u0026s[n]\u0026\u0026(this.off(t,n),delete s[n]),n.apply(this,e)}return this},e.allOff=function(){return delete this._events,delete this._onceEvents,this},t})),\n/*!\n * imagesLoaded v5.0.0\n * JavaScript is all like \"You images are done yet or what?\"\n * MIT License\n */\nfunction(t,e){\"object\"==typeof module\u0026\u0026module.exports?module.exports=e(t,require(\"ev-emitter\")):t.imagesLoaded=e(t,t.EvEmitter)}(\"undefined\"!=typeof window?window:this,(function(t,e){let i=t.jQuery,s=t.console;function n(t,e,o){if(!(this instanceof n))return new n(t,e,o);let r=t;var h;(\"string\"==typeof t\u0026\u0026(r=document.querySelectorAll(t)),r)?(this.elements=(h=r,Array.isAr",
+ "expect": {
+  "imagesloaded": "5.0.0"
+ }
+}

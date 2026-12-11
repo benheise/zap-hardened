@@ -1,0 +1,54 @@
+{
+ "source": "lab:mirror.gcr.io/n8nio/n8n@sha256:9a233a6b05e1265c17b6969e4e8514529981cb2b9711c8b8e3d5be2b6b44eb03",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32843/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "no-cache, no-store, must-revalidate, proxy-revalidate"
+  ],
+  "Connection": [
+   "keep-alive"
+  ],
+  "Content-Security-Policy": [
+   "script-src 'nonce-WhAW-pvq5i43PYUHpXJxvg' 'strict-dynamic' 'unsafe-eval'; object-src 'none'; base-uri 'none'"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Cross-Origin-Opener-Policy": [
+   "same-origin-allow-popups"
+  ],
+  "Cross-Origin-Resource-Policy": [
+   "same-origin"
+  ],
+  "Keep-Alive": [
+   "timeout=5"
+  ],
+  "Origin-Agent-Cluster": [
+   "?1"
+  ],
+  "Referrer-Policy": [
+   "no-referrer"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Frame-Options": [
+   "SAMEORIGIN"
+  ],
+  "X-Permitted-Cross-Domain-Policies": [
+   "none"
+  ],
+  "X-Xss-Protection": [
+   "0"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html lang=\"en\">\n\t<head>\n\t\t<meta charset=\"utf-8\" />\n\t\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n\t\t<meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\" />\n\t\t<link rel=\"icon\" href=\"/favicon.ico\" />\n\t\t<meta name=\"n8n:config:rest-endpoint\" content=\"cmVzdA==\"><meta name=\"n8n:config:sentry\" content=\"eyJkc24iOiIiLCJlbnZpcm9ubWVudCI6ImRldmVsb3BtZW50IiwicmVsZWFzZSI6Im44bkAzLjUuNiJ9\">\n\t\t<link rel=\"stylesheet\" href=\"/static/prefers-color-scheme.css\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<script src=\"/static/base-path.js\" type=\"text/javascript\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\"></script>\n\t\t<script src=\"/static/posthog.init.js\" type=\"text/javascript\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\"></script>\n\n\t\t<title>n8n.io - Workflow Automation</title>\n\t\t<meta property=\"csp-nonce\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<script type=\"module\" crossorigin src=\"/assets/index-BBXBI5EC.js\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\"></script>\n\t\t<link rel=\"modulepreload\" crossorigin href=\"/assets/rolldown-runtime-D91UGjqs.js\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<link rel=\"modulepreload\" crossorigin href=\"/assets/vendor-04xUyFWf.js\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<link rel=\"modulepreload\" crossorigin href=\"/assets/app-BkD-1llc.js\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<link rel=\"stylesheet\" crossorigin href=\"/assets/vendor-BpMiN8nO.css\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t\t<link rel=\"stylesheet\" crossorigin href=\"/assets/app-V75-Q2s6.css\" nonce=\"WhAW-pvq5i43PYUHpXJxvg\">\n\t<script nonce=\"WhAW-pvq5i43PYUHpXJxvg\">window.__n8nSettings = {\"settingsMode\":\"public\",\"defaultLocale\":\"en\",\"userManagement\":{\"authenticationMethod\":\"email\",\"showSetupOnFirstLoad\":true,\"smtpSetup\":false,\"passwordMinLength\":8},\"sso\":{\"saml\":{\"loginEnabled\":false},\"ldap\":{\"loginEnabled\":false,\"loginLabel\":\"\"},\"oidc\":{\"loginEnabled\":false,\"loginUrl\":\"http://localhost:5678/rest/sso/oidc/login\"}},\"authCookie\":{\"secure\":true},\"previewMode\":false,\"enterprise\":{\"saml\":false,\"ldap\":false,\"oidc\":false},\"communityNodesEnabled\":true,\"activeModules\":[\"policy-infrastructure\",\"inbound-auth-core\",\"insights\",\"community-packages\",\"data-table\",\"oauth-server\",\"mcp\",\"mcp-servers\",\"mcp-discovery\",\"breaking-changes\",\"quick-connect\",\"workflow-builder\",\"favorites\",\"redaction\",\"instance-registry\",\"otel\",\"instance-version-history\",\"encryption-key-manager\",\"oauth-jwe\",\"n8n-packages\",\"runtime-credentials\",\"mcp-registry\",\"mcp-guard\",\"inbox\",\"skills\",\"instance-ai\",\"knowledge\",\"agents\",\"agent-evals\"],\"expressionEngine\":\"quickjs\"};</script></head>\n\t<body>\n\t\t<noscript>\n\t\t\t<strong\n\t\t\t\t>We're sorry but the n8n Editor-UI doesn't work properly without JavaScript enabled. Please\n\t\t\t\tenable it to continue.</strong\n\t\t\t>\n\t\t</noscript>\n\t\t<div id=\"app\"></div>\n\t</body>\n</html>\n",
+ "expect": {
+  "n8n": ""
+ }
+}

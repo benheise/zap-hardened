@@ -1,0 +1,15 @@
+{
+ "source": "npm:@hotwired/turbo@7.3.0 dist/turbo.es2017-umd.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/turbo.es2017-umd.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*\nTurbo 7.3.0\nCopyright © 2023 37signals LLC\n */\n(function (global, factory) {\n    typeof exports === 'object' \u0026\u0026 typeof module !== 'undefined' ? factory(exports) :\n    typeof define === 'function' \u0026\u0026 define.amd ? define(['exports'], factory) :\n    (global = typeof globalThis !== 'undefined' ? globalThis : global || self, factory(global.Turbo = {}));\n})(this, (function (exports) { 'use strict';\n\n    (function () {\n        if (window.Reflect === undefined ||\n            window.customElements === undefined ||\n            window.customElements.polyfillWrapFlushCallback) {\n            return;\n        }\n        const BuiltInHTMLElement = HTMLElement;\n        const wrapperForTheName = {\n            HTMLElement: function HTMLElement() {\n                return Reflect.construct(BuiltInHTMLElement, [], this.constructor);\n            },\n        };\n        window.HTMLElement = wrapperForTheName[\"HTMLElement\"];\n        HTMLElement.prototype = BuiltInHTMLElement.prototype;\n        HTMLElement.prototype.constructor = HTMLElement;\n        Object.setPrototypeOf(HTMLElement, BuiltInHTMLElement);\n    })();\n\n    /**\n     * The MIT License (MIT)\n     * \n     * Copyright (c) 2019 Javan Makhmali\n     * \n     * Permission is hereby granted, free of charge, to any person obtaining a copy\n     * of this software and associated documentation files (the \"Software\"), to deal\n     * in the Software without restriction, including without limitation the rights\n     * to use, copy, modify, merge, publish,",
+ "expect": {
+  "turbo": "7.3.0"
+ }
+}

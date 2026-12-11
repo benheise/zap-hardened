@@ -1,0 +1,15 @@
+{
+ "source": "npm:uikit@3.25.33 dist/css/uikit.min.css",
+ "captured": "2026-12-11",
+ "url": "https://static.example/uikit.min.css",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "text/css"
+  ]
+ },
+ "body": "/*! UIkit 3.25.33 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */html{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,\"Noto Sans\",sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\",\"Segoe UI Symbol\",\"Noto Color Emoji\";font-size:16px;font-weight:400;line-height:1.5;-webkit-text-size-adjust:100%;background:#fff;color:#666}body{margin:0}.uk-link,a{color:#1e87f0;text-decoration:none;cursor:pointer}.uk-link-toggle:hover .uk-link,.uk-link:hover,a:hover{color:#0f6ecd;text-decoration:underline}.uk-link-toggle:hover .uk-link:has(.uk-text-middle),.uk-link:has(.uk-text-middle),a:has(.uk-text-middle){text-underline-offset:0.1875em}abbr[title]{text-decoration:underline dotted}b,strong{font-weight:bolder}:not(pre)\u003ecode,:not(pre)\u003ekbd,:not(pre)\u003esamp{font-family:Consolas,monaco,monospace;font-size:.875rem;color:#f0506e;white-space:nowrap;padding:2px 6px;background:#f8f8f8}em{color:#f0506e}ins{background:#ffd;color:#666;text-decoration:none}mark{background:#ffd;color:#666}q{font-style:italic}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sup{top:-.5em}sub{bottom:-.25em}audio,canvas,iframe,img,svg,video{vertical-align:middle}canvas,img,svg,video{max-width:100%;box-sizing:border-box;height:auto;aspect-ratio:attr(width type(\u003cnumber\u003e))/attr(height type(\u003cnumber\u003e));object-fit:cover}img:not([src]){visibility:hidden;min-width:1px}iframe{border:0}address,dl,fieldset,figure,ol,p,pre,ul{margin:0 0",
+ "expect": {
+  "uikit": "3.25.33"
+ }
+}

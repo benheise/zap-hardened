@@ -1,0 +1,15 @@
+{
+ "source": "npm:slick-carousel@1.8.1 slick/slick.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/slick.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*\n     _ _      _       _\n ___| (_) ___| | __  (_)___\n/ __| | |/ __| |/ /  | / __|\n\\__ \\ | | (__|   \u003c _ | \\__ \\\n|___/_|_|\\___|_|\\_(_)/ |___/\n                   |__/\n\n Version: 1.8.1\n  Author: Ken Wheeler\n Website: http://kenwheeler.github.io\n    Docs: http://kenwheeler.github.io/slick\n    Repo: http://github.com/kenwheeler/slick\n  Issues: http://github.com/kenwheeler/slick/issues\n\n */\n/* global window, document, define, jQuery, setInterval, clearInterval */\n;(function(factory) {\n    'use strict';\n    if (typeof define === 'function' \u0026\u0026 define.amd) {\n        define(['jquery'], factory);\n    } else if (typeof exports !== 'undefined') {\n        module.exports = factory(require('jquery'));\n    } else {\n        factory(jQuery);\n    }\n\n}(function($) {\n    'use strict';\n    var Slick = window.Slick || {};\n\n    Slick = (function() {\n\n        var instanceUid = 0;\n\n        function Slick(element, settings) {\n\n            var _ = this, dataSettings;\n\n            _.defaults = {\n                accessibility: true,\n                adaptiveHeight: false,\n                appendArrows: $(element),\n                appendDots: $(element),\n                arrows: true,\n                asNavFor: null,\n                prevArrow: '\u003cbutton class=\"slick-prev\" aria-label=\"Previous\" type=\"button\"\u003ePrevious\u003c/button\u003e',\n                nextArrow: '\u003cbutton class=\"slick-next\" aria-label=\"Next\" type=\"button\"\u003eNext\u003c/button\u003e',\n                autoplay: false,\n                autoplaySpeed: 3000,\n              ",
+ "expect": {
+  "slick": "1.8.1"
+ }
+}

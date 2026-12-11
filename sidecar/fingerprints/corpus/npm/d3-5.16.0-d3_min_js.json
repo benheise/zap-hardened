@@ -1,0 +1,15 @@
+{
+ "source": "npm:d3@5.16.0 dist/d3.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/d3.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "// https://d3js.org v5.16.0 Copyright 2020 Mike Bostock\n!function(t,n){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?n(exports):\"function\"==typeof define\u0026\u0026define.amd?define([\"exports\"],n):n((t=t||self).d3=t.d3||{})}(this,function(t){\"use strict\";function n(t,n){return t\u003cn?-1:t\u003en?1:t\u003e=n?0:NaN}function e(t){var e;return 1===t.length\u0026\u0026(e=t,t=function(t,r){return n(e(t),r)}),{left:function(n,e,r,i){for(null==r\u0026\u0026(r=0),null==i\u0026\u0026(i=n.length);r\u003ci;){var o=r+i\u003e\u003e\u003e1;t(n[o],e)\u003c0?r=o+1:i=o}return r},right:function(n,e,r,i){for(null==r\u0026\u0026(r=0),null==i\u0026\u0026(i=n.length);r\u003ci;){var o=r+i\u003e\u003e\u003e1;t(n[o],e)\u003e0?i=o:r=o+1}return r}}}var r=e(n),i=r.right,o=r.left;function a(t,n){return[t,n]}function u(t){return null===t?NaN:+t}function c(t,n){var e,r,i=t.length,o=0,a=-1,c=0,f=0;if(null==n)for(;++a\u003ci;)isNaN(e=u(t[a]))||(f+=(r=e-c)*(e-(c+=r/++o)));else for(;++a\u003ci;)isNaN(e=u(n(t[a],a,t)))||(f+=(r=e-c)*(e-(c+=r/++o)));if(o\u003e1)return f/(o-1)}function f(t,n){var e=c(t,n);return e?Math.sqrt(e):e}function s(t,n){var e,r,i,o=t.length,a=-1;if(null==n){for(;++a\u003co;)if(null!=(e=t[a])\u0026\u0026e\u003e=e)for(r=i=e;++a\u003co;)null!=(e=t[a])\u0026\u0026(r\u003ee\u0026\u0026(r=e),i\u003ce\u0026\u0026(i=e))}else for(;++a\u003co;)if(null!=(e=n(t[a],a,t))\u0026\u0026e\u003e=e)for(r=i=e;++a\u003co;)null!=(e=n(t[a],a,t))\u0026\u0026(r\u003ee\u0026\u0026(r=e),i\u003ce\u0026\u0026(i=e));return[r,i]}var l=Array.prototype,h=l.slice,d=l.map;function p(t){return function(){return t}}function v(t){return t}function g(t,n,e){t=+t,n=+n,e=(i=arguments.length)\u003c2?(n=t,t=0,1):i\u003c3?1:+e;for(var r=-1,i=0|Math.max(0,Math.ceil((n-t)/e)),o=new Array(i);++r\u003ci;)o[r\n/* … */\nday=Jd,t.utcMondays=ap,t.utcMonth=hp,t.utcMonths=dp,t.utcSaturday=ip,t.utcSaturdays=lp,t.utcSecond=_d,t.utcSeconds=bd,t.utcSunday=Kd,t.utcSundays=op,t.utcThursday=ep,t.utcThursdays=fp,t.utcTuesday=tp,t.utcTuesdays=up,t.utcWednesday=np,t.utcWednesdays=cp,t.utcWeek=Kd,t.utcWeeks=op,t.utcYear=pp,t.utcYears=vp,t.values=function(t){var n=[];for(var e in t)n.push(t[e]);return n},t.variance=c,t.version=\"5.16.0\",t.voronoi=function(){var t=sb,n=lb,e=null;function r(r){return new Vb(r.map(function(e,i){var o=[Math.round(t(e,i,r)/Ib)*Ib,Math.round(n(e,i,r)/Ib)*Ib];return o.index=i,o.data=e,o}),e)}return r.polygons=function(t){return r(t).polygons()},r.links=function(t){return r(t).links()},r.triangles=function(t){return r(t).triangles()},r.x=function(n){return arguments.length?(t=\"function\"==typeof n?n:fb(",
+ "expect": {
+  "d3": "5.16.0"
+ }
+}

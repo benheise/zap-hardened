@@ -1,0 +1,15 @@
+{
+ "source": "npm:socket.io-client@4.8.4 dist/socket.io.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/socket.io.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Socket.IO v4.8.4\n * (c) 2014-2026 Guillermo Rauch\n * Released under the MIT License.\n */\n!function(t,n){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=n():\"function\"==typeof define\u0026\u0026define.amd?define(n):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).io=n()}(this,(function(){\"use strict\";function t(t,n){(null==n||n\u003et.length)\u0026\u0026(n=t.length);for(var i=0,r=Array(n);i\u003cn;i++)r[i]=t[i];return r}function n(t,n){for(var i=0;i\u003cn.length;i++){var r=n[i];r.enumerable=r.enumerable||!1,r.configurable=!0,\"value\"in r\u0026\u0026(r.writable=!0),Object.defineProperty(t,c(r.key),r)}}function i(t,i,r){return i\u0026\u0026n(t.prototype,i),r\u0026\u0026n(t,r),Object.defineProperty(t,\"prototype\",{writable:!1}),t}function r(t,n){var i=\"undefined\"!=typeof Symbol\u0026\u0026t[Symbol.iterator]||t[\"@@iterator\"];if(!i){if(Array.isArray(t)||(i=v(t))||n\u0026\u0026t\u0026\u0026\"number\"==typeof t.length){i\u0026\u0026(t=i);var r=0,e=function(){};return{s:e,n:function(){return r\u003e=t.length?{done:!0}:{done:!1,value:t[r++]}},e:function(t){throw t},f:e}}throw new TypeError(\"Invalid attempt to iterate non-iterable instance.\\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.\")}var o,s=!0,u=!1;return{s:function(){i=i.call(t)},n:function(){var t=i.next();return s=t.done,t},e:function(t){u=!0,o=t},f:function(){try{s||null==i.return||i.return()}finally{if(u)throw o}}}}function e(){return e=Object.assign?Object.assign.bind():function(t){for(var n=1;n\u003carguments.length;n++){var i=arguments[n];for(var r in i)({}).hasOwnProper",
+ "expect": {
+  "socketio": "4.8.4"
+ }
+}

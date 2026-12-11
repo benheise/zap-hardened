@@ -1,0 +1,15 @@
+{
+ "source": "npm:bootstrap-datepicker@1.10.1 dist/js/bootstrap-datepicker.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/bootstrap-datepicker.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Datepicker for Bootstrap v1.10.1 (https://github.com/uxsolutions/bootstrap-datepicker)\n *\n * Licensed under the Apache License v2.0 (https://www.apache.org/licenses/LICENSE-2.0)\n */\n\n!function(a){\"function\"==typeof define\u0026\u0026define.amd?define([\"jquery\"],a):a(\"object\"==typeof exports?require(\"jquery\"):jQuery)}(function(a,b){function c(){return new Date(Date.UTC.apply(Date,arguments))}function d(){var a=new Date;return c(a.getFullYear(),a.getMonth(),a.getDate())}function e(a,b){return a.getUTCFullYear()===b.getUTCFullYear()\u0026\u0026a.getUTCMonth()===b.getUTCMonth()\u0026\u0026a.getUTCDate()===b.getUTCDate()}function f(c,d){return function(){return d!==b\u0026\u0026a.fn.datepicker.deprecated(d),this[c].apply(this,arguments)}}function g(a){return a\u0026\u0026!isNaN(a.getTime())}function h(b,c){function d(a,b){return b.toLowerCase()}var e,f=a(b).data(),g={},h=new RegExp(\"^\"+c.toLowerCase()+\"([A-Z])\");c=new RegExp(\"^\"+c.toLowerCase());for(var i in f)c.test(i)\u0026\u0026(e=i.replace(h,d),g[e]=f[i]);return g}function i(b){var c={};if(q[b]||(b=b.split(\"-\")[0],q[b])){var d=q[b];return a.each(p,function(a,b){b in d\u0026\u0026(c[b]=d[b])}),c}}var j=function(){var b={get:function(a){return this.slice(a)[0]},contains:function(a){for(var b=a\u0026\u0026a.valueOf(),c=0,d=this.length;c\u003cd;c++)if(0\u003c=this[c].valueOf()-b\u0026\u0026this[c].valueOf()-b\u003c864e5)return c;return-1},remove:function(a){this.splice(a,1)},replace:function(a){a\u0026\u0026(Array.isArray(a)||(a=[a]),this.clear(),this.push.apply(this,a))},clear:function(){this.length=0},copy:function(){var a=new j;retur\n/* … */\nate+'\u003c/table\u003e\u003c/div\u003e\u003cdiv class=\"datepicker-decades\"\u003e\u003ctable class=\"table-condensed\"\u003e'+r.headTemplate+r.contTemplate+r.footTemplate+'\u003c/table\u003e\u003c/div\u003e\u003cdiv class=\"datepicker-centuries\"\u003e\u003ctable class=\"table-condensed\"\u003e'+r.headTemplate+r.contTemplate+r.footTemplate+\"\u003c/table\u003e\u003c/div\u003e\u003c/div\u003e\",a.fn.datepicker.DPGlobal=r,a.fn.datepicker.noConflict=function(){return a.fn.datepicker=m,this},a.fn.datepicker.version=\"1.10.1\",a.fn.datepicker.deprecated=function(a){var b=window.console;b\u0026\u0026b.warn\u0026\u0026b.warn(\"DEPRECATED: \"+a)},a(document).on(\"focus.datepicker.data-api click.datepicker.data-api\",'[data-provide=\"datepicker\"]',function(b){var c=a(this);c.data(\"datepicker\")||(b.preventDefault(),n.call(c,\"show\"))}),a(function(){n.call(a('[data-provide=\"datepicker-inline\"]'))})});\n",
+ "expect": {
+  "bootstrap-datepicker": "1.10.1"
+ }
+}
