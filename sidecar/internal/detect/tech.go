@@ -55,11 +55,14 @@ type Tech struct {
 
 // Bases are how a fingerprint was checked: "lab" (seen in a running copy of
 // the product; a fixture is in fingerprints/corpus), "npm" (checked against
-// the package as published on npm), "docs" (vendor documentation only).
+// the package as published on npm), "field" (detected on public sites that
+// were identified as the product independently; fingerprints/field.json has
+// the counts), "docs" (vendor documentation only).
 var Bases = map[string]string{
-	"lab":  "seen in a running copy of the product",
-	"npm":  "checked against the package published on npm",
-	"docs": "from vendor documentation",
+	"lab":   "seen in a running copy of the product",
+	"npm":   "checked against the package published on npm",
+	"field": "detected on public sites identified as the product independently",
+	"docs":  "from vendor documentation",
 }
 
 // TechDB is the fingerprint database.
@@ -99,7 +102,7 @@ func ParseTechDB(r io.Reader) (*TechDB, error) {
 			return nil, fmt.Errorf("fingerprints: duplicate id %q", t.ID)
 		}
 		if _, ok := Bases[t.Basis]; t.Basis != "" && !ok {
-			return nil, fmt.Errorf("fingerprints: %s: basis %q is not lab, npm or docs", t.ID, t.Basis)
+			return nil, fmt.Errorf("fingerprints: %s: basis %q is not lab, npm, field or docs", t.ID, t.Basis)
 		}
 		db.byID[t.ID] = t
 		for _, name := range []string{t.NPM, t.CDNJS} {

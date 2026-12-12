@@ -14,3 +14,6 @@ api-key
 # Editor swap and backup files
 .*.swp
 *~
+# Field-test results, HARs and search cache: they name third-party hosts
+fieldtest/
+__pycache__/

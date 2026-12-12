@@ -197,6 +197,7 @@ A second, optional container that reads what ZAP recorded, runs detectors ZAP do
 |---|---|---|
 | `npm` | 70 | Run against the files the package publishes on npm, latest and older releases (74 probes in `npm-probes.json`). This found patterns that didn't match the real files (the AngularJS, Handlebars and Select2 banners, jQuery before 1.9) and releases whose minified files carry no banner or put the version elsewhere (Moment 2.29, Axios 1.x, Lodash 4.17.15, TinyMCE 5, pdf.js 2–4) |
 | `lab` | 53 | Seen in a running copy of the product: `scripts/fingerprint-lab.sh` runs 45 products in containers (Jenkins, Grafana, Gitea, Keycloak, Nextcloud, Drupal, Tomcat, Kong, Vault, Pi-hole, Jellyfin and more) and saves the page |
+| `field` | 0 | Detected on public hosts that search engines identified as the product independently, by `scripts/fingerprint-field.py` (see [Field-testing fingerprints](#field-testing-fingerprints)); the counts are in `fingerprints/field.json` |
 | `docs` | 533 | From vendor documentation or documented product behaviour (server banners, cookie names, embed URLs, appliance login paths), not checked here |
 
 `sidecar/fingerprints/corpus/` keeps what was checked: 180 excerpts of published library files (permissively licensed packages only; the others are checked but not stored) and 45 lab pages. `go test` runs the database over all of them, so a pattern change that breaks a detection or a version fails CI. `fingerprints/verified.json` records that every CPE was found in the NVD CPE dictionary, every slug at endoflife.date and every package on npm; the lint test fails on metadata that isn't there.
@@ -211,6 +212,7 @@ go run ./cmd/fpcheck verify                   # new CPEs, EOL slugs, npm names (
 go run ./cmd/fpcheck npm -only <id>           # library: check against npm-probes.json packages
 ../scripts/fingerprint-lab.sh <name>          # product: check against a running container
 go run ./cmd/fpcheck show fingerprints/corpus/lab/<name>.json
+go run ./cmd/fpcheck har page.har             # what the database detects in a HAR file
 ```
 
 Rules (`in`): `header`, `cookie` (name regex, optional value regex), `meta`, `title`, `html`, `script` (script `src`), `url`, `js`, `css`. A `(?P<v>...)` group captures the version; a later rule may refine it (`11` to `11.1.2`). `version_only` rules never detect on their own, for markers several products share (Atlassian's `ajs-version-number`).
@@ -224,12 +226,64 @@ docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/zap-hardened-side
 **Limits.**
 
 - Versions come from what sites show, so a backported fix looks vulnerable. The vulnerable-component alert says so, and its confidence is Medium. Some packages ship banners a release behind (DataTables 1.13.8 says 1.13.7, Hammer.js 2.0.8 says 2.0.7, Stimulus 3.2.2 says 3.2.1); the database reports what the file says.
-- Most fingerprints (533 of 656) are from documentation, not tested here; edge appliances (Citrix, Fortinet, Ivanti, Palo Alto) can't be run in the lab. Treat a detection from a `docs` entry as a lead.
+- Most fingerprints (533 of 656) are from documentation, not tested here; edge appliances (Citrix, Fortinet, Ivanti, Palo Alto) can't be run in the lab. Treat a detection from a `docs` entry as a lead until [field-testing](#field-testing-fingerprints) confirms it.
 - The NVD's matching can over- or under-report for a product; OSV is used instead for npm packages because it matches package versions exactly.
 - `cors` sees only the origins your browser sends. A reflected cross-site origin may be an allow-listed partner, so that alert has Low confidence until you repeat the request with an unrelated `Origin`.
 - `js-endpoints` and `params` are leads for manual testing, not vulnerabilities.
 - Online, the sidecar tells OSV, the NVD and endoflife.date which components and versions you came across, and resolves the hostnames you visit.
 - Data it bundles, pinned by SHA-256 in `sidecar/data.lock`: gitleaks' rules (MIT), cdncheck's ranges (MIT), can-i-take-over-xyz's fingerprints (CC BY 4.0). Attribution and licences are in `/usr/share/zap-sidecar/` (`NOTICE`, `licenses/`).
+
+### Field-testing fingerprints
+
+`scripts/fingerprint-field.py` tests `docs` entries on real hosts. It asks search engines for hosts running the product, opens each one in a browser that goes through a throwaway zap-hardened, runs this checkout's database over the browser's HAR (`fpcheck har`), and records whether the detection fired. An entry confirmed on two or more hosts, with no false positives, can move to basis `field`.
+
+How a host was identified decides what its result proves:
+
+| Oracle | The host was found by | Counts as confirmed |
+|---|---|---|
+| `cpe` | the engine's own fingerprinting: Shodan `cpe:`, Censys `software.cpe` | yes |
+| `engine` | a curated query on the engine's product field (`fingerprints/field-queries.json`), or the engine's own labels for the host naming the product | yes |
+| `vendor-domain` | the page loading a script or URL from the vendor's domain (urlscan `domain:`, HTML searches) | yes, unless `--strict` |
+| `self` | the page containing one of the rule's own strings | only if you say so (`--confirm self`) |
+| `listed` | you, in a `--targets` file | yes |
+
+254 of the 533 `docs` entries have a CPE. Most of the rest are hosted services detected by their embed script, which urlscan finds by the domain it's loaded from. Wappalyzer-derived labels (Shodan's `http.components`) are never used, so nothing from Wappalyzer reaches the database.
+
+**Set-up**, on the machine where the browser will run:
+
+1. Keys for any of the engines; each is used when its key is set: `SHODAN_API_KEY`, `CENSYS_API_TOKEN` and `CENSYS_ORG_ID` (Censys Platform personal access token), `NETLAS_API_KEY`, `URLSCAN_API_KEY`, `ZOOMEYE_API_KEY`, `FOFA_KEY`. Free tiers are small: `--budget` caps uncached queries per engine per run (20), results are cached for 30 days in `fieldtest/cache/`, and Shodan reads only the first page of results (a query with a filter costs one query credit).
+2. Go, to build `fpcheck` from the checkout, and Playwright: `pip install playwright && python -m playwright install chromium`. `--browser-path` uses an installed Chrome or Chromium instead; `--browser firefox` works too.
+3. A throwaway zap-hardened with a temporary session:
+
+```sh
+docker run -d --rm --name zap-field -p 127.0.0.1:8090:8090 \
+  -e ZAP_SESSION=none -e ZAP_API_ALLOW=127.0.0.1 \
+  -e 'ZAP_TLS_SKIP_VERIFY=re:^[0-9.]+$' \
+  ghcr.io/benheise/zap-hardened@sha256:be12d37b6d88ee6928e06b439b016ad0238f65430c463461efd533d5a3c17022
+```
+
+Appliances found by address present self-signed certificates, which the egress guard refuses. `ZAP_TLS_SKIP_VERIFY` here skips the check for IP addresses only; names are still verified (one with a bad certificate counts as unreachable), and the size limits stay. Keep 8090 on both sides. Don't point the script at your everyday instance: the guard there refuses those hosts, and the session would fill with third-party traffic.
+
+**Running it**, from the repository root:
+
+```sh
+scripts/fingerprint-field.py plan --category "Web server" --limit 10   # the queries it would send; no API calls
+scripts/fingerprint-field.py run --limit 10 --confirm self             # search, visit, ask you about self hosts
+scripts/fingerprint-field.py run --tech citrix-adc,fortigate-sslvpn --per-tech 6
+scripts/fingerprint-field.py visit --targets mylab.txt                 # your own hosts: "<id> <url>" per line
+scripts/fingerprint-field.py summary                                   # rebuild field.json and the report
+scripts/fingerprint-field.py apply                                     # docs -> field where confirmed
+```
+
+A run visits up to `--max-hosts` (40) hosts and `--per-tech` (4) per technology. It leaves a technology alone once it has `--want` (2) confirmed hosts, and never visits a host twice for the same technology. Each visit ends as `confirmed`, `missed` (identified independently but not detected: the rule needs work), `false_positive` (detected, but you said it isn't the product), `unconfirmed` or `not_detected` (self hosts nobody confirmed), `blocked` (401, 403, 429 or 503) or `unreachable`. `fieldtest/report.md` lists misses with what the page showed (title, `Server`, `X-Powered-By`, generator, cookie names) to write a better rule from. Read a miss before changing the rule: a CPE can be broader than the entry (FortiOS covers every FortiGate web interface, not only the SSL VPN portal), and an engine's data can be weeks old. After `apply`, run `go test ./...` in `sidecar/`.
+
+`fieldtest/` is git-ignored: its results, HARs, cache and report name third-party hosts, so keep them to yourself. `fingerprints/field.json` holds only per-technology counts, the versions seen and which engines and oracles confirmed them. `fpcheck lint` requires basis `field` to have at least two confirmed hosts and no false positives there. Third-party pages never go into the corpus.
+
+**Safeguards.** The browser only reads. It sends GET and HEAD only (anything else is blocked unless `--allow-posts`), fills in no forms, and uses no credentials. It opens the page the engine found plus at most two paths taken from `url` rules or `field-queries.json`. Each host gets a fresh browser context; pop-ups are closed, downloads refused and service workers blocked; it waits 3 seconds between hosts. Requests to names that resolve to non-public addresses are blocked, so a public page can't steer ZAP onto your network (the egress guard doesn't restrict destinations). Never visited: government and military names (`.gov`, `.mil` and national equivalents), organizations matching `--exclude-org`, the US DoD's /8 networks, hosts tagged as honeypots, urlscan pages with a malicious verdict, and anything in `fieldtest/exclude.txt` (domains, addresses and CIDR ranges, one per line). `--include-gov` lifts the government exclusions.
+
+This still visits hosts you don't own. They are public pages that search engines have already fetched, and the script only views them. Even so, check the engines' terms and your employer's policy, and run it from your own connection, not a work network or VPN. Pages can carry hostile script; the browser profile is fresh each time, but a VM is better still.
+
+The engine clients follow each API's documentation and are tested against recorded responses, not live accounts. Start with `--limit 2`, and look in `fieldtest/cache/` if an engine returns nothing.
 
 ## Configuration
 
@@ -350,7 +404,7 @@ After `--apply`, rebuild, run the smoke test and re-scan before publishing.
 
 | Job | Pull request | `main` (push, schedule, manual) |
 |---|---|---|
-| Lint | hadolint (both Dockerfiles), shellcheck, launcher and sidecar `go vet`/tests, actionlint, zizmor (pedantic) | same |
+| Lint | hadolint (both Dockerfiles), shellcheck, launcher and sidecar `go vet`/tests, the field-test script's tests, actionlint, zizmor (pedantic) | same |
 | Build (amd64 and arm64, native runners) | build both images, smoke tests, scan, gate; nothing pushed | fresh builds pushed **by digest only**, then pulled back and smoke-tested, scanned and gated as pushed |
 | Publish (environment `release`) | — | after approval: for each image, index, sign, attest; verify both, then move tags |
 

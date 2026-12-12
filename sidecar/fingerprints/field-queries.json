@@ -1,0 +1,4 @@
+{
+ "_format": "Hand-written search queries and paths for scripts/fingerprint-field.py, keyed by technology id: {\"<id>\": {\"queries\": [{\"source\": \"shodan|censys|netlas|urlscan|zoomeye|fofa\", \"q\": \"<query in that engine's syntax>\", \"oracle\": \"engine|self\", \"needle\": \"<optional lower-case text the matching Censys service contains>\"}], \"paths\": [\"/extra/path/to/open\"]}}. oracle engine means the query uses the engine's own identification of the product (Shodan product:, Censys host.services.software.product, ZoomEye app=, FOFA app=), so a host it finds counts as independently identified; self means it matches page content and needs a person to confirm. paths are opened after the page the engine found, for products whose root page doesn't show the fingerprint. Never put host names or addresses here.",
+ "techs": {}
+}

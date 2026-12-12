@@ -5,7 +5,7 @@ import "testing"
 // TestShippedDatabase lints the database as shipped, against the record of
 // verified CPEs, EOL slugs and npm names.
 func TestShippedDatabase(t *testing.T) {
-	problems, err := lintFiles("../../"+dbPath, "../../"+verifiedPath)
+	problems, err := lintFiles("../../"+dbPath, "../../"+verifiedPath, "../../"+fieldPath)
 	if err != nil {
 		t.Fatal(err)
 	}
