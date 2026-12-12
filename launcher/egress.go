@@ -233,7 +233,7 @@ func guardCert() (tls.Certificate, error) {
 	now := time.Now()
 	tmpl := &x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "zap-hardened egress guard"},
+		Subject:      pkix.Name{CommonName: "Geophone egress guard"},
 		NotBefore:    now.Add(-time.Hour),
 		NotAfter:     now.Add(10 * 365 * 24 * time.Hour),
 		KeyUsage:     x509.KeyUsageDigitalSignature,
@@ -397,7 +397,7 @@ func (g *Guard) serveProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.URL.Scheme != "http" || r.URL.Host == "" {
-		http.Error(w, "zap-hardened egress guard: expected a proxy request", http.StatusBadRequest)
+		http.Error(w, "Geophone egress guard: expected a proxy request", http.StatusBadRequest)
 		return
 	}
 	g.proxy.ServeHTTP(w, r)
@@ -409,12 +409,12 @@ func (g *Guard) serveProxy(w http.ResponseWriter, r *http.Request) {
 func (g *Guard) connect(w http.ResponseWriter, r *http.Request) {
 	authority := r.Host
 	if _, _, err := net.SplitHostPort(authority); err != nil {
-		http.Error(w, "zap-hardened egress guard: CONNECT needs host:port", http.StatusBadRequest)
+		http.Error(w, "Geophone egress guard: CONNECT needs host:port", http.StatusBadRequest)
 		return
 	}
 	hj, ok := w.(http.Hijacker)
 	if !ok {
-		http.Error(w, "zap-hardened egress guard: cannot tunnel", http.StatusInternalServerError)
+		http.Error(w, "Geophone egress guard: cannot tunnel", http.StatusInternalServerError)
 		return
 	}
 	conn, brw, err := hj.Hijack()
@@ -443,7 +443,7 @@ func (g *Guard) connect(w http.ResponseWriter, r *http.Request) {
 func (g *Guard) serveTunnel(w http.ResponseWriter, r *http.Request) {
 	authority, _ := r.Context().Value(authorityKey).(string)
 	if authority == "" {
-		http.Error(w, "zap-hardened egress guard: no tunnel", http.StatusBadRequest)
+		http.Error(w, "Geophone egress guard: no tunnel", http.StatusBadRequest)
 		return
 	}
 	r.URL.Scheme = "https"
@@ -529,7 +529,7 @@ func (g *Guard) errorPage(w http.ResponseWriter, r *http.Request, err error) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(http.StatusBadGateway)
-	fmt.Fprintf(w, "zap-hardened egress guard: %s was not fetched.\n\n%s\n", target, msg)
+	fmt.Fprintf(w, "Geophone egress guard: %s was not fetched.\n\n%s\n", target, msg)
 }
 
 func describe(err error) string {

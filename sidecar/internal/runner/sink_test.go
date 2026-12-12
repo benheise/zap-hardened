@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 func lines(t *testing.T, p string) int {
@@ -75,7 +75,7 @@ func TestAlertText(t *testing.T) {
 	a := s.alertText(detect.Finding{Detector: "tls", Name: "Weak Key", Risk: detect.Medium, Confidence: detect.ConfHigh, MessageID: 9,
 		OtherInfo: "leaf RSA 1024-bit", References: []string{"https://a.test", "https://b.test"}, CWE: 326})
 	if a.Name != "Sidecar: Weak Key" || a.Risk != 2 || a.Confidence != 3 || a.MessageID != 9 || a.CWE != 326 ||
-		a.References != "https://a.test\nhttps://b.test" || a.OtherInfo != "leaf RSA 1024-bit\n\nRaised by zap-hardened-sidecar (tls detector)." {
+		a.References != "https://a.test\nhttps://b.test" || a.OtherInfo != "leaf RSA 1024-bit\n\nRaised by geophone-sidecar (tls detector)." {
 		t.Errorf("%+v", a)
 	}
 }

@@ -60,7 +60,7 @@ FIELD_MIN = 2  # fieldMinConfirmed in sidecar/cmd/fpcheck/field.go
 FIELD_KEYS = ("confirmed", "missed", "false_positive", "unconfirmed", "not_detected",
               "versions", "sources", "oracles", "last")  # FieldResult in field.go
 SOURCES = ("censys", "shodan", "netlas", "urlscan", "zoomeye", "fofa")
-USER_AGENT = "zap-hardened-fingerprint-field/1 (+https://github.com/benheise/zap-hardened)"
+USER_AGENT = "geophone-fingerprint-field/1 (+https://github.com/benheise/Geophone)"
 
 # Oracles: how a host was identified as running the product.
 #   cpe            the engine's own fingerprinting gave the product's CPE

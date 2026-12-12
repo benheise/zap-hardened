@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 const testDB = `{"_meta": {}, "technologies": [

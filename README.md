@@ -1,14 +1,16 @@
-# zap-hardened
+# Geophone
 
 [OWASP ZAP](https://www.zaproxy.org/) as a passive-scanning HTTP(S) proxy for a home network, built for a Raspberry Pi 5 (arm64) and amd64. Point a browser, or one Firefox container, at it: traffic flows straight through with no interception prompts, ZAP's passive rules analyse every request and response, and the detections are available from ZAP's API and a live HTML report.
 
 The image runs ZAP in daemon mode on a headless OpenJDK 25 (LTS) assembled from signed Wolfi packages. It has no shell and no package manager, runs as UID 65532, and works with a read-only root filesystem, all capabilities dropped and `no-new-privileges`. A small Go launcher (`zap-launcher`) is PID 1. It gives ZAP a root CA and session that survive restarts, turns `docker stop` into a clean ZAP shutdown, and runs an **egress guard** that ZAP sends all its traffic through: the guard verifies every site's certificate, which ZAP itself does not, and caps response sizes so no page can exhaust ZAP's memory.
 
+**Formerly zap-hardened.** The repository was renamed on 2026-12-12, and GitHub redirects the old URLs. Images published before then are `ghcr.io/benheise/zap-hardened` and `ghcr.io/benheise/zap-hardened-sidecar`, signed by `benheise/zap-hardened`. They stay where they are, and `scripts/verify-image.sh` still verifies them. New images are `ghcr.io/benheise/geophone` and `ghcr.io/benheise/geophone-sidecar`. Settings (`ZAP_*`, `SIDECAR_*`), volumes, the `zap` service name and the `zap-launcher` and `zap-sidecar` binaries are unchanged, so a running stack only needs its two image references changed.
+
 ## What's different from `zaproxy/zap-stable`
 
 Measured 2026-12-06 on amd64 with the scanners pinned in `ci/scan.sh`. Vulnerability counts change with the scanner databases; every CI run publishes its own.
 
-| | `zaproxy/zap-stable:latest` (ZAP 2.17.1) | zap-hardened (ZAP 2.17.1) |
+| | `zaproxy/zap-stable:latest` (ZAP 2.17.1) | Geophone (ZAP 2.17.1) |
 |---|---|---|
 | Base | Debian 12, 522 deb packages | Wolfi packages only, 29 apk packages |
 | Java | OpenJDK 17 | OpenJDK 25 (LTS), headless |
@@ -48,14 +50,14 @@ Removed add-ons include every browser and webdriver (`selenium`, `webdriverlinux
 | Image Location and Privacy Scanner (`imagelocationscanner`) | GPS coordinates, camera serial numbers, owner names and similar metadata left in served images |
 | Passive rules, alpha (`pscanrulesAlpha`) | Full Path Disclosure: server file paths in error responses. The add-on's other two rules, Base64 Disclosure (10094) and Fetch Metadata Request Headers (90005), are switched off at every start by `ZAP_PSCAN_DISABLE`: the first flags any long base64-looking string, the second checks the browser's own requests rather than the site |
 
-Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV. The optional [sidecar](#sidecar-zap-hardened-sidecar) does those lookups for you, and adds detectors ZAP doesn't have.
+Server-side version findings (rule 20020) and Retire.js tie versions to known vulnerabilities. Technology Detection's CPEs let you look up the rest, for example against the NVD or CISA KEV. The optional [sidecar](#sidecar-geophone-sidecar) does those lookups for you, and adds detectors ZAP doesn't have.
 
 ## Egress guard
 
 What a browser in the proxied container sees when a site's certificate is bad:
 
 ```text
-zap-hardened egress guard: https://expired.example was not fetched.
+Geophone egress guard: https://expired.example was not fetched.
 
 certificate verification failed: x509: certificate has expired or is not yet valid: ...
 ```
@@ -85,7 +87,7 @@ The guard does not restrict where ZAP may connect: anything the Pi can reach, th
 1. Verify the published image and note its index digest (see [Verifying an image](#verifying-an-image)):
 
    ```sh
-   scripts/verify-image.sh ghcr.io/benheise/zap-hardened:latest
+   scripts/verify-image.sh ghcr.io/benheise/geophone:latest
    ```
 
 2. In Portainer: Stacks > Add stack > name `zap` > Web editor. Paste `deploy/portainer-stack.yml` and replace `REPLACE_WITH_VERIFIED_INDEX_DIGEST` with the digest (`sha256:...` included once, after the `@`).
@@ -148,9 +150,9 @@ To feed a SIEM (an EFK stack, for example), poll `/JSON/alert/view/alerts/` on a
 
 The API refuses requests without the key, plaintext requests, and requests from clients outside `ZAP_API_ALLOW`, by closing the connection (curl reports an empty reply). ZAP checks the client address and, for direct requests, the Host header against that list.
 
-## Sidecar (zap-hardened-sidecar)
+## Sidecar (geophone-sidecar)
 
-A second, optional container that reads what ZAP recorded, runs detectors ZAP doesn't have, looks up vulnerability data, and raises its findings as ZAP alerts (named `Sidecar: ...`). It is one static Go binary (15 MB image, no shell, UID 65532), built, tested, scanned, signed and published with the ZAP image as `ghcr.io/benheise/zap-hardened-sidecar`.
+A second, optional container that reads what ZAP recorded, runs detectors ZAP doesn't have, looks up vulnerability data, and raises its findings as ZAP alerts (named `Sidecar: ...`). It is one static Go binary (15 MB image, no shell, UID 65532), built, tested, scanned, signed and published with the ZAP image as `ghcr.io/benheise/geophone-sidecar`.
 
 | Detector | Finds | Risk |
 |---|---|---|
@@ -172,7 +174,7 @@ A second, optional container that reads what ZAP recorded, runs detectors ZAP do
 
 **How it connects.** Set `ZAP_SHARE_DIR=/share` on ZAP and give both containers a shared volume there. The launcher writes the API key, the public root CA and the egress guard's per-site TLS log (`origins.jsonl`) into it; the sidecar mounts it read-only. The sidecar dials ZAP's API on the stack network over HTTPS (Host and SNI `zap`) and checks ZAP's certificate against that CA. It follows ZAP's history by message ID (each response once, ZAP's hidden types included), follows the TLS log, and polls ZAP's alerts for CVEs. It notices session rotation and starts over in the new session. Findings are deduplicated per site and session, survive restarts, and are raised at most `SIDECAR_ALERTS_PER_MINUTE` a minute.
 
-**Deploy.** `deploy/portainer-stack.yml` includes it: verify the sidecar's digest like the ZAP image's (`scripts/verify-image.sh ghcr.io/benheise/zap-hardened-sidecar:latest`) and replace `REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST`. The stack puts both on a network with a fixed range (`172.30.213.0/28`) and adds that range to `ZAP_API_ALLOW`; change both if the range is taken. Without `ZAP_API_ALLOW` (the private-range default), no change is needed. To run ZAP alone, delete the `sidecar` service.
+**Deploy.** `deploy/portainer-stack.yml` includes it: verify the sidecar's digest like the ZAP image's (`scripts/verify-image.sh ghcr.io/benheise/geophone-sidecar:latest`) and replace `REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST`. The stack puts both on a network with a fixed range (`172.30.213.0/28`) and adds that range to `ZAP_API_ALLOW`; change both if the range is taken. Without `ZAP_API_ALLOW` (the private-range default), no change is needed. To run ZAP alone, delete the `sidecar` service.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -220,7 +222,7 @@ Rules (`in`): `header`, `cookie` (name regex, optional value regex), `meta`, `ti
 **Offline use.** `zap-sidecar scan-har FILE` runs the detectors over a HAR file exported from a browser or from ZAP and prints findings as JSON lines:
 
 ```sh
-docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/zap-hardened-sidecar:latest scan-har /in.har
+docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/geophone-sidecar:latest scan-har /in.har
 ```
 
 **Limits.**
@@ -235,7 +237,7 @@ docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/zap-hardened-side
 
 ### Field-testing fingerprints
 
-`scripts/fingerprint-field.py` tests `docs` entries on real hosts. It asks search engines for hosts running the product, opens each one in a browser that goes through a throwaway zap-hardened, runs this checkout's database over the browser's HAR (`fpcheck har`), and records whether the detection fired. An entry confirmed on two or more hosts, with no false positives, can move to basis `field`.
+`scripts/fingerprint-field.py` tests `docs` entries on real hosts. It asks search engines for hosts running the product, opens each one in a browser that goes through a throwaway Geophone, runs this checkout's database over the browser's HAR (`fpcheck har`), and records whether the detection fired. An entry confirmed on two or more hosts, with no false positives, can move to basis `field`.
 
 How a host was identified decides what its result proves:
 
@@ -253,14 +255,16 @@ How a host was identified decides what its result proves:
 
 1. Keys for any of the engines; each is used when its key is set: `SHODAN_API_KEY`, `CENSYS_API_TOKEN` and `CENSYS_ORG_ID` (Censys Platform personal access token), `NETLAS_API_KEY`, `URLSCAN_API_KEY`, `ZOOMEYE_API_KEY`, `FOFA_KEY`. Free tiers are small: `--budget` caps uncached queries per engine per run (20), results are cached for 30 days in `fieldtest/cache/`, and Shodan reads only the first page of results (a query with a filter costs one query credit).
 2. Go, to build `fpcheck` from the checkout, and Playwright: `pip install playwright && python -m playwright install chromium`. `--browser-path` uses an installed Chrome or Chromium instead; `--browser firefox` works too.
-3. A throwaway zap-hardened with a temporary session:
+3. A throwaway Geophone with a temporary session:
 
 ```sh
 docker run -d --rm --name zap-field -p 127.0.0.1:8090:8090 \
   -e ZAP_SESSION=none -e ZAP_API_ALLOW=127.0.0.1 \
   -e 'ZAP_TLS_SKIP_VERIFY=re:^[0-9.]+$' \
-  ghcr.io/benheise/zap-hardened@sha256:be12d37b6d88ee6928e06b439b016ad0238f65430c463461efd533d5a3c17022
+  ghcr.io/benheise/geophone:latest
 ```
+
+Verify the image first with `scripts/verify-image.sh`, as for the Pi.
 
 Appliances found by address present self-signed certificates, which the egress guard refuses. `ZAP_TLS_SKIP_VERIFY` here skips the check for IP addresses only; names are still verified (one with a bad certificate counts as unreachable), and the size limits stay. Keep 8090 on both sides. Don't point the script at your everyday instance: the guard there refuses those hosts, and the session would fill with third-party traffic.
 
@@ -303,7 +307,7 @@ The engine clients follow each API's documentation and are tested against record
 | `ZAP_SESSION` | `passive` | Base name of the persistent session in `/home/zap/session`. `none` gives a fresh, temporary session on every start. |
 | `ZAP_SESSION_ROTATE` | `weekly` | `off`, `daily`, `weekly` (ISO week) or `monthly`. The period is appended to the name (`passive-2026-W49`); when it changes, the launcher switches ZAP to a new session through the API. |
 | `ZAP_SESSION_KEEP` | `4` | Rotated sessions to keep, the current one included. Older ones are deleted at start and at each rotation. Sessions under other names, and the unrotated base name, are never touched. |
-| `ZAP_SHARE_DIR` | unset | A directory (a volume shared with [the sidecar](#sidecar-zap-hardened-sidecar)) where the launcher writes the API key (0600), the public root CA and the egress guard's per-site TLS log `origins.jsonl` (0600, rolled at 8 MiB). Must be writable by UID 65532; a volume mounted at `/share` is. |
+| `ZAP_SHARE_DIR` | unset | A directory (a volume shared with [the sidecar](#sidecar-geophone-sidecar)) where the launcher writes the API key (0600), the public root CA and the egress guard's per-site TLS log `origins.jsonl` (0600, rolled at 8 MiB). Must be writable by UID 65532; a volume mounted at `/share` is. |
 | `ZAP_STOP_TIMEOUT` | `45` | Seconds to wait for ZAP's API shutdown before signalling it. Keep the stack's `stop_grace_period` above this. |
 | `ZAP_CA_DAYS` | `730` | Validity of a newly generated root CA (2 years). A shorter life limits how long a stolen CA key is useful; replacing it means re-importing it in Firefox. |
 | `ZAP_CA_FILE` | unset | Use your own root CA: a PEM file with the certificate and its unencrypted PKCS#8 RSA key. ZAP accepts only RSA root CAs. |
@@ -326,7 +330,7 @@ The launcher fails closed. It stops the container with a message saying what to 
 
 ## The volume
 
-With `ZAP_SHARE_DIR`, a second volume holds copies of the API key and the public root CA, and the egress guard's TLS log, for the sidecar (see [Sidecar](#sidecar-zap-hardened-sidecar)). The volume below is ZAP's own.
+With `ZAP_SHARE_DIR`, a second volume holds copies of the API key and the public root CA, and the egress guard's TLS log, for the sidecar (see [Sidecar](#sidecar-geophone-sidecar)). The volume below is ZAP's own.
 
 | Path | Contents |
 |---|---|
@@ -367,14 +371,14 @@ There is no shell. For anything else, read the logs (`docker logs zap`) or inspe
 ## Build
 
 ```sh
-docker buildx build -t zap-hardened .
+docker buildx build -t geophone .
 docker compose up -d        # local build and run, from compose.yaml
 ```
 
 Behind a TLS-inspecting proxy, pass its CA as a BuildKit secret; it is used only in build stages and never reaches the final image:
 
 ```sh
-docker buildx build --secret id=ca,src=/path/to/corp-ca.pem -t zap-hardened .
+docker buildx build --secret id=ca,src=/path/to/corp-ca.pem -t geophone .
 ```
 
 Only the build stages run commands, and they run on the build platform: the final stage only copies files. The runtime's root filesystem is assembled in a build stage with `apk --root --arch <target> --no-scripts` from Wolfi packages. An arm64 image therefore builds on an amd64 machine without emulation (`--platform linux/arm64`), and the reverse. `MAVEN_REPO` points the Netty downloads at a mirror if Maven Central is unreachable or rate-limited.
@@ -385,7 +389,7 @@ Only the build stages run commands, and they run on the build platform: the fina
 - **Add-ons**: exactly the ones in `addons.lock`, each downloaded from the zap-extensions releases and checked against the marketplace SHA-256. The build fails if a URL doesn't match the add-on's ID and version, or if the count is off.
 - **Netty**: the network add-on (the proxy engine) shades Netty 4.1.134.Final, which has fixable critical and high advisories in the HTTP, HTTP/2 and TLS handlers, the code that parses whatever sites send. The build removes that copy, unpacks the modules pinned in `netty.lock` (4.1.141.Final, same 4.1 line, each checked against its SHA-256) in its place, and corrects the add-on's SBOM to match. The build fails if the add-on's SBOM lists a Netty module that `netty.lock` doesn't cover. Empty `netty.lock` once a network release ships a fixed Netty; `scripts/bump-versions.sh` tells you when.
 - **SBOMs**: each add-on's CycloneDX SBOM goes to `/zap/sbom/`, so scanners see the libraries inside the add-ons.
-- **Build images** (`cgr.dev/chainguard/go`, `wolfi-base`): in CI, `ci/resolve-bases.sh` resolves each to its digest, verifies Chainguard's keyless signature on that digest (`chainguard-images/images` release workflow), and the build uses exactly those digests. The image labels `dev.zap-hardened.build.*` record them.
+- **Build images** (`cgr.dev/chainguard/go`, `wolfi-base`): in CI, `ci/resolve-bases.sh` resolves each to its digest, verifies Chainguard's keyless signature on that digest (`chainguard-images/images` release workflow), and the build uses exactly those digests. The image labels `dev.geophone.build.*` record them.
 - **Launcher**: Go standard library only, static, built with `-trimpath`. `go vet`, the unit tests and govulncheck run in the build; govulncheck fails it on any reachable vulnerability (override deliberately with `--build-arg GOVULNCHECK=0`).
 - **Runtime**: no base image. `wolfi-baselayout`, `ca-certificates-bundle`, `java-cacerts`, `openjdk-25-jre-headless` and its dependencies, installed from the Wolfi repository with apk, which checks every package signature against the keys in the verified `wolfi-base`. The JDK major is pinned (`JDK_MAJOR=25`, an LTS release); patch releases arrive with the weekly rebuild. Headless means no X11, font or ALSA libraries.
 
@@ -442,7 +446,7 @@ Publishing happens only if every platform passed, and in the `release` environme
 3. Attests each platform's SPDX SBOM (Syft) and vulnerability report (Trivy, cosign-vuln format), and adds GitHub build provenance for the index.
 4. Runs `scripts/verify-image.sh` against the digest. Only if every signature and attestation verifies does it move `latest`, `zap-<version>` and `<YYYY-MM-DD>`, and it then checks that each tag resolves to the signed digest.
 
-The sidecar goes through the same steps under `ghcr.io/benheise/zap-hardened-sidecar`, tagged `latest`, `<YYYY-MM-DD>` and `sha-<commit>` (the same commit tag as the ZAP image it was tested with). Both images are verified before either image's tags move.
+The sidecar goes through the same steps under `ghcr.io/benheise/geophone-sidecar`, tagged `latest`, `<YYYY-MM-DD>` and `sha-<commit>` (the same commit tag as the ZAP image it was tested with). Both images are verified before either image's tags move.
 
 Where the results go:
 
@@ -454,20 +458,20 @@ Where the results go:
 ### Verifying an image
 
 ```sh
-scripts/verify-image.sh ghcr.io/benheise/zap-hardened:latest ./attestations
-scripts/verify-image.sh ghcr.io/benheise/zap-hardened-sidecar:latest ./attestations-sidecar
+scripts/verify-image.sh ghcr.io/benheise/geophone:latest ./attestations
+scripts/verify-image.sh ghcr.io/benheise/geophone-sidecar:latest ./attestations-sidecar
 ```
 
-This checks the keyless signature on the index and each platform, the SBOM and vulnerability attestations, and the GitHub build provenance (needs `gh`, logged in). It accepts only signatures from `build.yml` on `refs/heads/main` of the repository in the image path (for the sidecar, the repository without `-sidecar`), and rejects provenance from self-hosted runners. With a directory argument, it writes each platform's verified SBOM and vulnerability report there. It needs docker (buildx), cosign 3.x and jq. On the Pi, a wrapper that runs the cosign image works.
+This checks the keyless signature on the index and each platform, the SBOM and vulnerability attestations, and the GitHub build provenance (needs `gh`, logged in). It accepts only signatures from `build.yml` on `refs/heads/main` of the repository in the image path (for the sidecar, the repository without `-sidecar`), and rejects provenance from self-hosted runners. Signatures record the repository as GitHub spells it, so the script checks `ghcr.io/benheise/geophone` against `benheise/Geophone`, and images published before the rename against `benheise/zap-hardened`. For a fork, set `GITHUB_REPOSITORY` to its exact `owner/name`. With a directory argument, it writes each platform's verified SBOM and vulnerability report there. It needs docker (buildx), cosign 3.x and jq. On the Pi, a wrapper that runs the cosign image works.
 
 ### Setting up the repository
 
 - Actions only needs the default read-only `GITHUB_TOKEN`; each job requests what it uses. The workflow sets `permissions: {}` and pins every action to a commit SHA, and Dependabot (`.github/dependabot.yml`) keeps those pins current with a 7-day cooldown.
-- The first publish creates a private GHCR package. Make it public in the package settings if you want anonymous pulls. It links to the repository through the `org.opencontainers.image.source` label.
+- The first publish creates a private GHCR package. Make it public in the package settings if you want anonymous pulls. It links to the repository through the `org.opencontainers.image.source` label. Image names follow the repository name, so the first publish after a rename creates new private packages too; the old ones keep their images.
 - `ubuntu-24.04-arm` runners are free on public repositories. On private repositories they have 2 vCPUs and use the plan's included Actions minutes.
 - Code scanning needs a public repository or GitHub Advanced Security. Without it the SARIF upload is skipped, and the SARIF is still in the artifact.
 - Require the `Lint`, `Build amd64` and `Build arm64` checks in branch protection for `main`.
-- The sidecar's first publish creates a second private GHCR package, `zap-hardened-sidecar`; make it public too if you want anonymous pulls.
+- The sidecar's first publish creates a second private GHCR package, `geophone-sidecar`; make it public too if you want anonymous pulls.
 - Settings > Environments > `release` (created by the first run that reaches it): add yourself as a required reviewer and limit deployment branches to `main`. Until then the publish job runs unattended. The cosign identity doesn't change: it is the workflow file and ref.
 - GitHub disables scheduled workflows after 60 days without repository activity. Re-enable the workflow from the Actions tab if that happens.
 - On `main`, each build pushes platform images by digest before testing them. A run that fails the smoke test or gate leaves those untagged, unsigned digests in GHCR. Nothing references them; a GHCR retention policy or cleanup action can remove untagged versions.
@@ -476,12 +480,12 @@ This checks the keyless signature on the index and each platform, the SBOM and v
 ### Running the CI steps locally
 
 ```sh
-docker buildx build -t zap-hardened:local .
-ci/smoke-test.sh zap-hardened:local
-ci/scan.sh zap-hardened:local scan && ci/gate.sh scan
-docker buildx build -t zap-hardened-sidecar:local sidecar
-ci/sidecar-smoke.sh zap-hardened:local zap-hardened-sidecar:local
-ci/scan.sh zap-hardened-sidecar:local sidecar-scan && ci/gate.sh sidecar-scan
+docker buildx build -t geophone:local .
+ci/smoke-test.sh geophone:local
+ci/scan.sh geophone:local scan && ci/gate.sh scan
+docker buildx build -t geophone-sidecar:local sidecar
+ci/sidecar-smoke.sh geophone:local geophone-sidecar:local
+ci/scan.sh geophone-sidecar:local sidecar-scan && ci/gate.sh sidecar-scan
 ```
 
 The scanners run as digest-pinned containers, so local results match CI.

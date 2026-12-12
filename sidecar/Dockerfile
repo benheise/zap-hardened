@@ -1,19 +1,19 @@
 # syntax=docker/dockerfile:1.7
 #
-# zap-hardened-sidecar: detectors and vulnerability enrichment that run next
-# to zap-hardened and raise their findings as ZAP alerts. One static Go
+# geophone-sidecar: detectors and vulnerability enrichment that run next
+# to Geophone and raise their findings as ZAP alerts. One static Go
 # binary on a Wolfi base layout with CA certificates. No shell, no package
 # manager, non-root.
 #
 # Build (context is this directory):
-#   docker buildx build -t zap-hardened-sidecar sidecar
+#   docker buildx build -t geophone-sidecar sidecar
 # Behind a TLS-inspecting proxy, add:  --secret id=ca,src=/path/to/corp-ca.pem
 #
 # Only the build stages run commands, on the build platform, so an arm64
 # image builds on amd64 (and the reverse) without emulation.
 
 # CI passes both images by the digest it resolved and verified with cosign
-# (ci/resolve-bases.sh), the same ones the zap-hardened image is built from.
+# (ci/resolve-bases.sh), the same ones the Geophone image is built from.
 ARG GO_IMAGE=cgr.dev/chainguard/go:latest
 ARG WOLFI_BASE=cgr.dev/chainguard/wolfi-base:latest
 ARG GOVULNCHECK=1
@@ -104,11 +104,11 @@ COPY --link --from=build --chown=65532:65532 /out/shareroot/ /
 ENV PATH=/usr/bin:/bin \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 
-LABEL org.opencontainers.image.title="zap-hardened-sidecar" \
-      org.opencontainers.image.description="Detectors and vulnerability enrichment for zap-hardened (non-root, no shell)" \
+LABEL org.opencontainers.image.title="geophone-sidecar" \
+      org.opencontainers.image.description="Detectors and vulnerability enrichment for Geophone (non-root, no shell)" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      dev.zap-hardened.build.wolfi-base="${WOLFI_BASE}" \
-      dev.zap-hardened.build.go="${GO_IMAGE}"
+      dev.geophone.build.wolfi-base="${WOLFI_BASE}" \
+      dev.geophone.build.go="${GO_IMAGE}"
 
 USER 65532:65532
 WORKDIR /data

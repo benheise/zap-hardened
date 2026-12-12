@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
-	"github.com/benheise/zap-hardened/sidecar/internal/zapapi"
+	"github.com/benheise/geophone/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/zapapi"
 )
 
 // Record is one line of findings.jsonl.
@@ -194,7 +194,7 @@ func (s *Sink) alertText(f detect.Finding) zapapi.NewAlert {
 	if other != "" {
 		other += "\n\n"
 	}
-	other += "Raised by zap-hardened-sidecar (" + f.Detector + " detector)."
+	other += "Raised by geophone-sidecar (" + f.Detector + " detector)."
 	return zapapi.NewAlert{
 		MessageID: f.MessageID, Name: s.prefix + f.Name, Risk: int(f.Risk), Confidence: int(f.Confidence),
 		Description: f.Description, Param: f.Param, OtherInfo: other, Solution: f.Solution,

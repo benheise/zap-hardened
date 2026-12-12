@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 // Thresholds for raising a vulnerable component to High.

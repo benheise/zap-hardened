@@ -1,5 +1,5 @@
-# Build, test, scan and publish the zap-hardened image and its companion
-# zap-hardened-sidecar image (sidecar/), which share build images, tests,
+# Build, test, scan and publish the Geophone image and its companion
+# geophone-sidecar image (sidecar/), which share build images, tests,
 # gates and signing.
 #
 # Pull requests: build both platforms on native runners, smoke-test them
@@ -174,7 +174,7 @@ jobs:
           build-args: ${{ steps.bases.outputs.args }}
           cache-from: type=gha,scope=build-${{ matrix.arch }}
           load: true
-          tags: zap-hardened:ci
+          tags: geophone:ci
 
       # On main, everything below tests the image exactly as pushed.
       - name: Select image under test
@@ -187,7 +187,7 @@ jobs:
             docker pull "$IMAGE@$DIGEST"
             echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
           else
-            echo "ref=zap-hardened:ci" >> "$GITHUB_OUTPUT"
+            echo "ref=geophone:ci" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Smoke test
@@ -256,7 +256,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      # --- zap-hardened-sidecar: same build images, tested next to the ZAP
+      # --- geophone-sidecar: same build images, tested next to the ZAP
       # image above, scanned and gated the same way.
       - name: Sidecar build and push by digest
         id: sidecar-push
@@ -292,7 +292,7 @@ jobs:
             SIDECAR_VERSION=${{ github.sha }}
           cache-from: type=gha,scope=sidecar-${{ matrix.arch }}
           load: true
-          tags: zap-hardened-sidecar:ci
+          tags: geophone-sidecar:ci
 
       - name: Select sidecar under test
         id: sidecar-under-test
@@ -304,7 +304,7 @@ jobs:
             docker pull "$IMAGE@$DIGEST"
             echo "ref=$IMAGE@$DIGEST" >> "$GITHUB_OUTPUT"
           else
-            echo "ref=zap-hardened-sidecar:ci" >> "$GITHUB_OUTPUT"
+            echo "ref=geophone-sidecar:ci" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Sidecar smoke test
@@ -448,7 +448,7 @@ jobs:
           SCANS: sidecar-scans
           SHA: ${{ github.sha }}
           SOURCE: ${{ github.server_url }}/${{ github.repository }}
-          DESCRIPTION: Detectors and vulnerability enrichment for zap-hardened
+          DESCRIPTION: Detectors and vulnerability enrichment for Geophone
         run: ci/publish.sh index
 
       - name: Sidecar sign and attest

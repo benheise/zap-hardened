@@ -10,8 +10,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
-	"github.com/benheise/zap-hardened/sidecar/internal/har"
+	"github.com/benheise/geophone/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/har"
 )
 
 // fieldMinConfirmed is how many distinct confirmed hosts basis "field" needs.

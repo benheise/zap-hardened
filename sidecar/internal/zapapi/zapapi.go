@@ -1,4 +1,4 @@
-// Package zapapi is a small client for the ZAP API as zap-hardened serves
+// Package zapapi is a small client for the ZAP API as Geophone serves
 // it: HTTPS only, the API key in a header, and a certificate for the name
 // "zap" issued by ZAP's root CA, which the launcher shares in the share
 // directory together with the key.
@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/har"
+	"github.com/benheise/geophone/sidecar/internal/har"
 )
 
 // ErrNotExist is ZAP's "does_not_exist" answer.

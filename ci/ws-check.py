@@ -57,7 +57,7 @@ def main():
         return 1
     rest = head.split(b"\r\n\r\n", 1)[1]
     time.sleep(0.3)
-    msg = b"zap-hardened websocket check"
+    msg = b"Geophone websocket check"
     mask = os.urandom(4)
     sock.sendall(bytes([0x81, 0x80 | len(msg)]) + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(msg)))
     data = rest

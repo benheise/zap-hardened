@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 var client = &http.Client{Timeout: 60 * time.Second}
 
 func getJSON(u string, hdr map[string]string, out any) (int, error) {
 	req, _ := http.NewRequest(http.MethodGet, u, nil)
-	req.Header.Set("User-Agent", "zap-hardened fpcheck")
+	req.Header.Set("User-Agent", "geophone-fpcheck (+https://github.com/benheise/Geophone)")
 	for k, v := range hdr {
 		req.Header.Set(k, v)
 	}

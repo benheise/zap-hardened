@@ -1,7 +1,7 @@
 package main
 
 // The origins log: what the egress guard saw of each site it connected to,
-// for the sidecar (zap-hardened-sidecar) to turn into alerts. ZAP re-signs
+// for the sidecar (geophone-sidecar) to turn into alerts. ZAP re-signs
 // every certificate, so the real one, the negotiated TLS parameters and the
 // address actually dialled are known only here. One JSON object per line in
 // ZAP_SHARE_DIR/origins.jsonl, at most once per site and outcome every six

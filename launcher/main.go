@@ -1,4 +1,4 @@
-// zap-launcher is the entrypoint of the zap-hardened image. The image has no
+// zap-launcher is the entrypoint of the Geophone image. The image has no
 // shell, so this small static binary does what an entrypoint script would:
 //
 //	zap-launcher run [ZAP args]  prepare the volume, keep a persistent root CA

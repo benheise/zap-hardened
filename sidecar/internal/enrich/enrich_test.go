@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 const kevJSON = `{"catalogVersion":"2026.12.11","count":2,"vulnerabilities":[
