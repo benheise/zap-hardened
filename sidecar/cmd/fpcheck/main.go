@@ -16,6 +16,11 @@
 //	                             expected detections, and write corpus/lab/N.json
 //	fpcheck corpus               run the database over the whole corpus
 //	fpcheck show FILE...         print what the database detects in corpus files
+//	fpcheck har FILE...          run the database over every response in HAR
+//	                             files and print the detections as JSON
+//	fpcheck field-plan [-basis B] print each technology's rules and the
+//	                             literals every match contains, as JSON, for
+//	                             scripts/fingerprint-field.py
 //
 // Run it from the sidecar directory. Set NVD_API_KEY to speed up verify.
 package main
@@ -32,6 +37,7 @@ const (
 	verifiedPath = "fingerprints/verified.json"
 	probesPath   = "fingerprints/npm-probes.json"
 	corpusDir    = "fingerprints/corpus"
+	fieldPath    = "fingerprints/field.json"
 )
 
 func main() {
@@ -43,7 +49,7 @@ func main() {
 	switch cmd {
 	case "lint":
 		var problems []string
-		problems, err = lintFiles(dbPath, verifiedPath)
+		problems, err = lintFiles(dbPath, verifiedPath, fieldPath)
 		for _, p := range problems {
 			fmt.Println(p)
 		}
@@ -79,6 +85,13 @@ func main() {
 		}
 	case "show":
 		err = show(dbPath, args)
+	case "har":
+		err = harScan(dbPath, args, os.Stdout)
+	case "field-plan":
+		fs := flag.NewFlagSet("field-plan", flag.ExitOnError)
+		basis := fs.String("basis", "docs", "comma-separated bases to include, or all")
+		fs.Parse(args)
+		err = fieldPlan(dbPath, *basis, os.Stdout)
 	default:
 		usage()
 	}
@@ -89,6 +102,6 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: fpcheck lint | verify [-recheck] | npm [-only IDs] | capture -name N -url U -expect id=ver,... | corpus | show FILE...")
+	fmt.Fprintln(os.Stderr, "usage: fpcheck lint | verify [-recheck] | npm [-only IDs] | capture -name N -url U -expect id=ver,... | corpus | show FILE... | har FILE... | field-plan [-basis B]")
 	os.Exit(2)
 }

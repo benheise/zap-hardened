@@ -27,9 +27,12 @@ technologies.json
   HTTPArchive/wappalyzer or wappalyzergo. Apache License 2.0. Patterns come
   from the files packages publish on npm, from products run in containers,
   and from vendor documentation (each entry's "basis" says which). CPE names
-  are checked against the NVD CPE dictionary. The test corpus of library
-  excerpts and product pages stays in the repository; the image doesn't
-  contain it.
+  are checked against the NVD CPE dictionary. Entries with basis "field" were
+  detected on public hosts that search engines identified by their own
+  fingerprinting (CPEs and product names; Wappalyzer-derived labels such as
+  Shodan's http.components are not used); only counts are kept. The test
+  corpus of library excerpts and product pages stays in the repository; the
+  image doesn't contain it.
 
 Go modules compiled into zap-sidecar
 ------------------------------------

@@ -71,7 +71,7 @@ var Categories = map[string]bool{
 
 var idRe = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
 
-func lintFiles(db, verified string) ([]string, error) {
+func lintFiles(db, verified, field string) ([]string, error) {
 	f, err := os.Open(db)
 	if err != nil {
 		return nil, err
@@ -85,13 +85,22 @@ func lintFiles(db, verified string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return lint(tdb, v), nil
+	fr, err := loadField(field)
+	if err != nil {
+		return nil, err
+	}
+	return lint(tdb, v, fr), nil
 }
 
 // lint returns the problems ParseTechDB doesn't catch.
-func lint(db *detect.TechDB, v *Verified) []string {
+func lint(db *detect.TechDB, v *Verified, f *Field) []string {
 	var out []string
 	add := func(id, format string, a ...any) { out = append(out, id+": "+fmt.Sprintf(format, a...)) }
+	for id := range f.Techs {
+		if db.Tech(id) == nil {
+			add(id, "in %s but not in the database", fieldPath)
+		}
+	}
 	implied := map[string]bool{}
 	for _, t := range db.Techs {
 		for _, id := range t.Implies {
@@ -114,7 +123,12 @@ func lint(db *detect.TechDB, v *Verified) []string {
 			add(t.ID, "website must be https")
 		}
 		if t.Basis == "" {
-			add(t.ID, "basis missing (lab, npm or docs)")
+			add(t.ID, "basis missing (lab, npm, field or docs)")
+		}
+		if t.Basis == "field" {
+			if r, ok := f.Techs[t.ID]; !ok || r.Confirmed < fieldMinConfirmed || r.FalsePositive > 0 {
+				add(t.ID, "basis field needs %d or more confirmed hosts and no false positives in %s", fieldMinConfirmed, fieldPath)
+			}
 		}
 		if len(t.Rules) == 0 && !implied[t.ID] && t.NPM == "" && t.CDNJS == "" {
 			add(t.ID, "no rules, not implied and no package name: it can never be detected")
