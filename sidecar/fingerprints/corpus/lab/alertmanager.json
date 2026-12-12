@@ -1,0 +1,27 @@
+{
+ "source": "lab:mirror.gcr.io/prom/alertmanager@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32790/",
+ "status": 200,
+ "headers": {
+  "Accept-Ranges": [
+   "bytes"
+  ],
+  "Cache-Control": [
+   "no-cache, no-store, must-revalidate"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Pragma": [
+   "no-cache"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, shrink-to-fit=no\">\n        <link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico\" />\n        <title>Alertmanager</title>\n      <script type=\"module\" crossorigin src=\"./assets/index-CRJGYXfx.js\"></script>\n      <link rel=\"stylesheet\" crossorigin href=\"./assets/index-OLfEAnkS.css\">\n    </head>\n    <body>\n        <div id=\"root\"></div>\n    </body>\n</html>\n",
+ "expect": {
+  "alertmanager": ""
+ }
+}

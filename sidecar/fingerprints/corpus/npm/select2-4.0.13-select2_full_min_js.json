@@ -1,0 +1,15 @@
+{
+ "source": "npm:select2@4.0.13 dist/js/select2.full.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/select2.full.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! Select2 4.0.13 | https://github.com/select2/select2/blob/master/LICENSE.md */\n!function(n){\"function\"==typeof define\u0026\u0026define.amd?define([\"jquery\"],n):\"object\"==typeof module\u0026\u0026module.exports?module.exports=function(e,t){return void 0===t\u0026\u0026(t=\"undefined\"!=typeof window?require(\"jquery\"):require(\"jquery\")(e)),n(t),t}:n(jQuery)}(function(d){var e=function(){if(d\u0026\u0026d.fn\u0026\u0026d.fn.select2\u0026\u0026d.fn.select2.amd)var e=d.fn.select2.amd;var t,n,i,h,o,s,f,g,m,v,y,_,r,a,w,l;function b(e,t){return r.call(e,t)}function c(e,t){var n,i,r,o,s,a,l,c,u,d,p,h=t\u0026\u0026t.split(\"/\"),f=y.map,g=f\u0026\u0026f[\"*\"]||{};if(e){for(s=(e=e.split(\"/\")).length-1,y.nodeIdCompat\u0026\u0026w.test(e[s])\u0026\u0026(e[s]=e[s].replace(w,\"\")),\".\"===e[0].charAt(0)\u0026\u0026h\u0026\u0026(e=h.slice(0,h.length-1).concat(e)),u=0;u\u003ce.length;u++)if(\".\"===(p=e[u]))e.splice(u,1),--u;else if(\"..\"===p){if(0===u||1===u\u0026\u0026\"..\"===e[2]||\"..\"===e[u-1])continue;0\u003cu\u0026\u0026(e.splice(u-1,2),u-=2)}e=e.join(\"/\")}if((h||g)\u0026\u0026f){for(u=(n=e.split(\"/\")).length;0\u003cu;--u){if(i=n.slice(0,u).join(\"/\"),h)for(d=h.length;0\u003cd;--d)if(r=(r=f[h.slice(0,d).join(\"/\")])\u0026\u0026r[i]){o=r,a=u;break}if(o)break;!l\u0026\u0026g\u0026\u0026g[i]\u0026\u0026(l=g[i],c=u)}!o\u0026\u0026l\u0026\u0026(o=l,a=c),o\u0026\u0026(n.splice(0,a,o),e=n.join(\"/\"))}return e}function A(t,n){return function(){var e=a.call(arguments,0);return\"string\"!=typeof e[0]\u0026\u00261===e.length\u0026\u0026e.push(null),s.apply(h,e.concat([t,n]))}}function x(t){return function(e){m[t]=e}}function D(e){if(b(v,e)){var t=v[e];delete v[e],_[e]=!0,o.apply(h,t)}if(!b(m,e)\u0026\u0026!b(_,e))throw new Error(\"No \"+e);return m[e]}function u(e){var t,n=e?e",
+ "expect": {
+  "select2": "4.0.13"
+ }
+}

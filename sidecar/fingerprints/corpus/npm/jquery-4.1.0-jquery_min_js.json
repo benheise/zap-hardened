@@ -1,0 +1,15 @@
+{
+ "source": "npm:jquery@4.1.0 dist/jquery.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/jquery.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! jQuery v4.1.0 | (c) OpenJS Foundation and other contributors | jquery.com/license */\n!function(e,t){\"use strict\";\"object\"==typeof module\u0026\u0026\"object\"==typeof module.exports?module.exports=t(e,!0):t(e)}(\"u\"\u003etypeof window?window:this,function(e,t){\"use strict\";if(!e.document)throw Error(\"jQuery requires a window with a document\");var n=[],r=Object.getPrototypeOf,i=n.slice,o=n.flat?function(e){return n.flat.call(e)}:function(e){return n.concat.apply([],e)},s=n.push,a=n.indexOf,u={},l=u.toString,c=u.hasOwnProperty,f=c.toString,p=f.call(Object),d={};function h(e){return null==e?e+\"\":\"object\"==typeof e?u[l.call(e)]||\"object\":typeof e}function g(e){return null!=e\u0026\u0026e===e.window}function v(e){var t=!!e\u0026\u0026e.length,n=h(e);return!(\"function\"==typeof e||g(e))\u0026\u0026(\"array\"===n||0===t||\"number\"==typeof t\u0026\u0026t\u003e0\u0026\u0026t-1 in e)}var y=e.document,m={type:!0,src:!0,nonce:!0,noModule:!0};function x(e,t,n){var r,i=(n=n||y).createElement(\"script\");for(r in i.text=e,m)t\u0026\u0026t[r]\u0026\u0026(i[r]=t[r]);n.head.appendChild(i).parentNode\u0026\u0026i.parentNode.removeChild(i)}var b=\"4.1.0\",w=/HTML$/i,T=function(e,t){return new T.fn.init(e,t)};function C(e,t){return e.nodeName\u0026\u0026e.nodeName.toLowerCase()===t.toLowerCase()}T.fn=T.prototype={jquery:b,constructor:T,length:0,toArray:function(){return i.call(this)},get:function(e){return null==e?i.call(this):e\u003c0?this[e+this.length]:this[e]},pushStack:function(e){var t=T.merge(this.constructor(),e);return t.prevObject=this,t},each:function(e){return T.each(this,e)},map:function(e){return this.",
+ "expect": {
+  "jquery": "4.1.0"
+ }
+}

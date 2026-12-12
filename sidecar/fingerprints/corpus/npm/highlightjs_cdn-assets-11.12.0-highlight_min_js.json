@@ -1,0 +1,15 @@
+{
+ "source": "npm:@highlightjs/cdn-assets@11.12.0 highlight.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/highlight.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n  Highlight.js v11.12.0 (git: f7f7d3803b)\n  (c) 2006-2026 Josh Goebel \u003chello@joshgoebel.com\u003e and other contributors\n  License: BSD-3-Clause\n */\nvar hljs=function(){\"use strict\";function e(n){\nreturn n instanceof Map?n.clear=n.delete=n.set=()=\u003e{\nthrow Error(\"map is read-only\")}:n instanceof Set\u0026\u0026(n.add=n.clear=n.delete=()=\u003e{\nthrow Error(\"set is read-only\")\n}),Object.freeze(n),Object.getOwnPropertyNames(n).forEach(t=\u003e{\nconst a=n[t],i=typeof a;\"object\"!==i\u0026\u0026\"function\"!==i||Object.isFrozen(a)||e(a)\n}),n}class n{constructor(e){\nvoid 0===e.data\u0026\u0026(e.data={}),this.data=e.data,this.isMatchIgnored=!1}\nignoreMatch(){this.isMatchIgnored=!0}}function t(e){\nreturn e.replace(/\u0026/g,\"\u0026amp;\").replace(/\u003c/g,\"\u0026lt;\").replace(/\u003e/g,\"\u0026gt;\").replace(/\"/g,\"\u0026quot;\").replace(/'/g,\"\u0026#x27;\")\n}function a(e,...n){const t=Object.create(null);for(const n in e)t[n]=e[n]\n;return n.forEach(e=\u003e{for(const n in e)t[n]=e[n]}),t}const i=e=\u003e!!e.scope\n;class r{constructor(e,n){\nthis.buffer=\"\",this.classPrefix=n.classPrefix,e.walk(this)}addText(e){\nthis.buffer+=t(e)}openNode(e){if(!i(e))return;const n=((e,{prefix:n})=\u003e{\nif(e.startsWith(\"language:\"))return e.replace(\"language:\",\"language-\")\n;if(e.includes(\".\")){const t=e.split(\".\")\n;return[`${n}${t.shift()}`,...t.map((e,n)=\u003e`${e}${\"_\".repeat(n+1)}`)].join(\" \")}\nreturn`${n}${e}`})(e.scope,{prefix:this.classPrefix});this.span(n)}closeNode(e){\ni(e)\u0026\u0026(this.buffer+=\"\u003c/span\u003e\")}value(){return this.buffer}span(e){\nthis.buffer+=`\u003cspan class=\"${e}\"\u003e`}}const s=(e={})=\u003e{const n={c\n/* … */\nElement\"]\u0026\u0026(e[\"before:highlightElement\"]=n=\u003e{\ne[\"before:highlightBlock\"](Object.assign({block:n.el},n))\n}),e[\"after:highlightBlock\"]\u0026\u0026!e[\"after:highlightElement\"]\u0026\u0026(e[\"after:highlightElement\"]=n=\u003e{\ne[\"after:highlightBlock\"](Object.assign({block:n.el},n))})})(e),r.push(e)},\nremovePlugin:e=\u003e{const n=r.indexOf(e);-1!==n\u0026\u0026r.splice(n,1)}}),t.debugMode=()=\u003e{\ns=!1},t.safeMode=()=\u003e{s=!0},t.versionString=\"11.12.0\",t.regex={concat:b,\nlookahead:d,either:m,optional:u,anyNumberOfTimes:g}\n;for(const n in C)\"object\"==typeof C[n]\u0026\u0026e(C[n]);return Object.assign(t,C),t\n},ne=ee({});ne.newInstance=()=\u003eee({});const te=\"[A-Za-z$_][0-9A-Za-z$_]*\",ae={\nscope:\"number\",\nmatch:\"([-+]?)(\\\\b0[xX][a-fA-F0-9]+|(\\\\b\\\\d+(\\\\.\\\\d*)?|\\\\.\\\\d+)([eE][-+]?\\\\d+)?)|NaN|[-+]?Infinity\",\nrelevance:0\n},ie=[\"as\",\"in\",\"of\",\"if\",\"for\",\"while\",\"f",
+ "expect": {
+  "highlightjs": "11.12.0"
+ }
+}

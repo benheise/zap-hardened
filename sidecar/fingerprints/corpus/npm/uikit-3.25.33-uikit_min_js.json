@@ -1,0 +1,15 @@
+{
+ "source": "npm:uikit@3.25.33 dist/js/uikit.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/uikit.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! UIkit 3.25.33 | https://www.getuikit.com | (c) 2014 - 2026 YOOtheme | MIT License */(function(Te,Pe){typeof exports==\"object\"\u0026\u0026typeof module\u003c\"u\"?module.exports=Pe():typeof define==\"function\"\u0026\u0026define.amd?define(\"uikit\",Pe):(Te=typeof globalThis\u003c\"u\"?globalThis:Te||self,Te.UIkit=Pe())})(this,(function(){\"use strict\";const{hasOwnProperty:Te,toString:Pe}=Object.prototype;function kt(t,e){return Te.call(t,e)}const gr=/\\B([A-Z])/g,Wt=pt(t=\u003et.replace(gr,\"-$1\").toLowerCase()),mr=/-(\\w)/g,Ae=pt(t=\u003e(t.charAt(0).toLowerCase()+t.slice(1)).replace(mr,(e,i)=\u003ei.toUpperCase())),qt=pt(t=\u003et.charAt(0).toUpperCase()+t.slice(1));function St(t,e){var i;return(i=t==null?void 0:t.startsWith)==null?void 0:i.call(t,e)}function Me(t,e){var i;return(i=t==null?void 0:t.endsWith)==null?void 0:i.call(t,e)}function w(t,e){var i;return(i=t==null?void 0:t.includes)==null?void 0:i.call(t,e)}function It(t,e){var i;return(i=t==null?void 0:t.findIndex)==null?void 0:i.call(t,e)}const{isArray:tt,from:ne}=Array,{assign:ut}=Object;function dt(t){return typeof t==\"function\"}function At(t){return t!==null\u0026\u0026typeof t==\"object\"}function _e(t){return Pe.call(t)===\"[object Object]\"}function hi(t){return At(t)\u0026\u0026t===t.window}function Oe(t){return Xi(t)===9}function ui(t){return Xi(t)\u003e=1}function oe(t){return Xi(t)===1}function Xi(t){return!hi(t)\u0026\u0026At(t)\u0026\u0026t.nodeType}function re(t){return typeof t==\"boolean\"}function F(t){return typeof t==\"string\"}function ae(t){return typeof t==\"number\"}function rt(t){return ae(t)||F(t)\u0026\u0026!is\n/* … */\nhis.dir\u003c0\u0026\u0026t?\"next\":\"previous\",!0)}h(this.list,{userSelect:\"\"}),this.drag=this.percent=null}}};function Jn(t,e){return this._getTransitioner(t,t!==e\u0026\u0026e).getDistance()||this.slides[t].offsetWidth}function Oa(t){return h(t,\"userSelect\")!==\"none\"\u0026\u0026ne(t.childNodes).some(e=\u003ee.nodeType===3\u0026\u0026e.textContent.trim())}function Da(t,e){return Math.atan2(Math.abs(e.y-t.y),Math.abs(e.x-t.x))*180/Math.PI}var Ba=\"3.25.33\";function Na(t){t._watches=[];for(const e of t.$options.watch||[])for(const[i,s]of Object.entries(e))Zn(t,s,i);t._initial=!0}function Zn(t,e,i){t._watches.push({name:i,..._e(e)?e:{handler:e}})}function za(t,e){for(const{name:i,handler:s,immediate:n=!0}of t._watches)(t._initial\u0026\u0026n||kt(e,i)\u0026\u0026!le(e[i],t[i]))\u0026\u0026s.call(t,t[i],e[i]);t._initial=!1}function Fa(t){const{computed:e}=t.$options;if(t._compute",
+ "expect": {
+  "uikit": "3.25.33"
+ }
+}

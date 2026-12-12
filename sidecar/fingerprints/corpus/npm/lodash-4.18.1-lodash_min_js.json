@@ -1,0 +1,15 @@
+{
+ "source": "npm:lodash@4.18.1 lodash.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/lodash.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * @license\n * Lodash lodash.com/license | Underscore.js 1.8.3 underscorejs.org/LICENSE\n */\n;(function(){function n(n,t,r){switch(r.length){case 0:return n.call(t);case 1:return n.call(t,r[0]);case 2:return n.call(t,r[0],r[1]);case 3:return n.call(t,r[0],r[1],r[2])}return n.apply(t,r)}function t(n,t,r,e){for(var u=-1,i=null==n?0:n.length;++u\u003ci;){var o=n[u];t(e,o,r(o),n)}return e}function r(n,t){for(var r=-1,e=null==n?0:n.length;++r\u003ce\u0026\u0026t(n[r],r,n)!==false;);return n}function e(n,t){for(var r=null==n?0:n.length;r--\u0026\u0026t(n[r],r,n)!==false;);return n}function u(n,t){for(var r=-1,e=null==n?0:n.length;++r\u003ce;)if(!t(n[r],r,n))return false;\nreturn true}function i(n,t){for(var r=-1,e=null==n?0:n.length,u=0,i=[];++r\u003ce;){var o=n[r];t(o,r,n)\u0026\u0026(i[u++]=o)}return i}function o(n,t){return!!(null==n?0:n.length)\u0026\u0026y(n,t,0)\u003e-1}function f(n,t,r){for(var e=-1,u=null==n?0:n.length;++e\u003cu;)if(r(t,n[e]))return true;return false}function c(n,t){for(var r=-1,e=null==n?0:n.length,u=Array(e);++r\u003ce;)u[r]=t(n[r],r,n);return u}function a(n,t){for(var r=-1,e=t.length,u=n.length;++r\u003ce;)n[u+r]=t[r];return n}function l(n,t,r,e){var u=-1,i=null==n?0:n.length;for(e\u0026\u0026i\u0026\u0026(r=n[++u]);++u\u003ci;)r=t(r,n[u],u,n);\nreturn r}function s(n,t,r,e){var u=null==n?0:n.length;for(e\u0026\u0026u\u0026\u0026(r=n[--u]);u--;)r=t(r,n[u],u,n);return r}function h(n,t){for(var r=-1,e=null==n?0:n.length;++r\u003ce;)if(t(n[r],r,n))return true;return false}function p(n){return n.split(\"\")}function _(n){return n.match(Dt)||[]}function v(n,t,r){var e;return r(n,function\n/* … */\nth;++e\u003cu;)if(n[e]===t)return e;return-1}function K(n,t,r){for(var e=r+1;e--;)if(n[e]===t)return e;return e}function V(n){return T(n)?J(n):_e(n)}function G(n){return T(n)?Y(n):p(n)}function H(n){for(var t=n.length;t--\u0026\u0026Ut.test(n.charAt(t)););return t}function J(n){for(var t=Fr.lastIndex=0;Fr.test(n);)++t;return t}function Y(n){return n.match(Fr)||[];\n}function Q(n){return n.match(Nr)||[]}var X,nn=\"4.18.1\",tn=200,rn=\"Unsupported core-js use. Try https://npms.io/search?q=ponyfill.\",en=\"Expected a function\",un=\"Invalid `variable` option passed into `_.template`\",on=\"Invalid `imports` option passed into `_.template`\",fn=\"__lodash_hash_undefined__\",cn=500,an=\"__lodash_placeholder__\",ln=1,sn=2,hn=4,pn=1,_n=2,vn=1,gn=2,yn=4,dn=8,bn=16,wn=32,mn=64,xn=128,jn=256,An=512,kn=30,In=\"...\",On=800,Rn=16,zn=1,En=",
+ "expect": {
+  "lodash": "4.18.1"
+ }
+}

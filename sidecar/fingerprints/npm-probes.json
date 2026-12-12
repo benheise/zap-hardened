@@ -1,0 +1,742 @@
+[
+ {
+  "tech": "jquery",
+  "package": "jquery",
+  "files": [
+   "dist/jquery.min.js",
+   "dist/jquery.js"
+  ],
+  "versions": [
+   "3.7.1",
+   "2.2.4",
+   "1.12.4",
+   "1.11.3",
+   "1.8.3"
+  ]
+ },
+ {
+  "tech": "jquery-ui",
+  "package": "jquery-ui",
+  "files": [
+   "dist/jquery-ui.min.js"
+  ],
+  "versions": [
+   "1.13.2",
+   "1.12.1"
+  ]
+ },
+ {
+  "tech": "jquery-migrate",
+  "package": "jquery-migrate",
+  "files": [
+   "dist/jquery-migrate.min.js"
+  ],
+  "versions": [
+   "3.4.1"
+  ]
+ },
+ {
+  "tech": "bootstrap",
+  "package": "bootstrap",
+  "files": [
+   "dist/js/bootstrap.min.js",
+   "dist/js/bootstrap.bundle.min.js",
+   "dist/css/bootstrap.min.css"
+  ],
+  "versions": [
+   "4.6.2",
+   "3.4.1"
+  ]
+ },
+ {
+  "tech": "popper",
+  "package": "@popperjs/core",
+  "files": [
+   "dist/umd/popper.min.js"
+  ]
+ },
+ {
+  "tech": "angularjs",
+  "package": "angular",
+  "files": [
+   "angular.min.js",
+   "angular.js"
+  ],
+  "versions": [
+   "1.7.9",
+   "1.5.11"
+  ]
+ },
+ {
+  "tech": "react",
+  "package": "react-dom",
+  "files": [
+   "umd/react-dom.production.min.js"
+  ],
+  "versions": [
+   "18.3.1",
+   "17.0.2",
+   "16.14.0"
+  ]
+ },
+ {
+  "tech": "react",
+  "package": "react-dom",
+  "files": [
+   "cjs/react-dom-client.production.js"
+  ]
+ },
+ {
+  "tech": "react",
+  "package": "react",
+  "files": [
+   "umd/react.production.min.js"
+  ],
+  "versions": [
+   "18.3.1"
+  ]
+ },
+ {
+  "tech": "vue",
+  "package": "vue",
+  "files": [
+   "dist/vue.global.prod.js",
+   "dist/vue.runtime.global.prod.js"
+  ]
+ },
+ {
+  "tech": "vue",
+  "package": "vue",
+  "files": [
+   "dist/vue.min.js",
+   "dist/vue.runtime.min.js"
+  ],
+  "versions": [
+   "2.7.16",
+   "2.6.14"
+  ]
+ },
+ {
+  "tech": "ember",
+  "package": "ember-source",
+  "files": [
+   "dist/ember.prod.js"
+  ],
+  "versions": [
+   "5.12.0",
+   "4.12.4"
+  ]
+ },
+ {
+  "tech": "alpinejs",
+  "package": "alpinejs",
+  "files": [
+   "dist/cdn.min.js",
+   "dist/cdn.js"
+  ],
+  "versions": [
+   "3.13.5"
+  ]
+ },
+ {
+  "tech": "htmx",
+  "package": "htmx.org",
+  "files": [
+   "dist/htmx.min.js"
+  ],
+  "versions": [
+   "1.9.12"
+  ]
+ },
+ {
+  "tech": "lodash",
+  "package": "lodash",
+  "files": [
+   "lodash.min.js",
+   "lodash.js"
+  ],
+  "versions": [
+   "4.17.21",
+   "4.17.15"
+  ]
+ },
+ {
+  "tech": "underscore",
+  "package": "underscore",
+  "files": [
+   "underscore-umd-min.js",
+   "underscore-umd.js",
+   "underscore-min.js"
+  ],
+  "versions": [
+   "1.12.1",
+   "1.9.1"
+  ]
+ },
+ {
+  "tech": "backbone",
+  "package": "backbone",
+  "files": [
+   "backbone-min.js",
+   "backbone.js"
+  ],
+  "versions": [
+   "1.4.1"
+  ]
+ },
+ {
+  "tech": "moment",
+  "package": "moment",
+  "files": [
+   "min/moment.min.js",
+   "min/moment-with-locales.min.js"
+  ],
+  "versions": [
+   "2.29.4",
+   "2.18.1"
+  ]
+ },
+ {
+  "tech": "moment-timezone",
+  "package": "moment-timezone",
+  "files": [
+   "builds/moment-timezone-with-data.min.js"
+  ],
+  "versions": [
+   "0.5.45"
+  ]
+ },
+ {
+  "tech": "handlebars",
+  "package": "handlebars",
+  "files": [
+   "dist/handlebars.min.js",
+   "dist/handlebars.runtime.min.js"
+  ],
+  "versions": [
+   "4.7.7",
+   "4.0.12"
+  ]
+ },
+ {
+  "tech": "mustache",
+  "package": "mustache",
+  "files": [
+   "mustache.min.js",
+   "mustache.js"
+  ]
+ },
+ {
+  "tech": "d3",
+  "package": "d3",
+  "files": [
+   "dist/d3.min.js"
+  ],
+  "versions": [
+   "6.7.0",
+   "5.16.0"
+  ]
+ },
+ {
+  "tech": "chartjs",
+  "package": "chart.js",
+  "files": [
+   "dist/chart.umd.js"
+  ]
+ },
+ {
+  "tech": "chartjs",
+  "package": "chart.js",
+  "files": [
+   "dist/Chart.min.js"
+  ],
+  "versions": [
+   "2.9.4"
+  ]
+ },
+ {
+  "tech": "axios",
+  "package": "axios",
+  "files": [
+   "dist/axios.min.js"
+  ],
+  "versions": [
+   "1.6.0",
+   "0.27.2"
+  ]
+ },
+ {
+  "tech": "knockout",
+  "package": "knockout",
+  "files": [
+   "build/output/knockout-latest.js"
+  ],
+  "versions": [
+   "3.5.1"
+  ]
+ },
+ {
+  "tech": "socketio",
+  "package": "socket.io-client",
+  "files": [
+   "dist/socket.io.min.js",
+   "dist/socket.io.js"
+  ],
+  "versions": [
+   "4.5.4"
+  ]
+ },
+ {
+  "tech": "core-js",
+  "package": "core-js-bundle",
+  "files": [
+   "minified.js"
+  ],
+  "versions": [
+   "3.35.1"
+  ]
+ },
+ {
+  "tech": "select2",
+  "package": "select2",
+  "files": [
+   "dist/js/select2.min.js",
+   "dist/js/select2.full.min.js"
+  ],
+  "versions": [
+   "4.0.13"
+  ]
+ },
+ {
+  "tech": "datatables",
+  "package": "datatables.net",
+  "files": [
+   "js/dataTables.min.js",
+   "js/jquery.dataTables.min.js"
+  ],
+  "versions": [
+   "1.10.25"
+  ]
+ },
+ {
+  "tech": "swiper",
+  "package": "swiper",
+  "files": [
+   "swiper-bundle.min.js",
+   "swiper-bundle.min.css"
+  ],
+  "versions": [
+   "8.4.7"
+  ]
+ },
+ {
+  "tech": "tinymce",
+  "package": "tinymce",
+  "files": [
+   "tinymce.min.js"
+  ],
+  "versions": [
+   "6.8.3",
+   "5.10.9"
+  ]
+ },
+ {
+  "tech": "fontawesome",
+  "package": "@fortawesome/fontawesome-free",
+  "files": [
+   "css/all.min.css",
+   "css/fontawesome.min.css"
+  ],
+  "versions": [
+   "6.5.1",
+   "5.15.4"
+  ]
+ },
+ {
+  "tech": "fontawesome",
+  "package": "font-awesome",
+  "files": [
+   "css/font-awesome.min.css",
+   "css/font-awesome.css"
+  ],
+  "versions": [
+   "4.7.0"
+  ]
+ },
+ {
+  "tech": "ckeditor",
+  "package": "ckeditor4",
+  "files": [
+   "ckeditor.js"
+  ],
+  "versions": [
+   "4.22.1",
+   "4.16.2"
+  ]
+ },
+ {
+  "tech": "dompurify",
+  "package": "dompurify",
+  "files": [
+   "dist/purify.min.js",
+   "dist/purify.js"
+  ],
+  "versions": [
+   "3.0.8",
+   "2.4.7"
+  ]
+ },
+ {
+  "tech": "marked",
+  "package": "marked",
+  "files": [
+   "lib/marked.umd.js",
+   "marked.min.js"
+  ],
+  "versions": [
+   "4.3.0"
+  ]
+ },
+ {
+  "tech": "highlightjs",
+  "package": "@highlightjs/cdn-assets",
+  "files": [
+   "highlight.min.js"
+  ],
+  "versions": [
+   "11.9.0"
+  ]
+ },
+ {
+  "tech": "leaflet",
+  "package": "leaflet",
+  "files": [
+   "dist/leaflet.js",
+   "dist/leaflet-src.js"
+  ],
+  "versions": [
+   "1.7.1"
+  ]
+ },
+ {
+  "tech": "video-js",
+  "package": "video.js",
+  "files": [
+   "dist/video.min.js"
+  ],
+  "versions": [
+   "8.23.4",
+   "7.21.5"
+  ]
+ },
+ {
+  "tech": "gsap",
+  "package": "gsap",
+  "files": [
+   "dist/gsap.min.js"
+  ],
+  "versions": [
+   "3.12.5"
+  ]
+ },
+ {
+  "tech": "hammerjs",
+  "package": "hammerjs",
+  "files": [
+   "hammer.min.js"
+  ]
+ },
+ {
+  "tech": "isotope",
+  "package": "isotope-layout",
+  "files": [
+   "dist/isotope.pkgd.min.js"
+  ]
+ },
+ {
+  "tech": "masonry",
+  "package": "masonry-layout",
+  "files": [
+   "dist/masonry.pkgd.min.js"
+  ]
+ },
+ {
+  "tech": "imagesloaded",
+  "package": "imagesloaded",
+  "files": [
+   "imagesloaded.pkgd.min.js"
+  ],
+  "versions": [
+   "4.1.4"
+  ]
+ },
+ {
+  "tech": "slick",
+  "package": "slick-carousel",
+  "files": [
+   "slick/slick.js"
+  ],
+  "versions": [
+   "1.8.1"
+  ]
+ },
+ {
+  "tech": "owl-carousel",
+  "package": "owl.carousel",
+  "files": [
+   "dist/owl.carousel.min.js"
+  ]
+ },
+ {
+  "tech": "fancybox",
+  "package": "@fancyapps/fancybox",
+  "files": [
+   "dist/jquery.fancybox.min.js"
+  ]
+ },
+ {
+  "tech": "js-cookie",
+  "package": "js-cookie",
+  "files": [
+   "dist/js.cookie.min.js"
+  ],
+  "versions": [
+   "3.0.5"
+  ]
+ },
+ {
+  "tech": "clipboardjs",
+  "package": "clipboard",
+  "files": [
+   "dist/clipboard.min.js"
+  ],
+  "versions": [
+   "2.0.8"
+  ]
+ },
+ {
+  "tech": "sweetalert2",
+  "package": "sweetalert2",
+  "files": [
+   "dist/sweetalert2.all.min.js",
+   "dist/sweetalert2.min.js"
+  ],
+  "versions": [
+   "11.10.5"
+  ]
+ },
+ {
+  "tech": "jquery-validation",
+  "package": "jquery-validation",
+  "files": [
+   "dist/jquery.validate.min.js"
+  ],
+  "versions": [
+   "1.19.5"
+  ]
+ },
+ {
+  "tech": "pdfjs",
+  "package": "pdfjs-dist",
+  "files": [
+   "build/pdf.min.mjs"
+  ],
+  "versions": [
+   "4.0.379"
+  ]
+ },
+ {
+  "tech": "pdfjs",
+  "package": "pdfjs-dist",
+  "files": [
+   "build/pdf.min.js",
+   "build/pdf.js"
+  ],
+  "versions": [
+   "3.11.174",
+   "2.16.105"
+  ]
+ },
+ {
+  "tech": "quill",
+  "package": "quill",
+  "files": [
+   "dist/quill.js"
+  ]
+ },
+ {
+  "tech": "quill",
+  "package": "quill",
+  "files": [
+   "dist/quill.min.js",
+   "dist/quill.js"
+  ],
+  "versions": [
+   "1.3.7"
+  ]
+ },
+ {
+  "tech": "ace-editor",
+  "package": "ace-builds",
+  "files": [
+   "src-min-noconflict/ace.js",
+   "src-min/ace.js"
+  ],
+  "versions": [
+   "1.32.6"
+  ]
+ },
+ {
+  "tech": "codemirror",
+  "package": "codemirror",
+  "files": [
+   "lib/codemirror.js"
+  ],
+  "versions": [
+   "5.65.18",
+   "5.58.3"
+  ]
+ },
+ {
+  "tech": "bootstrap-datepicker",
+  "package": "bootstrap-datepicker",
+  "files": [
+   "dist/js/bootstrap-datepicker.min.js"
+  ],
+  "versions": [
+   "1.9.0"
+  ]
+ },
+ {
+  "tech": "flatpickr",
+  "package": "flatpickr",
+  "files": [
+   "dist/flatpickr.min.js"
+  ]
+ },
+ {
+  "tech": "katex",
+  "package": "katex",
+  "files": [
+   "dist/katex.min.js"
+  ],
+  "versions": [
+   "0.16.9"
+  ]
+ },
+ {
+  "tech": "turbo",
+  "package": "@hotwired/turbo",
+  "files": [
+   "dist/turbo.es2017-umd.js"
+  ],
+  "versions": [
+   "7.3.0"
+  ]
+ },
+ {
+  "tech": "lit",
+  "package": "lit-html",
+  "files": [
+   "lit-html.js"
+  ],
+  "versions": [
+   "2.8.0"
+  ]
+ },
+ {
+  "tech": "zepto",
+  "package": "zepto",
+  "files": [
+   "dist/zepto.min.js"
+  ]
+ },
+ {
+  "tech": "requirejs",
+  "package": "requirejs",
+  "files": [
+   "require.js"
+  ],
+  "versions": [
+   "2.3.6"
+  ]
+ },
+ {
+  "tech": "bulma",
+  "package": "bulma",
+  "files": [
+   "css/bulma.min.css"
+  ],
+  "versions": [
+   "0.9.4"
+  ]
+ },
+ {
+  "tech": "foundation",
+  "package": "foundation-sites",
+  "files": [
+   "dist/js/foundation.min.js"
+  ],
+  "versions": [
+   "6.7.5"
+  ]
+ },
+ {
+  "tech": "materialize",
+  "package": "materialize-css",
+  "files": [
+   "dist/js/materialize.min.js",
+   "dist/css/materialize.min.css"
+  ]
+ },
+ {
+  "tech": "fomantic-ui",
+  "package": "fomantic-ui",
+  "files": [
+   "dist/semantic.min.js",
+   "dist/semantic.min.css"
+  ]
+ },
+ {
+  "tech": "semantic-ui",
+  "package": "semantic-ui-css",
+  "files": [
+   "semantic.min.js",
+   "semantic.min.css"
+  ]
+ },
+ {
+  "tech": "uikit",
+  "package": "uikit",
+  "files": [
+   "dist/js/uikit.min.js",
+   "dist/css/uikit.min.css"
+  ],
+  "versions": [
+   "3.17.11"
+  ]
+ },
+ {
+  "tech": "normalize-css",
+  "package": "normalize.css",
+  "files": [
+   "normalize.css"
+  ]
+ },
+ {
+  "tech": "animate-css",
+  "package": "animate.css",
+  "files": [
+   "animate.min.css",
+   "animate.css"
+  ]
+ },
+ {
+  "tech": "bootstrap-icons",
+  "package": "bootstrap-icons",
+  "files": [
+   "font/bootstrap-icons.min.css",
+   "font/bootstrap-icons.css"
+  ]
+ }
+]

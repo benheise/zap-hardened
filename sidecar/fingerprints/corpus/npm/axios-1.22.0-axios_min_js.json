@@ -1,0 +1,15 @@
+{
+ "source": "npm:axios@1.22.0 dist/axios.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/axios.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! Axios v1.22.0 Copyright (c) 2026 Matt Zabriskie and contributors */\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).axios=t()}(this,function(){\"use strict\";function e(e,t){this.v=e,this.k=t}function t(e,t){(null==t||t\u003ee.length)\u0026\u0026(t=e.length);for(var n=0,r=Array(t);n\u003ct;n++)r[n]=e[n];return r}function n(t){var n={},r=!1;function o(n,o){return r=!0,o=new Promise(function(e){e(t[n](o))}),{done:!1,value:new e(o,1)}}return n[\"undefined\"!=typeof Symbol\u0026\u0026Symbol.iterator||\"@@iterator\"]=function(){return this},n.next=function(e){return r?(r=!1,e):o(\"next\",e)},\"function\"==typeof t.throw\u0026\u0026(n.throw=function(e){if(r)throw r=!1,e;return o(\"throw\",e)}),\"function\"==typeof t.return\u0026\u0026(n.return=function(e){return r?(r=!1,e):o(\"return\",e)}),n}function r(e){var t,n,r,i=2;for(\"undefined\"!=typeof Symbol\u0026\u0026(n=Symbol.asyncIterator,r=Symbol.iterator);i--;){if(n\u0026\u0026null!=(t=e[n]))return t.call(e);if(r\u0026\u0026null!=(t=e[r]))return new o(t.call(e));n=\"@@asyncIterator\",r=\"@@iterator\"}throw new TypeError(\"Object is not async iterable\")}function o(e){function t(e){if(Object(e)!==e)return Promise.reject(new TypeError(e+\" is not an object.\"));var t=e.done;return Promise.resolve(e.value).then(function(e){return{value:e,done:t}})}return o=function(e){this.s=e,this.n=e.next},o.prototype={s:null,n:null,next:function(){return t(this.n.apply(this.s,arguments))},return:function(e){va\n/* … */\n0;var r=e.indexOf(\",\");if(r\u003c0)return 0;var o=e.slice(5,r),i=e.slice(r+1);if(n.test(o))return t(i);for(var a=0,u=0,s=i.length;u\u003cs;u++){var c=i.charCodeAt(u);if(37===c\u0026\u0026yn(i,u,s))a+=1,u+=2;else if(c\u003c128)a+=1;else if(c\u003c2048)a+=2;else if(c\u003e=55296\u0026\u0026c\u003c=56319\u0026\u0026u+1\u003cs){var f=i.charCodeAt(u+1);f\u003e=56320\u0026\u0026f\u003c=57343?(a+=4,u++):a+=3}else a+=3}return a}(-1===t?e:e.slice(0,t),wn,/; *base64[\\t\\n\\f\\r ]*$/i)}var En=\"1.22.0\",Sn={cache:\"default\",redirect:\"follow\",referrer:\"about:client\",referrerPolicy:\"\",mode:\"cors\",integrity:\"\",keepalive:!1,priority:\"auto\",window:null},Rn=Te.isFunction,_n=function(e){return encodeURIComponent(e).replace(/%([0-9A-F]{2})/gi,function(e,t){return String.fromCharCode(parseInt(t,16))})},Pn=function(e){if(!Te.isString(e))return e;try{return decodeURIComponent(e)}catch(t){return e}},An=func",
+ "expect": {
+  "axios": "1.22.0"
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "source": "lab:mirror.gcr.io/metabase/metabase@sha256:01a2ae58116243d53aec7989cc51f8d650582ea4c8a9104320f9e3ad2201a031",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32798/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "max-age=0, no-cache, must-revalidate, proxy-revalidate"
+  ],
+  "Content-Security-Policy": [
+   "font-src 'self' data:; style-src-attr 'self'; script-src 'self'  https://maps.google.com https://accounts.google.com https://www.google-analytics.com   'sha256-LA5mdST1QDA0fquG76YkazHwxyJuexVL1qE0ApUDMuU=' 'sha256-isH538cVBUY8IMlGYGbWtBwr+cGqkc4mN6nLcA7lUjE=' 'sha256-3N2Z+Nu++/yNMVHIl863JigVmt2Nr9gt2doEMJT2Wzk='; style-src 'self' 'nonce-xJQ7KdwM0U'    https://accounts.google.com; manifest-src 'self'; connect-src 'self' https://accounts.google.com metabase.us10.list-manage.com https://sp.metabase.com https://product-analytics-ingestion.metabase.com/api/send  ; img-src * 'self' data:; frame-src 'self' https://www.metabase.com/ https://metabase.com/ youtube.com *.youtube.com youtu.be *.youtu.be loom.com *.loom.com vimeo.com *.vimeo.com docs.google.com calendar.google.com airtable.com *.airtable.com typeform.com *.typeform.com canva.com *.canva.com codepen.io *.codepen.io figma.com *.figma.com grafana.com *.grafana.com miro.com *.miro.com excalidraw.com *.excalidraw.com notion.com *.notion.com atlassian.com *.atlassian.com trello.com *.trello.com asana.com *.asana.com gist.github.com linkedin.com *.linkedin.com twitter.com *.twitter.com x.com *.x.com; default-src 'none'; media-src www.metabase.com; child-src 'self' https://accounts.google.com;  frame-ancestors 'none';"
+  ],
+  "Content-Type": [
+   "text/html;charset=utf-8"
+  ],
+  "Set-Cookie": [
+   "metabase.DEVICE=269940ce-7775-4c0a-b36e-bd33524d6d73; HttpOnly; Path=/; Expires=Tue, 11 Dec 2046 22:43:04 GMT; SameSite=Lax"
+  ],
+  "Strict-Transport-Security": [
+   "max-age=31536000"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Frame-Options": [
+   "DENY"
+  ],
+  "X-Permitted-Cross-Domain-Policies": [
+   "none"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Metabase</title>\n    <link rel=\"stylesheet\" href=\"app/instance-loading-page/styles.css\">\n    <link rel=\"preload\" as=\"image\" href=\"app/instance-loading-page/img/2.png\">\n    <link rel=\"preload\" as=\"image\" href=\"app/instance-loading-page/img/3.png\">\n    <link rel=\"preload\" as=\"image\" href=\"app/instance-loading-page/img/4.png\">\n  </head>\n\n  <body>\n    <img src=\"app/instance-loading-page/img/no-sql-required.png\" id=\"animation\" class=\"animation\" />\n    <p id=\"heading\" class=\"heading\">Make decisions with data — no SQL required</p>\n\n    <div class=\"spinner\"></div>\n\n    <script type=\"text/javascript\">const content = [\n  [\"no-sql-required\", \"Make decisions with data — no SQL required\"],\n  [\"bring-data-to-slack\", \"Bring your charts and data into Slack\"],\n  [\"click-charts-dive-deeper\", \"Click on your charts to dive deeper\"],\n  [\n    \"click-column-headings\",\n    \"Click on column headings in your tables to explore them\",\n  ],\n];\n\nconst animation = document.getElementById(\"animation\");\nconst heading = document.getElementById(\"heading\");\n\nconst fadeTimeInMilliseconds = 500;\nlet counter = 0;\n\nfunction switcher() {\n  setInterval(function() {\n    counter++;\n    switchHeading(counter);\n    switchAnimation(counter);\n  }, 7000);\n}\n\nfunction switchHeading(counter) {\n  heading.className = \"transparent\";\n\n  // Wait for fade out of current heading\n  setTimeout(function() {\n    updateHeading(counter);\n  }, fadeTimeInMilliseconds);\n}\n\nfunction switchAnimation(counter) {\n  animation.className = \"animation transparent\";\n  heading.className = \"heading transparent\";\n\n  // Wait for fade out of current animation\n  setTimeout(function() {\n    fadeInNewAnimation(counter);\n  }, fadeTimeInMilliseconds);\n}\n\nfunction fadeInNewAnimation(counter) {\n  const srcPrefix = content[counter % content.length][0];\n\n  animation.className = \"animation\";\n  animation.src = `app/instance-loading-page/img/${srcPrefix}.png`;\n}\n\nfunction updateHeading(counter) {\n  heading.className = \"heading\";\n  heading.innerHTML = content[counter % content.length][1];\n}\n\nfunction poll() {\n  const req = new XMLHttpRequest();\n  req.open(\"GET\", \"api/health\", true);\n  req.onreadystatechange = function() {\n    if (req.readyState === 4) {\n      if (req.status === 200) {\n        window.location.reload();\n      } else {\n        setTimeout(poll, 500);\n      }\n    }\n  };\n  req.send();\n}\n\nswitcher();\npoll();\n</script>\n  </body>\n</html>\n",
+ "expect": {
+  "metabase": ""
+ }
+}

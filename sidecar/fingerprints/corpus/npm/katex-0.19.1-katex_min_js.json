@@ -1,0 +1,15 @@
+{
+ "source": "npm:katex@0.19.1 dist/katex.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/katex.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(e,t){\"object\"==typeof exports\u0026\u0026\"object\"==typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define([],t):\"object\"==typeof exports?exports.katex=t():e.katex=t()}(\"undefined\"!=typeof self?self:this,function(){return function(){\"use strict\";var e={d:function(t,r){for(var n in r)e.o(r,n)\u0026\u0026!e.o(t,n)\u0026\u0026Object.defineProperty(t,n,{enumerable:!0,get:r[n]})},o:function(e,t){return Object.prototype.hasOwnProperty.call(e,t)}},t={};e.d(t,{default:function(){return go}});class r extends Error{constructor(e,t){let n,o,s=\"KaTeX parse error: \"+e;const i=t\u0026\u0026t.loc;if(i\u0026\u0026i.start\u003c=i.end){const e=i.lexer.input;n=i.start,o=i.end,n===e.length?s+=\" at end of input: \":s+=\" at position \"+(n+1)+\": \";const t=e.slice(n,o).replace(/[^]/g,\"$\u0026\\u0332\");let r,l;r=n\u003e15?\"\\u2026\"+e.slice(n-15,n):e.slice(0,n),l=o+15\u003ce.length?e.slice(o,o+15)+\"\\u2026\":e.slice(o),s+=r+t+l}super(s),this.name=\"ParseError\",this.position=void 0,this.length=void 0,this.rawMessage=void 0,Object.setPrototypeOf(this,r.prototype),this.position=n,null!=n\u0026\u0026null!=o\u0026\u0026(this.length=o-n),this.rawMessage=e}}var n=r;const o=/([A-Z])/g,s=e=\u003ee.replace(o,\"-$1\").toLowerCase(),i={\"\u0026\":\"\u0026amp;\",\"\u003e\":\"\u0026gt;\",\"\u003c\":\"\u0026lt;\",'\"':\"\u0026quot;\",\"'\":\"\u0026#x27;\"},l=/[\u0026\u003e\u003c\"']/g,a=e=\u003eString(e).replace(l,e=\u003ei[e]),c=e=\u003e\"ordgroup\"===e.type||\"color\"===e.type?1===e.body.length?c(e.body[0]):e:\"font\"===e.type?c(e.body):e,h=new Set([\"mathord\",\"textord\",\"atom\"]),m=e=\u003eh.has(c(e).type),u={displayMode:{type:\"boolean\",description:\"Render math in display mode, which p\n/* … */\nable doctype.\"),mo=function(){throw new n(\"KaTeX doesn't work in quirks mode.\")});const uo=function(e,t,r){if(r.throwOnError||!(e instanceof n))throw e;const o=We([\"katex-error\"],[new W(t)]);return o.setAttribute(\"title\",e.toString()),o.setAttribute(\"style\",\"color:\"+r.errorColor),o},po=function(e,t){const r=new g(t);try{const t=ho(e,r);return Kt(t,e,r)}catch(t){return uo(t,e,r)}};var go={version:\"0.19.1\",render:mo,renderToString:function(e,t){return po(e,t).toMarkup()},ParseError:n,SETTINGS_SCHEMA:u,__parse:function(e,t){const r=new g(t);return ho(e,r)},__renderToDomTree:po,__renderToHTMLTree:function(e,t){const r=new g(t);try{return function(e,t){const r=Ct(e,$t(t)),n=We([\"katex\"],[r]);return Zt(n,t)}(ho(e,r),r)}catch(t){return uo(t,e,r)}},__setFontMetrics:function(e,t){K[e]=t},__defineSymbol:o",
+ "expect": {
+  "katex": "0.19.1"
+ }
+}

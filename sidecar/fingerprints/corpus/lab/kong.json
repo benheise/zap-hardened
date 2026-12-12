@@ -1,0 +1,27 @@
+{
+ "source": "lab:mirror.gcr.io/library/kong@sha256:68befe568d7fa6b97106cce18c619659529a065c6ae9d7717b77e906bf216e9e",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32777/",
+ "status": 404,
+ "headers": {
+  "Connection": [
+   "keep-alive"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Server": [
+   "kong/3.9.5"
+  ],
+  "X-Kong-Request-Id": [
+   "b2cb9172e0720804fa835d3270e8452a"
+  ],
+  "X-Kong-Response-Latency": [
+   "1"
+  ]
+ },
+ "body": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\">\n    <title>Error</title>\n  </head>\n  <body>\n    <h1>Error</h1>\n    <p>no Route matched with those values.</p>\n    <p>request_id: b2cb9172e0720804fa835d3270e8452a</p>\n  </body>\n</html>\n",
+ "expect": {
+  "kong": "3.9.5"
+ }
+}

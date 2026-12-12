@@ -1,0 +1,15 @@
+{
+ "source": "npm:alpinejs@3.17.6 dist/cdn.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/cdn.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(() =\u003e {\n  // packages/alpinejs/src/scheduler.js\n  var flushPending = false;\n  var flushing = false;\n  var queue = [];\n  var lastFlushedIndex = -1;\n  var queueNeedsSort = false;\n  var transactionActive = false;\n  function scheduler(callback) {\n    queueJob(callback);\n  }\n  function startTransaction() {\n    transactionActive = true;\n  }\n  function commitTransaction() {\n    transactionActive = false;\n    queueFlush();\n  }\n  function queueJob(job) {\n    if (!queue.includes(job)) {\n      queue.push(job);\n      if (job._x_schedulerPriority !== void 0)\n        queueNeedsSort = true;\n    }\n    queueFlush();\n  }\n  function dequeueJob(job) {\n    let index = queue.indexOf(job);\n    if (index !== -1 \u0026\u0026 index \u003e lastFlushedIndex)\n      queue.splice(index, 1);\n  }\n  function queueFlush() {\n    if (!flushing \u0026\u0026 !flushPending) {\n      if (transactionActive)\n        return;\n      flushPending = true;\n      queueMicrotask(flushJobs);\n    }\n  }\n  function flushJobs() {\n    flushPending = false;\n    flushing = true;\n    for (let i = 0; i \u003c queue.length; i++) {\n      if (queueNeedsSort)\n        sortPendingJobs(i);\n      queue[i]();\n      lastFlushedIndex = i;\n    }\n    queue.length = 0;\n    lastFlushedIndex = -1;\n    queueNeedsSort = false;\n    flushing = false;\n  }\n  function sortPendingJobs(start2) {\n    let depths = /* @__PURE__ */ new Map();\n    let sorted = queue.slice(start2).sort((a, b) =\u003e compareJobs(a, b, depths));\n    for (let i = 0; i \u003c sorted.length; i++) {\n      queue[start2 + i] = s\n/* … */\n        };\n        },\n        enumerable: false\n      });\n    });\n    return obj;\n  }\n\n  // packages/alpinejs/src/alpine.js\n  var Alpine = {\n    get reactive() {\n      return reactive;\n    },\n    get release() {\n      return release;\n    },\n    get effect() {\n      return effect;\n    },\n    get raw() {\n      return raw;\n    },\n    get transaction() {\n      return transaction;\n    },\n    version: \"3.17.6\",\n    flushAndStopDeferringMutations,\n    dontAutoEvaluateFunctions,\n    disableEffectScheduling,\n    startObservingMutations,\n    stopObservingMutations,\n    setReactivityEngine,\n    onAttributeRemoved,\n    onAttributesAdded,\n    closestDataStack,\n    skipDuringClone,\n    onlyDuringClone,\n    addRootSelector,\n    addInitSelector,\n    setErrorHandler,\n    interceptClone,\n    addScopeToNode,\n    d",
+ "expect": {
+  "alpinejs": "3.17.6"
+ }
+}

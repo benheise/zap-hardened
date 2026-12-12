@@ -1,0 +1,15 @@
+{
+ "source": "npm:datatables.net@1.10.25 js/jquery.dataTables.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/jquery.dataTables.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n DataTables 1.10.25\n ©2008-2021 SpryMedia Ltd - datatables.net/license\n*/\n(function(h){\"function\"===typeof define\u0026\u0026define.amd?define([\"jquery\"],function(E){return h(E,window,document)}):\"object\"===typeof exports?module.exports=function(E,H){E||(E=window);H||(H=\"undefined\"!==typeof window?require(\"jquery\"):require(\"jquery\")(E));return h(H,E,E.document)}:h(jQuery,window,document)})(function(h,E,H,k){function $(a){var b,c,d={};h.each(a,function(e){if((b=e.match(/^([^A-Z]+?)([A-Z])/))\u0026\u0026-1!==\"a aa ai ao as b fn i m o s \".indexOf(b[1]+\" \"))c=e.replace(b[0],b[2].toLowerCase()),\nd[c]=e,\"o\"===b[1]\u0026\u0026$(a[e])});a._hungarianMap=d}function K(a,b,c){a._hungarianMap||$(a);var d;h.each(b,function(e){d=a._hungarianMap[e];if(d!==k\u0026\u0026(c||b[d]===k))\"o\"===d.charAt(0)?(b[d]||(b[d]={}),h.extend(!0,b[d],b[e]),K(a[d],b[d],c)):b[d]=b[e]})}function Ea(a){var b=l.defaults.oLanguage,c=b.sDecimal;c\u0026\u0026Fa(c);if(a){var d=a.sZeroRecords;!a.sEmptyTable\u0026\u0026(d\u0026\u0026\"No data available in table\"===b.sEmptyTable)\u0026\u0026F(a,a,\"sZeroRecords\",\"sEmptyTable\");!a.sLoadingRecords\u0026\u0026(d\u0026\u0026\"Loading...\"===b.sLoadingRecords)\u0026\u0026F(a,\na,\"sZeroRecords\",\"sLoadingRecords\");a.sInfoThousands\u0026\u0026(a.sThousands=a.sInfoThousands);(a=a.sDecimal)\u0026\u0026c!==a\u0026\u0026Fa(a)}}function gb(a){A(a,\"ordering\",\"bSort\");A(a,\"orderMulti\",\"bSortMulti\");A(a,\"orderClasses\",\"bSortClasses\");A(a,\"orderCellsTop\",\"bSortCellsTop\");A(a,\"order\",\"aaSorting\");A(a,\"orderFixed\",\"aaSortingFixed\");A(a,\"paging\",\"bPaginate\");A(a,\"pagingType\",\"sPaginationType\");A(a,\"pageLength\",\"iDisplayLength\")\n/* … */\nngs.splice(c,\n1)})});h.each([\"column\",\"row\",\"cell\"],function(a,b){o(b+\"s().every()\",function(a){var d=this.selector.opts,e=this;return this.iterator(b,function(f,g,h,i,l){a.call(e[b](g,b===\"cell\"?h:d,b===\"cell\"?d:k),g,h,i,l)})})});o(\"i18n()\",function(a,b,c){var d=this.context[0],a=S(a)(d.oLanguage);a===k\u0026\u0026(a=b);c!==k\u0026\u0026h.isPlainObject(a)\u0026\u0026(a=a[c]!==k?a[c]:a._);return a.replace(\"%d\",c)});l.version=\"1.10.25\";l.settings=[];l.models={};l.models.oSearch={bCaseInsensitive:!0,sSearch:\"\",bRegex:!1,bSmart:!0};l.models.oRow=\n{nTr:null,anCells:null,_aData:[],_aSortData:null,_aFilterData:null,_sFilterRow:null,_sRowStripe:\"\",src:null,idx:-1};l.models.oColumn={idx:null,aDataSort:null,asSorting:null,bSearchable:null,bSortable:null,bVisible:null,_sManualType:null,_bAttrSrc:!1,fnCreatedCell:null,fnGetData:null,fnS",
+ "expect": {
+  "datatables": "1.10.25"
+ }
+}

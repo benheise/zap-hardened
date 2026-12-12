@@ -1,0 +1,15 @@
+{
+ "source": "npm:socket.io-client@4.5.4 dist/socket.io.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/socket.io.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Socket.IO v4.5.4\n * (c) 2014-2022 Guillermo Rauch\n * Released under the MIT License.\n */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=\"undefined\"!=typeof globalThis?globalThis:t||self).io=e()}(this,(function(){\"use strict\";function t(e){return t=\"function\"==typeof Symbol\u0026\u0026\"symbol\"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t\u0026\u0026\"function\"==typeof Symbol\u0026\u0026t.constructor===Symbol\u0026\u0026t!==Symbol.prototype?\"symbol\":typeof t},t(e)}function e(t,e){if(!(t instanceof e))throw new TypeError(\"Cannot call a class as a function\")}function n(t,e){for(var n=0;n\u003ce.length;n++){var r=e[n];r.enumerable=r.enumerable||!1,r.configurable=!0,\"value\"in r\u0026\u0026(r.writable=!0),Object.defineProperty(t,r.key,r)}}function r(t,e,r){return e\u0026\u0026n(t.prototype,e),r\u0026\u0026n(t,r),Object.defineProperty(t,\"prototype\",{writable:!1}),t}function i(){return i=Object.assign?Object.assign.bind():function(t){for(var e=1;e\u003carguments.length;e++){var n=arguments[e];for(var r in n)Object.prototype.hasOwnProperty.call(n,r)\u0026\u0026(t[r]=n[r])}return t},i.apply(this,arguments)}function o(t,e){if(\"function\"!=typeof e\u0026\u0026null!==e)throw new TypeError(\"Super expression must either be null or a function\");t.prototype=Object.create(e\u0026\u0026e.prototype,{constructor:{value:t,writable:!0,configurable:!0}}),Object.defineProperty(t,\"prototype\",{writable:!1}),e\u0026\u0026a(t,e)}function s(t){return s=Object.setPrototypeOf?Object.getPrototypeOf.bind(",
+ "expect": {
+  "socketio": "4.5.4"
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "source": "lab:mirror.gcr.io/library/nextcloud@sha256:5431512180199cf20f008e51f364399d277f532ccbf1c61dec6ea4f98959d378",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32826/",
+ "status": 200,
+ "headers": {
+  "Content-Security-Policy": [
+   "default-src 'self'; script-src 'self' 'nonce-Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo='; style-src 'self' 'unsafe-inline'; frame-src *; img-src * data: blob:; font-src 'self' data:; media-src *; connect-src *; object-src 'none'; base-uri 'self';"
+  ],
+  "Content-Type": [
+   "text/html; charset=UTF-8"
+  ],
+  "Referrer-Policy": [
+   "no-referrer"
+  ],
+  "Server": [
+   "Apache/2.4.71 (Debian)"
+  ],
+  "Set-Cookie": [
+   "ocl6aez1pwpp=a225775a0856c8410753077b185af20b; path=/; HttpOnly; SameSite=Lax",
+   "oc_sessionPassphrase=odnTYaykY9AbPOe44QrRXZWG851%2FqrF0b6qZmWW7PrPjVfWkmKAyGCjQf3kaKfSkvL2VSCUNuzsVCEGr3wJp3y41tZ%2B76yBThRdyvNOWsBUMl6f8Fc0FZpnUMxINQon9; path=/; HttpOnly; SameSite=Lax",
+   "nc_sameSiteCookielax=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=lax",
+   "nc_sameSiteCookiestrict=true; path=/; httponly;expires=Fri, 31-Dec-2100 23:59:59 GMT; SameSite=strict",
+   "ocl6aez1pwpp=a225775a0856c8410753077b185af20b; path=/; HttpOnly; SameSite=Lax",
+   "ocl6aez1pwpp=0a8ae449dcc238c155463b8fa16d3246; path=/; HttpOnly; SameSite=Lax"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Frame-Options": [
+   "SAMEORIGIN"
+  ],
+  "X-Permitted-Cross-Domain-Policies": [
+   "none"
+  ],
+  "X-Powered-By": [
+   "PHP/8.5.13"
+  ],
+  "X-Robots-Tag": [
+   "noindex, nofollow"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html class=\"ng-csp\" data-placeholder-focus=\"false\" lang=\"en\" data-locale=\"en\" translate=\"no\" >\n\t<head\n data-requesttoken=\"f07n0H0cevfrZi2x1126HqsWC1d2V6D8o+/FXqZDFBs=:Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo=\">\n\t\t<meta charset=\"utf-8\">\n\t\t<title>\n\t\t\tNextcloud\t\t</title>\n\t\t<meta name=\"csp-nonce\" nonce=\"Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo=\">\n\t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, minimum-scale=1.0\">\n\t\t\t\t<meta name=\"apple-itunes-app\" content=\"app-id=1125420102\">\n\t\t\t\t<meta name=\"theme-color\" content=\"#00679e\">\n\t\t<link rel=\"icon\" href=\"/core/img/favicon.ico\">\n\t\t<link rel=\"apple-touch-icon\" href=\"/core/img/favicon-touch.png\">\n\t\t<link rel=\"mask-icon\" sizes=\"any\" href=\"/core/img/favicon-mask.svg\" color=\"#00679e\">\n\t\t<link rel=\"manifest\" href=\"/core/img/manifest.json\" crossorigin=\"use-credentials\">\n\t\t<link rel=\"stylesheet\" href=\"/core/css/server.css?v=ba222ded25d957b900c03bef914333cd\">\n<link rel=\"stylesheet\" href=\"/apps/theming/css/default.css?v=ba222ded25d957b900c03bef914333cd\">\n<link rel=\"stylesheet\" href=\"/core/css/guest.css?v=ba222ded25d957b900c03bef914333cd\">\n\t\t<script nonce=\"Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo=\" defer src=\"/dist/core-common.js?v=ba222ded25d957b900c03bef914333cd\"></script>\n<script nonce=\"Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo=\" defer src=\"/dist/core-main.js?v=ba222ded25d957b900c03bef914333cd\"></script>\n<script nonce=\"Kz+EuS0uGZumClnc5j7QR9NXaCI/Mvi35LiXLtwqWmo=\" defer src=\"/dist/core-install.js?v=ba222ded25d957b900c03bef914333cd\"></script>\n\t\t\t</head>\n\t<body id=\"body-login\"  data-themes=\"\">\n\t\t<noscript>\n\t<div id=\"nojavascript\">\n\t\t<div>\n\t\t\tThis application requires JavaScript for correct operation. Please <a href=\"https://www.enable-javascript.com/\" target=\"_blank\" rel=\"noreferrer noopener\">enable JavaScript</a> and reload the page.\t\t</div>\n\t</div>\n</noscript>\n\t\t<div id=\"initial-state-container\" style=\"display: none;\">\n\t\t\t<input type=\"hidden\" id=\"initial-state-core-config\" value=\"eyJhZG1pbmxvZ2luIjoiIiwiYWRtaW5wYXNzIjoiIiwiZGJ1c2VyIjoiIiwiZGJwYXNzIjoiIiwiZGJuYW1lIjoiIiwiZGJ0YWJsZXNwYWNlIjoiIiwiZGJob3N0IjoibG9jYWxob3N0IiwiZGJ0eXBlIjoiIiwiZGJzc2xtb2RlIjoiIiwiZGJzc2xjYSI6IiIsImRic3NsY2VydCI6IiIsImRic3Nsa2V5IjoiIiwiZGJzc2xjcmwiOiIiLCJkYnNzbG5vdmVyaWZ5IjpmYWxzZSwiaGFzQXV0b2NvbmZpZyI6ZmFsc2UsInNlcnZlclJvb3QiOiJcL3Zhclwvd3d3XC9odG1sIiwidmVyc2lvbiI6IjM1LjAuNC4zIiwidmVyc2lvbnN0cmluZyI6IjM1LjAuNCIsImRhdGFiYXNlcyI6eyJzcWxpdGUiOiJTUUxpdGUiLCJteXNxbCI6Ik15U1FMXC9NYXJpYURCIiwicGdzcWwiOiJQb3N0Z3JlU1FMIn0sImRpcmVjdG9yeSI6IlwvdmFyXC93d3dcL2h0bWxcL2RhdGEiLCJodGFjY2Vzc1dvcmtpbmciOnRydWUsImVycm9ycyI6W119\">\n\t\t\t<input type=\"hidden\" id=\"initial-state-core-data\" value=\"ZmFsc2U=\">\n\t\t\t<input type=\"hidden\" id=\"initial-state-core-links\" value=\"eyJhZG1pbkluc3RhbGwiOiJodHRwczpcL1wvZG9jcy5uZXh0Y2xvdWQuY29tXC9zZXJ2ZXJcLzM1XC9nby5waHA/dG89YWRtaW4taW5zdGFsbCIsImFkbWluU291cmNlSW5zdGFsbCI6Imh0dHBzOlwvXC9kb2NzLm5leHRjbG91ZC5jb21cL3NlcnZlclwvMzVcL2dvLnBocD90bz1hZG1pbi1zb3VyY2VfaW5zdGFsbCIsImFkbWluREJDb25maWd1cmF0aW9uIjoiaHR0cHM6XC9cL2RvY3MubmV4dGNsb3VkLmNvbVwvc2VydmVyXC8zNVwvZ28ucGhwP3RvPWFkbWluLWRiLWNvbmZpZ3VyYXRpb24ifQ==\">\n\t\t\t<input type=\"hidden\" id=\"initial-state-core-versionHash\" value=\"ImJhMjIyZGVkMjVkOTU3YjkwMGMwM2JlZjkxNDMzM2NkIg==\">\n\t</div>\n\t\t<div class=\"wrapper\">\n\t\t\t<div class=\"v-align\">\n\t\t\t\t\t\t\t\t\t<header>\n\t\t\t\t\t\t<div id=\"header\" class=\"header-guest\">\n\t\t\t\t\t\t\t<div class=\"logo\"></div>\n\t\t\t\t\t\t</div>\n\t\t\t\t\t</header>\n\t\t\t\t\t\t\t\t<div class=\"guest-content\">\n\t\t\t\t\t<h1 class=\"hidden-visually\">\n\t\t\t\t\t\tNextcloud\t\t\t\t\t</h1>\n\t\t\t\t\t<div id=\"content\"></div>\n\t\t\t\t</div>\n\t\t\t</div>\n\t\t</div>\n\t\t\t\t<footer class=\"guest-box \">\n\t\t\t<p class=\"info\">\n\t\t\t\t<a href=\"https://nextcloud.com\" target=\"_blank\" rel=\"noreferrer noopener\">Nextcloud</a> – a safe home for all your data\t\t\t</p>\n\t\t</footer>\n\t</body>\n</html>\n",
+ "expect": {
+  "apache-httpd": "2.4.71",
+  "nextcloud": "",
+  "php": "8.5.13"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:foundation-sites@6.7.5 dist/js/foundation.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/foundation.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(t,e){if(\"object\"==typeof exports\u0026\u0026\"object\"==typeof module)module.exports=e(require(\"jquery\"));else if(\"function\"==typeof define\u0026\u0026define.amd)define([\"jquery\"],e);else{var n,i=\"object\"==typeof exports?e(require(\"jquery\")):e(t.jQuery);for(n in i)(\"object\"==typeof exports?exports:t)[n]=i[n]}}(window,function(n){return i={\"./js/entries/foundation.js\":function(t,e,n){\"use strict\";n.r(e);var i=n(\"jquery\"),i=n.n(i),o=n(\"./js/foundation.core.js\");n.d(e,\"Foundation\",function(){return o.Foundation});var s=n(\"./js/foundation.core.utils.js\");n.d(e,\"CoreUtils\",function(){return s});var r=n(\"./js/foundation.util.box.js\");n.d(e,\"Box\",function(){return r.Box});var a=n(\"./js/foundation.util.imageLoader.js\");n.d(e,\"onImagesLoaded\",function(){return a.onImagesLoaded});var l=n(\"./js/foundation.util.keyboard.js\");n.d(e,\"Keyboard\",function(){return l.Keyboard});var u=n(\"./js/foundation.util.mediaQuery.js\");n.d(e,\"MediaQuery\",function(){return u.MediaQuery});var c=n(\"./js/foundation.util.motion.js\");n.d(e,\"Motion\",function(){return c.Motion});var f=n(\"./js/foundation.util.nest.js\");n.d(e,\"Nest\",function(){return f.Nest});var d=n(\"./js/foundation.util.timer.js\");n.d(e,\"Timer\",function(){return d.Timer});var h=n(\"./js/foundation.util.touch.js\");n.d(e,\"Touch\",function(){return h.Touch});var p=n(\"./js/foundation.util.triggers.js\");n.d(e,\"Triggers\",function(){return p.Triggers});var m=n(\"./js/foundation.abide.js\");n.d(e,\"Abide\",function(){return m.Abide});var v=n(\"./js/foundation.accordion.js\")\n/* … */\n;n.r(e),n.d(e,\"Foundation\",function(){return l});var e=n(\"jquery\"),s=n.n(e),i=n(\"./js/foundation.core.utils.js\"),r=n(\"./js/foundation.util.mediaQuery.js\");function a(t){return(a=\"function\"==typeof Symbol\u0026\u0026\"symbol\"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t\u0026\u0026\"function\"==typeof Symbol\u0026\u0026t.constructor===Symbol\u0026\u0026t!==Symbol.prototype?\"symbol\":typeof t})(t)}var l={version:\"6.7.5\",_plugins:{},_uuids:[],plugin:function(t,e){var n=e||u(t),e=o(n);this._plugins[e]=this[n]=t},registerPlugin:function(t,e){e=e?o(e):u(t.constructor).toLowerCase();t.uuid=Object(i.GetYoDigits)(6,e),t.$element.attr(\"data-\".concat(e))||t.$element.attr(\"data-\".concat(e),t.uuid),t.$element.data(\"zfPlugin\")||t.$element.data(\"zfPlugin\",t),t.$element.trigger(\"init.zf.\".concat(e)),this._uuids.push(t.uuid)}",
+ "expect": {
+  "foundation": "6.7.5"
+ }
+}

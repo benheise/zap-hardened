@@ -1,0 +1,15 @@
+{
+ "source": "npm:vue@3.5.47 dist/vue.runtime.global.prod.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/vue.runtime.global.prod.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n* vue v3.5.47\n* (c) 2018-present Yuxi (Evan) You and Vue contributors\n* @license MIT\n**/var Vue=function(e){\"use strict\";var t,n;let l,r,i,o,s,a,u,c,f,d,p,h;function g(e){let t=Object.create(null);for(let n of e.split(\",\"))t[n]=1;return e=\u003ee in t}let v={},m=[],_=()=\u003e{},y=()=\u003e!1,b=e=\u003e111===e.charCodeAt(0)\u0026\u0026110===e.charCodeAt(1)\u0026\u0026(e.charCodeAt(2)\u003e122||97\u003ee.charCodeAt(2)),S=e=\u003ee.startsWith(\"onUpdate:\"),C=Object.assign,x=(e,t)=\u003e{let n=e.indexOf(t);n\u003e-1\u0026\u0026e.splice(n,1)},w=Object.prototype.hasOwnProperty,k=(e,t)=\u003ew.call(e,t),T=Array.isArray,E=e=\u003e\"function\"==typeof e,A=e=\u003e\"string\"==typeof e,R=e=\u003e\"symbol\"==typeof e,O=e=\u003enull!==e\u0026\u0026\"object\"==typeof e,N=e=\u003e(O(e)||E(e))\u0026\u0026E(e.then)\u0026\u0026E(e.catch),P=Object.prototype.toString,M=e=\u003eA(e)\u0026\u0026\"NaN\"!==e\u0026\u0026\"-\"!==e[0]\u0026\u0026\"\"+parseInt(e,10)===e,L=g(\",key,ref,ref_for,ref_key,onVnodeBeforeMount,onVnodeMounted,onVnodeBeforeUpdate,onVnodeUpdated,onVnodeBeforeUnmount,onVnodeUnmounted\"),I=e=\u003e{let t=Object.create(null),n=0;return l=\u003e{let r=t[l];return void 0!==r?r:(++n\u003e1e4\u0026\u0026(t=Object.create(null),n=1),t[l]=e(l))}},j=/-\\w/g,F=I(e=\u003ee.replace(j,e=\u003ee.slice(1).toUpperCase())),D=/\\B([A-Z])/g,V=I(e=\u003ee.replace(D,\"-$1\").toLowerCase()),U=I(e=\u003ee.charAt(0).toUpperCase()+e.slice(1)),B=I(e=\u003ee?`on${U(e)}`:\"\"),$=(e,t)=\u003e!Object.is(e,t),H=(e,...t)=\u003e{for(let n=0;n\u003ce.length;n++)e[n](...t)},W=(e,t,n,l=!1)=\u003e{Object.defineProperty(e,t,{configurable:!0,enumerable:!1,writable:l,value:n})},K=e=\u003e{let t=parseFloat(e);return isNaN(t)?e:t},z=e=\u003e{let t=A(e)?Number(e):0/0;return isNaN(t)?e:t}\n/* … */\n,rj);function rK(e,t,n){try{rf(-1);let l=arguments.length;if(2!==l)return l\u003e3?n=Array.prototype.slice.call(arguments,2):3===l\u0026\u0026rh(n)\u0026\u0026(n=[n]),ry(e,t,n);if(!O(t)||T(t))return ry(e,null,t);if(rh(t))return ry(e,null,[t]);return ry(e,t)}finally{rf(1)}}function rz(e,t){let n=e.memo;if(n.length!=t.length)return!1;for(let e=0;e\u003cn.length;e++)if($(n[e],t[e]))return!1;return rc\u003e0\u0026\u0026rs\u0026\u0026rs.push(e),!0}let rq=\"3.5.47\",rG=\"u\"\u003etypeof window\u0026\u0026window.trustedTypes;if(rG)try{h=rG.createPolicy(\"vue\",{createHTML:e=\u003ee})}catch(e){}let rX=h?e=\u003eh.createHTML(e):e=\u003ee,rJ=\"u\"\u003etypeof document?document:null,rZ=rJ\u0026\u0026rJ.createElement(\"template\"),rY={insert:(e,t,n)=\u003e{t.insertBefore(e,n||null)},remove:e=\u003e{let t=e.parentNode;t\u0026\u0026t.removeChild(e)},createElement:(e,t,n,l)=\u003e{let r=\"svg\"===t?rJ.createElementNS(\"http://www.w3.org/2000/svg",
+ "expect": {
+  "vue": "3.5.47"
+ }
+}

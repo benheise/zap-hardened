@@ -1,0 +1,15 @@
+{
+ "source": "npm:core-js-bundle@3.51.0 minified.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/minified.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * core-js 3.51.0\n * © 2013–2025 Denis Pushkarev (zloirock.ru), 2025–2026 CoreJS Company (core-js.io). All rights reserved.\n * license: https://github.com/zloirock/core-js/blob/v3.51.0/LICENSE\n * source: https://github.com/zloirock/core-js\n */\n!function(t){\"use strict\";var r,e,n;r=[function(t,r,e){e(1),e(100),e(101),e(102),e(103),e(104),e(105),e(106),e(107),e(108),e(109),e(110),e(111),e(112),e(113),e(114),e(115),e(116),e(130),e(131),e(133),e(143),e(144),e(145),e(147),e(151),e(154),e(156),e(158),e(159),e(160),e(161),e(163),e(164),e(166),e(167),e(169),e(173),e(174),e(175),e(176),e(181),e(182),e(184),e(185),e(186),e(187),e(191),e(192),e(193),e(194),e(195),e(200),e(202),e(203),e(204),e(207),e(208),e(209),e(210),e(211),e(212),e(223),e(225),e(226),e(228),e(229),e(232),e(235),e(241),e(242),e(243),e(244),e(245),e(246),e(250),e(251),e(253),e(254),e(256),e(257),e(259),e(260),e(261),e(262),e(263),e(270),e(271),e(272),e(277),e(278),e(279),e(280),e(282),e(283),e(284),e(286),e(287),e(288),e(289),e(290),e(291),e(292),e(294),e(299),e(300),e(301),e(302),e(94),e(304),e(305),e(312),e(314),e(315),e(316),e(318),e(319),e(320),e(321),e(322),e(324),e(325),e(326),e(327),e(328),e(329),e(331),e(332),e(333),e(334),e(335),e(336),e(337),e(338),e(339),e(342),e(343),e(345),e(346),e(347),e(348),e(349),e(350),e(352),e(354),e(355),e(356),e(357),e(359),e(360),e(362),e(363),e(364),e(365),e(367),e(368),e(369),e(370),e(371),e(372),e(373),e(374),e(375),e(377),e(378),e(379),e(380),e(381),e(382),e(383),e(384\n/* … */\n(26),c=e(25),f=n.Symbol,s=o(\"wks\"),l=c?f[\"for\"]||f:f\u0026\u0026f.withoutSetter||a;t.exports=function(t){return i(s,t)||(s[t]=u\u0026\u0026i(f,t)?f[t]:l(\"Symbol.\"+t)),s[t]}},function(t,r,e){var n=e(35),o=Object.create||Object;t.exports=function(t,r){return n[t]||(n[t]=r||o(null))}},function(t,r,e){var n=e(36),o=e(4),i=e(37),a=\"__core-js_shared__\",u=t.exports=o[a]||i(a,{});(u.versions||(u.versions=[])).push({version:\"3.51.0\",mode:n?\"pure\":\"global\",copyright:\"© 2013–2025 Denis Pushkarev (zloirock.ru), 2025–2026 CoreJS Company (core-js.io). All rights reserved.\",license:\"https://github.com/zloirock/core-js/blob/v3.51.0/LICENSE\",source:\"https://github.com/zloirock/core-js\"})},function(t,r,e){t.exports=!1},function(t,r,e){var n=e(4),o=Object.defineProperty;t.exports=function(t,r){try{o(n,t,{value:r,configurable:!0,writable:!0})}catch(e){n[t]=r}return r}},function(t,r,e){var n=e(14),o=e(39),i=n({}.hasOwnProperty);t.exports=Object.hasOwn||function hasOwn(t,r){return i(o(t),r)}},function(t,r,e){var n=e(16),o=Object;",
+ "expect": {
+  "core-js": "3.51.0"
+ }
+}

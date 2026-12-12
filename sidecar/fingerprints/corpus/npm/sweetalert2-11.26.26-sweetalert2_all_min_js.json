@@ -1,0 +1,15 @@
+{
+ "source": "npm:sweetalert2@11.26.26 dist/sweetalert2.all.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/sweetalert2.all.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n* sweetalert2 v11.26.26\n* Released under the MIT License.\n*/\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).Sweetalert2=t()}(this,function(){\"use strict\";function e(e,t,n){if(\"function\"==typeof e?e===t:e.has(t))return arguments.length\u003c3?t:n;throw new TypeError(\"Private element is not present on this object\")}function t(t,n){return t.get(e(t,n))}function n(e,t,n){(function(e,t){if(t.has(e))throw new TypeError(\"Cannot initialize the same private elements twice on an object\")})(e,t),t.set(e,n)}const o={},i=e=\u003enew Promise(t=\u003e{if(!e)return t();const n=window.scrollX,i=window.scrollY;o.restoreFocusTimeout=setTimeout(()=\u003e{o.previousActiveElement instanceof HTMLElement?(o.previousActiveElement.focus(),o.previousActiveElement=null):document.body\u0026\u0026document.body.focus(),t()},100),window.scrollTo(n,i)}),s=\"swal2-\",r=[\"container\",\"shown\",\"height-auto\",\"iosfix\",\"popup\",\"modal\",\"no-backdrop\",\"no-transition\",\"toast\",\"toast-shown\",\"show\",\"hide\",\"close\",\"title\",\"html-container\",\"actions\",\"confirm\",\"deny\",\"cancel\",\"footer\",\"icon\",\"icon-content\",\"image\",\"input\",\"file\",\"range\",\"select\",\"radio\",\"checkbox\",\"label\",\"textarea\",\"inputerror\",\"input-label\",\"validation-message\",\"progress-steps\",\"active-progress-step\",\"progress-step\",\"progress-step-line\",\"loader\",\"loading\",\"styled\",\"top\",\"top-start\",\"top-end\",\"top-left\",\"top-right\",\"center\",\"center-start\",\"cente\n/* … */\nototype,{disableButtons:Nt,enableButtons:qt,getInput:It,disableInput:_t,enableInput:Rt,hideLoading:Ht,disableLoading:Ht,showValidationMessage:Ft,resetValidationMessage:Ut,close:dt,closePopup:dt,closeModal:dt,closeToast:dt,rejectPromise:mt,update:nn,_destroy:sn}),Object.assign(Un,An),Object.keys(cn).forEach(e=\u003e{Un[e]=function(...t){if(_n\u0026\u0026_n[e])return _n[e](...t)}}),Un.DismissReason=Ue,Un.version=\"11.26.26\";const Gn=Un;return Gn.default=Gn,Gn}),void 0!==this\u0026\u0026this.Sweetalert2\u0026\u0026(this.swal=this.sweetAlert=this.Swal=this.SweetAlert=this.Sweetalert2);\n\"undefined\"!=typeof document\u0026\u0026function(e,t){var n=e.createElement(\"style\");if(e.getElementsByTagName(\"head\")[0].appendChild(n),n.styleSheet)n.styleSheet.disabled||(n.styleSheet.cssText=t);else try{n.innerHTML=t}catch(e){n.innerText=t}}(document,\":root{--s",
+ "expect": {
+  "sweetalert2": "11.26.26"
+ }
+}

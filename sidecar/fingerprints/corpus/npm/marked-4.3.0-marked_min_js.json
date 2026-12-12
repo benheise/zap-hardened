@@ -1,0 +1,15 @@
+{
+ "source": "npm:marked@4.3.0 marked.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/marked.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * marked v4.3.0 - a markdown parser\n * Copyright (c) 2011-2023, Christopher Jeffrey. (MIT Licensed)\n * https://github.com/markedjs/marked\n */\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?t(exports):\"function\"==typeof define\u0026\u0026define.amd?define([\"exports\"],t):t((e=\"undefined\"!=typeof globalThis?globalThis:e||self).marked={})}(this,function(r){\"use strict\";function i(e,t){for(var u=0;u\u003ct.length;u++){var n=t[u];n.enumerable=n.enumerable||!1,n.configurable=!0,\"value\"in n\u0026\u0026(n.writable=!0),Object.defineProperty(e,function(e){e=function(e,t){if(\"object\"!=typeof e||null===e)return e;var u=e[Symbol.toPrimitive];if(void 0===u)return(\"string\"===t?String:Number)(e);u=u.call(e,t||\"default\");if(\"object\"!=typeof u)return u;throw new TypeError(\"@@toPrimitive must return a primitive value.\")}(e,\"string\");return\"symbol\"==typeof e?e:String(e)}(n.key),n)}}function F(){return(F=Object.assign?Object.assign.bind():function(e){for(var t=1;t\u003carguments.length;t++){var u,n=arguments[t];for(u in n)Object.prototype.hasOwnProperty.call(n,u)\u0026\u0026(e[u]=n[u])}return e}).apply(this,arguments)}function s(e,t){(null==t||t\u003ee.length)\u0026\u0026(t=e.length);for(var u=0,n=new Array(t);u\u003ct;u++)n[u]=e[u];return n}function D(e,t){var u,n=\"undefined\"!=typeof Symbol\u0026\u0026e[Symbol.iterator]||e[\"@@iterator\"];if(n)return(n=n.call(e)).next.bind(n);if(Array.isArray(e)||(n=function(e,t){var u;if(e)return\"string\"==typeof e?s(e,t):\"Map\"===(u=\"Object\"===(u=Object.prototype.toString.call(e).slice(8,-1))\u0026\u0026e.constructor?",
+ "expect": {
+  "marked": "4.3.0"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:vue@2.6.14 dist/vue.runtime.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/vue.runtime.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Vue.js v2.6.14\n * (c) 2014-2021 Evan You\n * Released under the MIT License.\n */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define(e):(t=t||self).Vue=e()}(this,function(){\"use strict\";var t=Object.freeze({});function e(t){return null==t}function n(t){return null!=t}function r(t){return!0===t}function o(t){return\"string\"==typeof t||\"number\"==typeof t||\"symbol\"==typeof t||\"boolean\"==typeof t}function i(t){return null!==t\u0026\u0026\"object\"==typeof t}var a=Object.prototype.toString;function s(t){return\"[object Object]\"===a.call(t)}function c(t){var e=parseFloat(String(t));return e\u003e=0\u0026\u0026Math.floor(e)===e\u0026\u0026isFinite(t)}function u(t){return n(t)\u0026\u0026\"function\"==typeof t.then\u0026\u0026\"function\"==typeof t.catch}function l(t){return null==t?\"\":Array.isArray(t)||s(t)\u0026\u0026t.toString===a?JSON.stringify(t,null,2):String(t)}function f(t){var e=parseFloat(t);return isNaN(e)?t:e}function d(t,e){for(var n=Object.create(null),r=t.split(\",\"),o=0;o\u003cr.length;o++)n[r[o]]=!0;return e?function(t){return n[t.toLowerCase()]}:function(t){return n[t]}}var p=d(\"key,ref,slot,slot-scope,is\");function v(t,e){if(t.length){var n=t.indexOf(e);if(n\u003e-1)return t.splice(n,1)}}var h=Object.prototype.hasOwnProperty;function m(t,e){return h.call(t,e)}function y(t){var e=Object.create(null);return function(n){return e[n]||(e[n]=t(n))}}var g=/-(\\w)/g,_=y(function(t){return t.replace(g,function(t,e){return e?e.toUpperCase():\"\"})}),b=y(function(t){return t.c\n/* … */\nt,n=this.options._base.extend(n)),\"directive\"===e\u0026\u0026\"function\"==typeof n\u0026\u0026(n={bind:n,update:n}),this.options[e+\"s\"][t]=n,n):this.options[e+\"s\"][t]}})}(t)}(Cn),Object.defineProperty(Cn.prototype,\"$isServer\",{get:Y}),Object.defineProperty(Cn.prototype,\"$ssrContext\",{get:function(){return this.$vnode\u0026\u0026this.$vnode.ssrContext}}),Object.defineProperty(Cn,\"FunctionalRenderContext\",{value:Ee}),Cn.version=\"2.6.14\";var En=d(\"style,class\"),Tn=d(\"input,textarea,option,select,progress\"),jn=d(\"contenteditable,draggable,spellcheck\"),In=d(\"events,caret,typing,plaintext-only\"),Dn=function(t,e){return Fn(e)||\"false\"===e?\"false\":\"contenteditable\"===t\u0026\u0026In(e)?e:\"true\"},Nn=d(\"allowfullscreen,async,autofocus,autoplay,checked,compact,controls,declare,default,defaultchecked,defaultmuted,defaultselected,defer,disabled,ena",
+ "expect": {
+  "vue": "2.6.14"
+ }
+}

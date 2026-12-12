@@ -1,0 +1,27 @@
+{
+ "source": "lab:mirror.gcr.io/library/couchdb@sha256:0ba6b4b8dd823232185fa2c7de04634b925be62f97c9b7cbece7dd9119470e17",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32780/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "must-revalidate"
+  ],
+  "Content-Type": [
+   "application/json"
+  ],
+  "Server": [
+   "CouchDB/3.5.3 (Erlang OTP/27)"
+  ],
+  "X-Couch-Request-Id": [
+   "001a897ef2"
+  ],
+  "X-Couchdb-Body-Time": [
+   "0"
+  ]
+ },
+ "body": "{\"couchdb\":\"Welcome\",\"version\":\"3.5.3\",\"git_sha\":\"7a1f97558\",\"uuid\":\"45290b84a5717a107cdac1d5aa9eb351\",\"features\":[\"access-ready\",\"partitioned\",\"pluggable-storage-engines\",\"reshard\",\"scheduler\"],\"vendor\":{\"name\":\"The Apache Software Foundation\"}}\n",
+ "expect": {
+  "couchdb": "3.5.3"
+ }
+}

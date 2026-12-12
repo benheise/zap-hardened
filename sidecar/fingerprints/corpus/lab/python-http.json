@@ -1,0 +1,19 @@
+{
+ "source": "lab:mirror.gcr.io/library/python@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32782/",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ],
+  "Server": [
+   "SimpleHTTP Python/3.15.3"
+  ]
+ },
+ "body": "<!DOCTYPE HTML>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<style type=\"text/css\">\n:root {\ncolor-scheme: light dark;\n}\n</style>\n<title>Directory listing for /</title>\n</head>\n<body>\n<h1>Directory listing for /</h1>\n<hr>\n<ul>\n<li><a href=\".dockerenv\">.dockerenv</a></li>\n<li><a href=\"bin/\">bin/</a></li>\n<li><a href=\"dev/\">dev/</a></li>\n<li><a href=\"etc/\">etc/</a></li>\n<li><a href=\"home/\">home/</a></li>\n<li><a href=\"lib/\">lib/</a></li>\n<li><a href=\"media/\">media/</a></li>\n<li><a href=\"mnt/\">mnt/</a></li>\n<li><a href=\"opt/\">opt/</a></li>\n<li><a href=\"proc/\">proc/</a></li>\n<li><a href=\"root/\">root/</a></li>\n<li><a href=\"run/\">run/</a></li>\n<li><a href=\"sbin/\">sbin/</a></li>\n<li><a href=\"srv/\">srv/</a></li>\n<li><a href=\"sys/\">sys/</a></li>\n<li><a href=\"tmp/\">tmp/</a></li>\n<li><a href=\"usr/\">usr/</a></li>\n<li><a href=\"var/\">var/</a></li>\n</ul>\n<hr>\n</body>\n</html>\n",
+ "expect": {
+  "python": "3.15.3",
+  "python-simplehttp": ""
+ }
+}

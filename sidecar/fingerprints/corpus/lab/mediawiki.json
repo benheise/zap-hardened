@@ -1,0 +1,41 @@
+{
+ "source": "lab:mirror.gcr.io/library/mediawiki@sha256:88b61b3a523c170d60fd8770c632da393bf00d959c9fc4fb52ebf53bd8aaa115",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32819/",
+ "status": 200,
+ "headers": {
+  "Cache-Control": [
+   "no-store, no-cache, must-revalidate"
+  ],
+  "Content-Type": [
+   "text/html; charset=UTF-8"
+  ],
+  "Pragma": [
+   "no-cache"
+  ],
+  "Server": [
+   "Apache/2.4.71 (Debian)"
+  ],
+  "Set-Cookie": [
+   "mw_installer_session=9891f92b57eed474ff6c18c273f91fb2; path=/"
+  ],
+  "Vary": [
+   "Accept-Encoding"
+  ],
+  "X-Content-Type-Options": [
+   "nosniff"
+  ],
+  "X-Powered-By": [
+   "PHP/8.3.37"
+  ],
+  "X-Request-Id": [
+   "3f882785ca075153a49dfabb"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">\n\t<head>\n\t\t<meta charset=\"UTF-8\" />\n\t\t<title>MediaWiki 1.47.0</title>\n\t\t<meta name=\"color-scheme\" content=\"light dark\">\n\t\t<style media=\"screen\">\n\t\t\tbody {\n\t\t\t\tfont-family: sans-serif;\n\t\t\t\ttext-align: center;\n\t\t\t}\n\n\t\t\th1 {\n\t\t\t\tfont-size: 150%;\n\t\t\t}\n\t\t</style>\n\t</head>\n\t<body>\n\t\t<img src=\"/resources/assets/mediawiki.png\" alt=\"The MediaWiki logo\" />\n\n\t\t<h1>MediaWiki 1.47.0</h1>\n\t\t<div>\n\t\t\t<p>LocalSettings.php not found.</p>\n\t\t\t\t<p>Please <a href=\"/mw-config/index.php\">set up the wiki</a> first.</p>\n\t\t</div>\n\t</body>\n</html>\n",
+ "expect": {
+  "apache-httpd": "2.4.71",
+  "mediawiki": "1.47.0",
+  "php": "8.3.37"
+ }
+}

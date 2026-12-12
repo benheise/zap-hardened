@@ -1,0 +1,15 @@
+{
+ "source": "npm:flatpickr@4.6.13 dist/flatpickr.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/flatpickr.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/* flatpickr v4.6.13,, @license MIT */\n!function(e,n){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=n():\"function\"==typeof define\u0026\u0026define.amd?define(n):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).flatpickr=n()}(this,(function(){\"use strict\";var e=function(){return(e=Object.assign||function(e){for(var n,t=1,a=arguments.length;t\u003ca;t++)for(var i in n=arguments[t])Object.prototype.hasOwnProperty.call(n,i)\u0026\u0026(e[i]=n[i]);return e}).apply(this,arguments)};function n(){for(var e=0,n=0,t=arguments.length;n\u003ct;n++)e+=arguments[n].length;var a=Array(e),i=0;for(n=0;n\u003ct;n++)for(var o=arguments[n],r=0,l=o.length;r\u003cl;r++,i++)a[i]=o[r];return a}var t=[\"onChange\",\"onClose\",\"onDayCreate\",\"onDestroy\",\"onKeyDown\",\"onMonthChange\",\"onOpen\",\"onParseConfig\",\"onReady\",\"onValueUpdate\",\"onYearChange\",\"onPreCalendarPosition\"],a={_disable:[],allowInput:!1,allowInvalidPreload:!1,altFormat:\"F j, Y\",altInput:!1,altInputClass:\"form-control input\",animate:\"object\"==typeof window\u0026\u0026-1===window.navigator.userAgent.indexOf(\"MSIE\"),ariaDateFormat:\"F j, Y\",autoFillDefaultTime:!0,clickOpens:!0,closeOnSelect:!0,conjunction:\", \",dateFormat:\"Y-m-d\",defaultHour:12,defaultMinute:0,defaultSeconds:0,disable:[],disableMobile:!1,enableSeconds:!1,enableTime:!1,errorHandler:function(e){return\"undefined\"!=typeof console\u0026\u0026console.warn(e)},getWeek:function(e){var n=new Date(e.getTime());n.setHours(0,0,0,0),n.setDate(n.getDate()+3-(n.getDay()+6)%7);var t=new Date(n.getFullYear(),0,4);return 1+Math.rou",
+ "expect": {
+  "flatpickr": "4.6.13"
+ }
+}

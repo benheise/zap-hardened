@@ -154,7 +154,7 @@ A second, optional container that reads what ZAP recorded, runs detectors ZAP do
 
 | Detector | Finds | Risk |
 |---|---|---|
-| `tech` | Servers, frameworks, CMSs and JavaScript libraries, with versions, from headers, cookies, meta tags, script URLs and content. Its own fingerprint database (`sidecar/fingerprints/technologies.json`, 159 technologies), written for this project and not derived from Wappalyzer's GPL-3.0 data; CPE names follow the NVD dictionary | Info |
+| `tech` | Servers, frameworks, CMSs, JavaScript libraries, admin consoles, edge appliances and third-party services, with versions, from headers, cookies, meta tags, page titles, script and stylesheet URLs (including the version in jsDelivr, unpkg, cdnjs and Google CDN URLs) and content. Its own fingerprint database: 656 technologies, written for this project and not derived from Wappalyzer's GPL-3.0 data (see [Fingerprint database](#fingerprint-database)) | Info |
 | `enrich` | For each version found: known vulnerabilities from OSV (npm packages) or the NVD (by CPE), with CISA KEV and EPSS for each CVE, and end-of-life status from endoflife.date. Also adds KEV and EPSS context to ZAP's own alerts that name CVEs, Retire.js's included | KEV: High. Vulnerable component: High at EPSS ≥ 10% or CVSS ≥ 9, else Medium. End of life: Medium |
 | `secrets` | Credentials in responses and in URLs, with gitleaks' default rules (221 content patterns, with their entropy checks and allowlists). The value is never stored or sent to ZAP: alerts carry a redacted prefix and an HMAC fingerprint | High in a response, Medium in a URL, Low for gitleaks' generic rule |
 | `exposure` | OpenAPI/Swagger documents, GraphQL introspection, source maps (served or referenced), phpinfo, the Werkzeug debugger, Django/Laravel/Rails debug pages, Spring Boot Actuator, `.git`, `.env`, Apache server-status, nginx stub_status, Prometheus metrics, backup files | Werkzeug, `.git` and `.env`: High. Others Low to Medium |
@@ -189,6 +189,32 @@ A second, optional container that reads what ZAP recorded, runs detectors ZAP do
 
 **Its volume** (`/data`): `findings.jsonl` (every finding as JSON, rotated at 32 MiB, three old files kept), `cache/` (KEV, EPSS and lookup answers, refreshed daily), `state.json` (position in ZAP's history and the TLS log), `seen-*.txt` (what was already raised in the current session) and `hmac.key` (0600, the key secrets are fingerprinted with). To feed a SIEM, ship `findings.jsonl`.
 
+### Fingerprint database
+
+`sidecar/fingerprints/technologies.json` holds 656 technologies and 1,085 rules: 339 CPE names, 48 endoflife.date products and 104 npm packages, so the `enrich` detector can look versions up. Every entry records how its rules were checked (`basis`), and findings say so:
+
+| Basis | Entries | Meaning |
+|---|---|---|
+| `npm` | 70 | Run against the files the package publishes on npm, latest and older releases (74 probes in `npm-probes.json`). This found patterns that didn't match the real files (the AngularJS, Handlebars and Select2 banners, jQuery before 1.9) and releases whose minified files carry no banner or put the version elsewhere (Moment 2.29, Axios 1.x, Lodash 4.17.15, TinyMCE 5, pdf.js 2–4) |
+| `lab` | 53 | Seen in a running copy of the product: `scripts/fingerprint-lab.sh` runs 45 products in containers (Jenkins, Grafana, Gitea, Keycloak, Nextcloud, Drupal, Tomcat, Kong, Vault, Pi-hole, Jellyfin and more) and saves the page |
+| `docs` | 533 | From vendor documentation or documented product behaviour (server banners, cookie names, embed URLs, appliance login paths), not checked here |
+
+`sidecar/fingerprints/corpus/` keeps what was checked: 180 excerpts of published library files (permissively licensed packages only; the others are checked but not stored) and 45 lab pages. `go test` runs the database over all of them, so a pattern change that breaks a detection or a version fails CI. `fingerprints/verified.json` records that every CPE was found in the NVD CPE dictionary, every slug at endoflife.date and every package on npm; the lint test fails on metadata that isn't there.
+
+A literal prefilter (text each rule needs, looked for with `strings.Contains` before the regexp runs) keeps the cost down: a 480 KiB page and a 390 KiB script take 54–64 ms together on a 2-vCPU amd64 machine, against 350–370 ms without it (`go test -bench Fingerprint ./internal/detect`). Typical pages are a fraction of that size; a Pi 5 core is slower.
+
+To add or change a fingerprint, from `sidecar/`:
+
+```sh
+go run ./cmd/fpcheck lint                     # offline checks; also run by go test
+go run ./cmd/fpcheck verify                   # new CPEs, EOL slugs, npm names (NVD_API_KEY speeds it up)
+go run ./cmd/fpcheck npm -only <id>           # library: check against npm-probes.json packages
+../scripts/fingerprint-lab.sh <name>          # product: check against a running container
+go run ./cmd/fpcheck show fingerprints/corpus/lab/<name>.json
+```
+
+Rules (`in`): `header`, `cookie` (name regex, optional value regex), `meta`, `title`, `html`, `script` (script `src`), `url`, `js`, `css`. A `(?P<v>...)` group captures the version; a later rule may refine it (`11` to `11.1.2`). `version_only` rules never detect on their own, for markers several products share (Atlassian's `ajs-version-number`).
+
 **Offline use.** `zap-sidecar scan-har FILE` runs the detectors over a HAR file exported from a browser or from ZAP and prints findings as JSON lines:
 
 ```sh
@@ -197,7 +223,8 @@ docker run --rm -v "$PWD/site.har:/in.har:ro" ghcr.io/benheise/zap-hardened-side
 
 **Limits.**
 
-- Versions come from what sites show, so a backported fix looks vulnerable. The vulnerable-component alert says so, and its confidence is Medium.
+- Versions come from what sites show, so a backported fix looks vulnerable. The vulnerable-component alert says so, and its confidence is Medium. Some packages ship banners a release behind (DataTables 1.13.8 says 1.13.7, Hammer.js 2.0.8 says 2.0.7, Stimulus 3.2.2 says 3.2.1); the database reports what the file says.
+- Most fingerprints (533 of 656) are from documentation, not tested here; edge appliances (Citrix, Fortinet, Ivanti, Palo Alto) can't be run in the lab. Treat a detection from a `docs` entry as a lead.
 - The NVD's matching can over- or under-report for a product; OSV is used instead for npm packages because it matches package versions exactly.
 - `cors` sees only the origins your browser sends. A reflected cross-site origin may be an allow-listed partner, so that alert has Low confidence until you repeat the request with an unrelated `Origin`.
 - `js-endpoints` and `params` are leads for manual testing, not vulnerabilities.
@@ -344,7 +371,7 @@ The smoke test (`ci/smoke-test.sh`) needs no internet. It starts a local target 
 - restarts: the same API key, CA and alerts after a restart, and the same CA after `docker kill`;
 - that the launcher refuses to start on bad configuration, including extra options that would bypass the guard or the HTTPS-only API.
 
-The sidecar's smoke test (`ci/sidecar-smoke.sh ZAP_IMAGE SIDECAR_IMAGE`) is offline too: it runs both images hardened, seeds the KEV and EPSS caches with two entries, sends traffic to fixtures under the target's `/sc/` (a GitHub token and a password generated at start, exposed documents, a Werkzeug page, an unsigned JWT, a BIG-IP cookie, reflected CORS, an OAuth implicit flow, an expiring and an expired certificate) and checks:
+The sidecar's unit tests include the fingerprint corpus and the database lint ([Fingerprint database](#fingerprint-database)); the lab itself pulls products from registries, so it runs by hand, not in CI. The sidecar's smoke test (`ci/sidecar-smoke.sh ZAP_IMAGE SIDECAR_IMAGE`) is offline too: it runs both images hardened, seeds the KEV and EPSS caches with two entries, sends traffic to fixtures under the target's `/sc/` (a GitHub token and a password generated at start, exposed documents, a Werkzeug page, an unsigned JWT, a BIG-IP cookie, reflected CORS, an OAuth implicit flow, an expiring and an expired certificate) and checks:
 
 - the image: user, no shell, the bundled data files matching `sidecar/data.lock`; refusal to start without the share volume or with an unknown detector;
 - the share volume's permissions, and that it holds no private key;

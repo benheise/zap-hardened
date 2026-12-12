@@ -1,0 +1,15 @@
+{
+ "source": "npm:dompurify@3.5.1 dist/purify.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/purify.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */\n(function(global, factory) {\n\ttypeof exports === \"object\" \u0026\u0026 typeof module !== \"undefined\" ? module.exports = factory() : typeof define === \"function\" \u0026\u0026 define.amd ? define([], factory) : (global = typeof globalThis !== \"undefined\" ? globalThis : global || self, global.DOMPurify = factory());\n})(this, function() {\n\t\"use strict\";\n\tfunction _OverloadYield(e, d) {\n\t\tthis.v = e, this.k = d;\n\t}\n\tfunction _arrayLikeToArray(r, a) {\n\t\t(null == a || a \u003e r.length) \u0026\u0026 (a = r.length);\n\t\tfor (var e = 0, n = Array(a); e \u003c a; e++) n[e] = r[e];\n\t\treturn n;\n\t}\n\tfunction _iterableToArrayLimit(r, t) {\n\t\tvar e = null == r ? null : \"undefined\" != typeof Symbol \u0026\u0026 r[Symbol.iterator] || r[\"@@iterator\"];\n\t\tif (Array.isArray(r) \u0026\u0026 (null == e || e === (\"undefined\" != typeof Symbol \u0026\u0026 [][Symbol.iterator]) || e === [][\"@@iterator\"])) return r;\n\t\tif (null != e) {\n\t\t\tvar l, n, i, a, u = [], o = !0, f = !1;\n\t\t\ttry {\n\t\t\t\tif (i = (e = e.call(r)).next, 0 === t) {\n\t\t\t\t\tif (Object(e) !== e) return;\n\t\t\t\t\to = !1;\n\t\t\t\t} else for (; !(o = (l = i.call(e)).done) \u0026\u0026 (u.push(l.value), u.length !== t); o = !0);\n\t\t\t} catch (r) {\n\t\t\t\tf = !0, n = r;\n\t\t\t} finally {\n\t\t\t\ttry {\n\t\t\t\t\tif (!o \u0026\u0026 null != e.return \u0026\u0026 (a = e.return(), Object(a) !== a)) return;\n\t\t\t\t} finally {\n\t\t\t\t\tif (f) throw n;\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn u;\n\t\t}\n\t}\n\tfunction _nonIterab\n/* … */\nion = function _resolveObjectOption(cfg, key, fallback) {\n\t\tconst value = objectHasOwnProperty(cfg, key) ? cfg[key] : void 0;\n\t\treturn value \u0026\u0026 typeof value === \"object\" ? clone(value) : fallback;\n\t};\n\tfunction createDOMPurify() {\n\t\tlet window = arguments.length \u003e 0 \u0026\u0026 arguments[0] !== void 0 ? arguments[0] : getGlobal();\n\t\tconst DOMPurify = (root) =\u003e createDOMPurify(root);\n\t\tDOMPurify.version = \"3.5.1\";\n\t\tDOMPurify.removed = [];\n\t\tif (!window || !window.document || window.document.nodeType !== NODE_TYPE.document || !window.Element) {\n\t\t\tDOMPurify.isSupported = false;\n\t\t\treturn DOMPurify;\n\t\t}\n\t\tlet document = window.document;\n\t\tconst originalDocument = document;\n\t\tconst currentScript = originalDocument.currentScript;\n\t\tconst HTMLTemplateElement = window.HTMLTemplateElement, Node = window.Node, ",
+ "expect": {
+  "dompurify": "3.5.1"
+ }
+}

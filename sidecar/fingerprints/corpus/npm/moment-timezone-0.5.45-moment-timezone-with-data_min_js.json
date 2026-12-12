@@ -1,0 +1,15 @@
+{
+ "source": "npm:moment-timezone@0.5.45 builds/moment-timezone-with-data.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/moment-timezone-with-data.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "!function(M,z){\"use strict\";\"object\"==typeof module\u0026\u0026module.exports?module.exports=z(require(\"moment\")):\"function\"==typeof define\u0026\u0026define.amd?define([\"moment\"],z):z(M.moment)}(this,function(O){\"use strict\";void 0===O.version\u0026\u0026O.default\u0026\u0026(O=O.default);var z,W={},A={},c={},d={},R={},M=(O\u0026\u0026\"string\"==typeof O.version||C(\"Moment Timezone requires Moment.js. See https://momentjs.com/timezone/docs/#/use-it/browser/\"),O.version.split(\".\")),b=+M[0],p=+M[1];function q(M){return 96\u003cM?M-87:64\u003cM?M-29:M-48}function o(M){var z=0,b=M.split(\".\"),p=b[0],O=b[1]||\"\",A=1,c=0,b=1;for(45===M.charCodeAt(0)\u0026\u0026(b=-(z=1));z\u003cp.length;z++)c=60*c+q(p.charCodeAt(z));for(z=0;z\u003cO.length;z++)A/=60,c+=q(O.charCodeAt(z))*A;return c*b}function a(M){for(var z=0;z\u003cM.length;z++)M[z]=o(M[z])}function L(M,z){for(var b=[],p=0;p\u003cz.length;p++)b[p]=M[z[p]];return b}function n(M){for(var M=M.split(\"|\"),z=M[2].split(\" \"),b=M[3].split(\"\"),p=M[4].split(\" \"),O=(a(z),a(b),a(p),p),A=b.length,c=0;c\u003cA;c++)O[c]=Math.round((O[c-1]||0)+6e4*O[c]);return O[A-1]=1/0,{name:M[0],abbrs:L(M[1].split(\" \"),b),offsets:L(z,b),untils:p,population:0|M[5]}}function f(M){M\u0026\u0026this._set(n(M))}function B(M,z){this.name=M,this.zones=z}function N(M){var z=M.toTimeString(),b=z.match(/\\([a-z ]+\\)/i);\"GMT\"===(b=b\u0026\u0026b[0]?(b=b[0].match(/[A-Z]/g))?b.join(\"\"):void 0:(b=z.match(/[A-Z]{3,5}/g))?b[0]:void 0)\u0026\u0026(b=void 0),this.at=+M,this.abbr=b,this.offset=M.getTimezoneOffset()}function X(M){this.zone=M,this.offsetScore=0,this.abbrScore=0}function i(){for(var M,z,b,p\n/* … */\n){return this.abbrs[this._index(M)]},offset:function(M){return C(\"zone.offset has been deprecated in favor of zone.utcOffset\"),this.offsets[this._index(M)]},utcOffset:function(M){return this.offsets[this._index(M)]}},X.prototype.scoreOffsetAt=function(M){this.offsetScore+=Math.abs(this.zone.utcOffset(M.at)-M.offset),this.zone.abbr(M.at).replace(/[^A-Z]/g,\"\")!==M.abbr\u0026\u0026this.abbrScore++},S.version=\"0.5.45\",S.dataVersion=\"\",S._zones=W,S._links=A,S._names=d,S._countries=c,S.add=T,S.link=l,S.load=s,S.zone=t,S.zoneExists=m,S.guess=function(M){return z=z\u0026\u0026!M?z:e()},S.names=function(){var M,z=[];for(M in d)d.hasOwnProperty(M)\u0026\u0026(W[M]||W[A[M]])\u0026\u0026d[M]\u0026\u0026z.push(d[M]);return z.sort()},S.Zone=f,S.unpack=n,S.unpackBase60=o,S.needsOffset=E,S.moveInvalidForward=!0,S.moveAmbiguousForward=!1,S.countries=function(){",
+ "expect": {
+  "moment-timezone": "0.5.45"
+ }
+}

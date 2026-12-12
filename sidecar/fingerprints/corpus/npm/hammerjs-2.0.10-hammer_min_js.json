@@ -1,0 +1,15 @@
+{
+ "source": "npm:hammerjs@2.0.10 hammer.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/hammer.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! Hammer.JS - v2.0.10 - 2026-11-26\n * https://hammerjs.github.io/\n *\n * Copyright (c) 2026 Hammer.js contributors;\n * Licensed under the MIT license */\n!function(s,a,c){var Y=[\"\",\"webkit\",\"Moz\",\"MS\",\"ms\",\"o\"],N=a\u0026\u0026a.createElement?a.createElement(\"div\"):{style:{}},F=\"function\",r=Math.round,l=Math.abs,W=Date.now;function q(t,e,n){return setTimeout(U(t,n),e)}function i(t,e,n){return Array.isArray(t)\u0026\u0026(p(t,n[e],n),1)}function p(t,e,n){if(t)if(t.forEach)t.forEach(e,n);else if(t.length!==c)for(i=0;i\u003ct.length;)e.call(n,t[i],i,t),i++;else for(var i in t)t.hasOwnProperty(i)\u0026\u0026e.call(n,t[i],i,t)}function k(n,t,e){var i=\"DEPRECATED METHOD: \"+t+\"\\n\"+e+\" AT \\n\";return function(){var t=new Error(\"get-stack-trace\"),t=t\u0026\u0026t.stack?t.stack.replace(/^[^\\(]+?[\\n$]/gm,\"\").replace(/^\\s+at\\s+/gm,\"\").replace(/^Object.\u003canonymous\u003e\\s*\\(/gm,\"{anonymous}()@\"):\"Unknown Stack Trace\",e=s.console\u0026\u0026(s.console.warn||s.console.log);return e\u0026\u0026e.call(s.console,i,t),n.apply(this,arguments)}}var o=\"function\"!=typeof Object.assign?function(t){if(t===c||null===t)throw new TypeError(\"Cannot convert undefined or null to object\");for(var e=Object(t),n=1;n\u003carguments.length;n++){var i=arguments[n];if(i!==c\u0026\u0026null!==i)for(var s in i)i.hasOwnProperty(s)\u0026\u0026(e[s]=i[s])}return e}:Object.assign,H=k(function(t,e,n){for(var i=Object.keys(e),s=0;s\u003ci.length;)n\u0026\u0026t[i[s]]!==c||(t[i[s]]=e[i[s]]),s++;return t},\"extend\",\"Use `assign`.\"),L=k(function(t,e){return H(t,e,!0)},\"merge\",\"Use `assign`.\");function t(t,e,n){var e=e.prototype,i=t.pro\n/* … */\naps)return this.hasRequireFailures()?(this._timer=q(function(){this.state=8,this.tryEmit()},e.interval,this),2):8}return 32},failTimeout:function(){return this._timer=q(function(){this.state=32},this.options.interval,this),32},reset:function(){clearTimeout(this._timer)},emit:function(){8==this.state\u0026\u0026(this._input.tapCount=this.count,this.manager.emit(this.options.event,this._input))}}),X.VERSION=\"2.0.10\",X.defaults={domEvents:!1,touchAction:Ot,enable:!0,inputTarget:null,inputClass:null,preset:[[Ht,{enable:!1}],[qt,{enable:!1},[\"rotate\"]],[Lt,{direction:C}],[Wt,{direction:C},[\"swipe\"]],[Ut],[Ut,{event:\"doubletap\",taps:2},[\"tap\"]],[kt]],cssProps:{userSelect:\"none\",touchSelect:\"none\",touchCallout:\"none\",contentZooming:\"none\",userDrag:\"none\",tapHighlightColor:\"rgba(0,0,0,0)\"}};function Vt(t,e){this.",
+ "expect": {
+  "hammerjs": "2.0.10"
+ }
+}

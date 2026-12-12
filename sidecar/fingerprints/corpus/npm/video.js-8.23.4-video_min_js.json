@@ -1,0 +1,15 @@
+{
+ "source": "npm:video.js@8.23.4 dist/video.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/video.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * @license\n * Video.js 8.23.4 \u003chttp://videojs.com/\u003e\n * Copyright Brightcove, Inc. \u003chttps://www.brightcove.com/\u003e\n * Available under Apache License Version 2.0\n * \u003chttps://github.com/videojs/video.js/blob/main/LICENSE\u003e\n *\n * Includes vtt.js \u003chttps://github.com/mozilla/vtt.js\u003e\n * Available under Apache License Version 2.0\n * \u003chttps://github.com/mozilla/vtt.js/blob/main/LICENSE\u003e\n */\n!function(e,t){\"object\"==typeof exports\u0026\u0026\"undefined\"!=typeof module?module.exports=t():\"function\"==typeof define\u0026\u0026define.amd?define(t):(e=\"undefined\"!=typeof globalThis?globalThis:e||self).videojs=t()}(this,function(){var M=\"8.23.4\";let U={},B=function(e,t){return U[e]=U[e]||[],t\u0026\u0026(U[e]=U[e].concat(t)),U[e]};function F(e,t){return!((t=B(e).indexOf(t))\u003c=-1||(U[e]=U[e].slice(),U[e].splice(t,1),0))}let q={prefixed:!0};var j=[[\"requestFullscreen\",\"exitFullscreen\",\"fullscreenElement\",\"fullscreenEnabled\",\"fullscreenchange\",\"fullscreenerror\",\"fullscreen\"],[\"webkitRequestFullscreen\",\"webkitExitFullscreen\",\"webkitFullscreenElement\",\"webkitFullscreenEnabled\",\"webkitfullscreenchange\",\"webkitfullscreenerror\",\"-webkit-full-screen\"]],V=j[0];let H;for(let e=0;e\u003cj.length;e++)if(j[e][1]in document){H=j[e];break}if(H){for(let e=0;e\u003cH.length;e++)q[V[e]]=H[e];q.prefixed=H[0]!==V[0]}let z=[];function $(e){return Y(e)?Object.keys(e):[]}let o=function s(r,n=\":\",a=\"\"){let t=\"info\",i;function o(...e){i(\"log\",t,e)}var l,d,h;return i=(l=r,h=a,(t,i,s)=\u003e{var e,i=d.levels[i],r=new RegExp(`^(${i})$`);let n=l;if(\"log\"!==t\u0026\u0026s.un",
+ "expect": {
+  "video-js": "8.23.4"
+ }
+}

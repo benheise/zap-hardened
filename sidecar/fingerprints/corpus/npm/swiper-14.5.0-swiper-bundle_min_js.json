@@ -1,0 +1,15 @@
+{
+ "source": "npm:swiper@14.5.0 swiper-bundle.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/swiper-bundle.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * Swiper 14.5.0\n * Most modern mobile touch slider and framework with hardware accelerated transitions\n * https://swiperjs.com\n *\n * Copyright 2014-2026 Vladimir Kharlampidi\n *\n * Released under the MIT License\n *\n * Released on: November 27, 2026\n */\n\nvar Swiper=function(){\"use strict\";function e(e=\"\"){return e.trim().split(\" \").filter(e=\u003e!!e.trim())}function t(e,t=0){return setTimeout(e,t)}function s(){return Date.now()}function i(e){return window.getComputedStyle(e,null)}function r(e,t=\"x\"){const s=i(e),r=s.transform||s.webkitTransform;if(!r||\"none\"===r)return 0;const a=new DOMMatrixReadOnly(r);return\"x\"===t?a.m41:a.m42}function a(e){return\"object\"==typeof e\u0026\u0026null!==e\u0026\u0026!!e.constructor\u0026\u0026\"Object\"===Object.prototype.toString.call(e).slice(8,-1)}function n(e){if(!e||\"object\"!=typeof e)return!1;const t=e.ownerDocument?.defaultView,s=t?.HTMLElement??(\"undefined\"!=typeof HTMLElement?HTMLElement:void 0);return!!s\u0026\u0026e instanceof s}function l(e){return\"undefined\"!=typeof HTMLElement\u0026\u0026e instanceof HTMLElement||!!e\u0026\u0026\"object\"==typeof e\u0026\u0026(1===e.nodeType||11===e.nodeType)}function o(e,...t){const s=Object(e);for(let e=0;e\u003ct.length;e+=1){const i=t[e];if(null==i||l(i))continue;const r=i,n=Object.keys(Object(r));for(let e=0,t=n.length;e\u003ct;e+=1){const t=n[e];if(\"__proto__\"===t||\"constructor\"===t||\"prototype\"===t)continue;const i=Object.getOwnPropertyDescriptor(r,t);if(!i||!i.enumerable)continue;const l=r[t];a(s[t])\u0026\u0026a(l)?l.__swiper__?s[t]=l:o(s[t],l):!a(s[t])\u0026\u0026a(l)?(s[t]={},l.__swiper__?",
+ "expect": {
+  "swiper": "14.5.0"
+ }
+}

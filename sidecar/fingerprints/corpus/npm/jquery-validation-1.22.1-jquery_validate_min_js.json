@@ -1,0 +1,15 @@
+{
+ "source": "npm:jquery-validation@1.22.1 dist/jquery.validate.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/jquery.validate.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! jQuery Validation Plugin - v1.22.1 - 2/18/2026\n * https://jqueryvalidation.org/\n * Copyright (c) 2026 Jörn Zaefferer; Licensed MIT */\n!function(a){\"function\"==typeof define\u0026\u0026define.amd?define([\"jquery\"],a):\"object\"==typeof module\u0026\u0026module.exports?module.exports=a(require(\"jquery\")):a(jQuery)}(function(a){a.extend(a.fn,{validate:function(b){if(!this.length)return void(b\u0026\u0026b.debug\u0026\u0026window.console\u0026\u0026console.warn(\"Nothing selected, can't validate, returning nothing.\"));var c=a.data(this[0],\"validator\");return c?c:(this.attr(\"novalidate\",\"novalidate\"),c=new a.validator(b,this[0]),a.data(this[0],\"validator\",c),c.settings.onsubmit\u0026\u0026(this.on(\"click.validate\",\":submit\",function(b){c.submitButton=b.currentTarget,a(this).hasClass(\"cancel\")\u0026\u0026(c.cancelSubmit=!0),void 0!==a(this).attr(\"formnovalidate\")\u0026\u0026(c.cancelSubmit=!0)}),this.on(\"submit.validate\",function(b){function d(){var d,e;return c.submitButton\u0026\u0026(c.settings.submitHandler||c.formSubmitted)\u0026\u0026(d=a(\"\u003cinput type='hidden'/\u003e\").attr(\"name\",c.submitButton.name).val(a(c.submitButton).val()).appendTo(c.currentForm)),!(c.settings.submitHandler\u0026\u0026!c.settings.debug)||(e=c.settings.submitHandler.call(c,c.currentForm,b),d\u0026\u0026d.remove(),void 0!==e\u0026\u0026e)}return c.settings.debug\u0026\u0026b.preventDefault(),c.cancelSubmit?(c.cancelSubmit=!1,d()):c.form()?c.pendingRequest?(c.formSubmitted=!0,!1):d():(c.focusInvalid(),!1)})),c)},valid:function(){var b,c,d;return a(this[0]).is(\"form\")?b=this.validate().form():(d=[],b=!0,c=a(this[0].form).validate(),this.each(func",
+ "expect": {
+  "jquery-validation": "1.22.1"
+ }
+}

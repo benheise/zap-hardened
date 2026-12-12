@@ -1,0 +1,18 @@
+{
+ "source": "lab:mirror.gcr.io/adguard/adguardhome@sha256:bf07bd1fcdc47c4b5878897442d77ff8ed103de9cbe65c6b1d868829bf86d152",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32845/install.html",
+ "status": 200,
+ "headers": {
+  "Accept-Ranges": [
+   "bytes"
+  ],
+  "Content-Type": [
+   "text/html; charset=utf-8"
+  ]
+ },
+ "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,shrink-to-fit=no\"/><meta name=\"google\" content=\"notranslate\"/><meta name=\"mobile-web-app-capable\" content=\"yes\"/><meta name=\"apple-mobile-web-app-capable\" content=\"yes\"/><meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\"/><link rel=\"apple-touch-icon\" href=\"assets/apple-touch-icon.png\"/><link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/favicon.svg\"/><link rel=\"icon\" type=\"image/x-icon\" href=\"assets/favicon.ico\"/><title>Setup AdGuard Home</title><meta name=\"color-scheme\" content=\"light dark\"/><script>// Applies the stored theme before the first paint.  This is the only copy:\n            // `webpack.common.js` inlines it into every HTML entry point.\n            (function () {\n                var THEME_KEY = 'account_theme';\n                var theme = null;\n                try {\n                    var raw = window.localStorage.getItem(THEME_KEY);\n                    if (raw) {\n                        try {\n                            theme = JSON.parse(raw);\n                        } catch (e) {\n                            theme = raw;\n                        }\n                    }\n                } catch (e) {}\n                if (!theme || theme === 'auto') {\n                    var prefersDark =\n                        window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;\n                    theme = prefersDark ? 'dark' : 'light';\n                }\n                document.documentElement.dataset.theme = theme;\n                document.documentElement.style.colorScheme = theme;\n            })();</script><script defer=\"defer\" src=\"install.ec12e16ef22913d8a997.js\"></script><link href=\"install.031b1cf3ce5e529bb3bf.css\" rel=\"stylesheet\"></head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id=\"root\"></div></body></html>",
+ "expect": {
+  "adguard-home": ""
+ }
+}

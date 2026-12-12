@@ -1,0 +1,15 @@
+{
+ "source": "npm:ember-source@5.12.0 dist/ember.prod.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/ember.prod.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * @overview  Ember - JavaScript Application Framework\n * @copyright Copyright 2011 Tilde Inc. and contributors\n *            Portions Copyright 2006-2011 Strobe Inc.\n *            Portions Copyright 2008-2011 Apple Inc. All rights reserved.\n * @license   Licensed under MIT license\n *            See https://raw.github.com/emberjs/ember.js/master/LICENSE\n * @version   5.12.0\n */\n/* eslint-disable no-var */\n/* globals global globalThis self */\n/* eslint-disable-next-line no-unused-vars */\nvar define, require;\n\n(function () {\n  var globalObj =\n    typeof globalThis !== 'undefined'\n      ? globalThis\n      : typeof self !== 'undefined'\n      ? self\n      : typeof window !== 'undefined'\n      ? window\n      : typeof global !== 'undefined'\n      ? global\n      : null;\n\n  if (globalObj === null) {\n    throw new Error('unable to locate global object');\n  }\n\n  if (typeof globalObj.define === 'function' \u0026\u0026 typeof globalObj.require === 'function') {\n    define = globalObj.define;\n    require = globalObj.require;\n\n    return;\n  }\n\n  var registry = Object.create(null);\n  var seen = Object.create(null);\n\n  function missingModule(name, referrerName) {\n    if (referrerName) {\n      throw new Error('Could not find module ' + name + ' required by: ' + referrerName);\n    } else {\n      throw new Error('Could not find module ' + name);\n    }\n  }\n\n  function internalRequire(_name, referrerName) {\n    var name = _name;\n    var mod = registry[name];\n\n    if (!mod) {\n      name = name + '/index'\n/* … */\nProperty({\n                    __proto__: null,\n                    Container,\n                    INIT_FACTORY,\n                    Registry,\n                    getFactoryFor,\n                    privatize,\n                    setFactoryFor\n          }, Symbol.toStringTag, { value: 'Module' });\n\n          // this file gets replaced with the real value during the build\n          const Version = '5.12.0';\n\n          const emberVersion = /*#__PURE__*/Object.defineProperty({\n                    __proto__: null,\n                    default: Version\n          }, Symbol.toStringTag, { value: 'Module' });\n\n          const emberVersionIndex = /*#__PURE__*/Object.defineProperty({\n                    __proto__: null,\n                    VERSION: Version\n          }, Symbol.toStringTag, { value: 'Module' ",
+ "expect": {
+  "ember": "5.12.0"
+ }
+}

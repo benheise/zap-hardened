@@ -1,0 +1,33 @@
+{
+ "source": "lab:varnish@sha256:a1bcb3c09d4f7e8496ee42c342b8bbe8395c3631256c41e5856676a9e7f3bdff",
+ "captured": "2026-12-11",
+ "url": "http://127.0.0.1:32770/",
+ "status": 200,
+ "headers": {
+  "Accept-Ranges": [
+   "bytes"
+  ],
+  "Age": [
+   "3"
+  ],
+  "Connection": [
+   "keep-alive"
+  ],
+  "Varnish-Default-Vcl": [
+   "true"
+  ],
+  "Via": [
+   "1.1 19f68eb44e65 (Varnish/9.1)"
+  ],
+  "X-Cache": [
+   "hit cached"
+  ],
+  "X-Varnish": [
+   "5 3"
+  ]
+ },
+ "body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Varnish is Running</title>\n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n        \n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);\n            min-height: 100vh;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            padding: 20px;\n        }\n        \n        .container {\n            background: white;\n            border-radius: 12px;\n            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);\n            padding: 60px;\n            max-width: 600px;\n            width: 100%;\n            text-align: center;\n        }\n        \n        h1 {\n            color: #1e3a8a;\n            font-size: 2.5em;\n            margin-bottom: 20px;\n        }\n        \n        .status {\n            color: #10b981;\n            font-size: 1.2em;\n            font-weight: 600;\n            margin-bottom: 30px;\n        }\n        \n        .content {\n            color: #4b5563;\n            line-height: 1.8;\n            margin-bottom: 40px;\n        }\n        \n        .next-steps {\n            text-align: left;\n            background: #f9fafb;\n            padding: 30px;\n            border-radius: 8px;\n            border-left: 4px solid #3b82f6;\n        }\n        \n        .next-steps h2 {\n            color: #1e3a8a;\n            font-size: 1.5em;\n            margin-bottom: 20px;\n        }\n        \n        .next-steps ul {\n            list-style-position: inside;\n            color: #4b5563;\n        }\n        \n        .next-steps li {\n            margin-bottom: 10px;\n        }\n        \n        .footer {\n            margin-top: 30px;\n            font-size: 0.9em;\n            color: #9ca3af;\n        }\n        \n        .footer a {\n            color: #3b82f6;\n            text-decoration: none;\n        }\n        \n        .footer a:hover {\n            text-decoration: underline;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h1>Varnish Cache</h1>\n        <div class=\"status\">✓ Running Successfully</div>\n        \n        <div class=\"content\">\n            <p>Your Varnish Cache instance is up and running, but no backend is configured yet.</p>\n        </div>\n        \n        <div class=\"next-steps\">\n            <h2>What's next?</h2>\n            <ul>\n                <li>Set up your backend server via <a href=\"https://hub.docker.com/_/varnish#using-varnish_backend_host-and-varnish_backend_port\" target=\"_blank\">environment variables</a></li>\n                <li>Or write a <a href=\"https://www.varnish-software.com/developers/tutorials/example-vcl-template/\" target=\"_blank\">new VCL file</a> to mount as <code>/etc/varnish/default.vcl</code></li>\n                <li>Set up <a href=\"https://www.varnish-software.com/developers/tutorials/object-lifetime/\" target=\"_blank\">caching rules</a> in your VCL</li>\n                <li>Set up <a href=\"https://www.varnish-software.com/developers/tutorials/monitoring-varnish-prometheus-loki-grafana/\" target=\"_blank\">monitoring</a></li>\n            </ul>\n        </div>\n        \n        <div class=\"footer\">\n            Learn more at <a href=\"https://www.varnish-software.com/developers/\" target=\"_blank\">www.varnish-software.com/developers</a>\n        </div>\n    </div>\n</body>\n</html>\n",
+ "expect": {
+  "varnish": ""
+ }
+}

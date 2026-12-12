@@ -1,0 +1,15 @@
+{
+ "source": "npm:react@18.3.1 umd/react.production.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/react.production.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/**\n * @license React\n * react.production.min.js\n *\n * Copyright (c) Facebook, Inc. and its affiliates.\n *\n * This source code is licensed under the MIT license found in the\n * LICENSE file in the root directory of this source tree.\n */\n(function(){'use strict';(function(c,x){\"object\"===typeof exports\u0026\u0026\"undefined\"!==typeof module?x(exports):\"function\"===typeof define\u0026\u0026define.amd?define([\"exports\"],x):(c=c||self,x(c.React={}))})(this,function(c){function x(a){if(null===a||\"object\"!==typeof a)return null;a=V\u0026\u0026a[V]||a[\"@@iterator\"];return\"function\"===typeof a?a:null}function w(a,b,e){this.props=a;this.context=b;this.refs=W;this.updater=e||X}function Y(){}function K(a,b,e){this.props=a;this.context=b;this.refs=W;this.updater=e||X}function Z(a,b,\ne){var m,d={},c=null,h=null;if(null!=b)for(m in void 0!==b.ref\u0026\u0026(h=b.ref),void 0!==b.key\u0026\u0026(c=\"\"+b.key),b)aa.call(b,m)\u0026\u0026!ba.hasOwnProperty(m)\u0026\u0026(d[m]=b[m]);var l=arguments.length-2;if(1===l)d.children=e;else if(1\u003cl){for(var f=Array(l),k=0;k\u003cl;k++)f[k]=arguments[k+2];d.children=f}if(a\u0026\u0026a.defaultProps)for(m in l=a.defaultProps,l)void 0===d[m]\u0026\u0026(d[m]=l[m]);return{$$typeof:y,type:a,key:c,ref:h,props:d,_owner:L.current}}function oa(a,b){return{$$typeof:y,type:a.type,key:b,ref:a.ref,props:a.props,_owner:a._owner}}\nfunction M(a){return\"object\"===typeof a\u0026\u0026null!==a\u0026\u0026a.$$typeof===y}function pa(a){var b={\"=\":\"=0\",\":\":\"=2\"};return\"$\"+a.replace(/[=:]/g,function(a){return b[a]})}function N(a,b){return\"object\"===typeof a\u0026\u0026null!==a\u0026\u0026null!=a.key?pa(\"\"+a.ke\n/* … */\neLayoutEffect(a,b)};c.useMemo=function(a,b){return g.current.useMemo(a,b)};c.useReducer=function(a,b,c){return g.current.useReducer(a,b,c)};c.useRef=function(a){return g.current.useRef(a)};\nc.useState=function(a){return g.current.useState(a)};c.useSyncExternalStore=function(a,b,c){return g.current.useSyncExternalStore(a,b,c)};c.useTransition=function(){return g.current.useTransition()};c.version=\"18.3.1\"});\n})();\n",
+ "expect": {
+  "react": "18.3.1"
+ }
+}

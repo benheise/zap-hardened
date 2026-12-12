@@ -1,0 +1,15 @@
+{
+ "source": "npm:materialize-css@1.0.0 dist/js/materialize.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/materialize.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * Materialize v1.0.0 (http://materializecss.com)\n * Copyright 2014-2017 Materialize\n * MIT License (https://raw.githubusercontent.com/Dogfalo/materialize/master/LICENSE)\n */\nvar _get=function t(e,i,n){null===e\u0026\u0026(e=Function.prototype);var s=Object.getOwnPropertyDescriptor(e,i);if(void 0===s){var o=Object.getPrototypeOf(e);return null===o?void 0:t(o,i,n)}if(\"value\"in s)return s.value;var a=s.get;return void 0!==a?a.call(n):void 0},_createClass=function(){function n(t,e){for(var i=0;i\u003ce.length;i++){var n=e[i];n.enumerable=n.enumerable||!1,n.configurable=!0,\"value\"in n\u0026\u0026(n.writable=!0),Object.defineProperty(t,n.key,n)}}return function(t,e,i){return e\u0026\u0026n(t.prototype,e),i\u0026\u0026n(t,i),t}}();function _possibleConstructorReturn(t,e){if(!t)throw new ReferenceError(\"this hasn't been initialised - super() hasn't been called\");return!e||\"object\"!=typeof e\u0026\u0026\"function\"!=typeof e?t:e}function _inherits(t,e){if(\"function\"!=typeof e\u0026\u0026null!==e)throw new TypeError(\"Super expression must either be null or a function, not \"+typeof e);t.prototype=Object.create(e\u0026\u0026e.prototype,{constructor:{value:t,enumerable:!1,writable:!0,configurable:!0}}),e\u0026\u0026(Object.setPrototypeOf?Object.setPrototypeOf(t,e):t.__proto__=e)}function _classCallCheck(t,e){if(!(t instanceof e))throw new TypeError(\"Cannot call a class as a function\")}window.cash=function(){var i,o=document,a=window,t=Array.prototype,r=t.slice,n=t.filter,s=t.push,e=function(){},h=function(t){return typeof t==typeof e\u0026\u0026t.call},d=function(t){return\"strin\n/* … */\nf NodeList)){for(var s=[],o=0;o\u003ce.length;o++)s.push(new t(e[o],i));n=s}return n}}]),s}();!function(t){t.Package?M={}:t.M={},M.jQueryLoaded=!!t.jQuery}(window),\"function\"==typeof define\u0026\u0026define.amd?define(\"M\",[],function(){return M}):\"undefined\"==typeof exports||exports.nodeType||(\"undefined\"!=typeof module\u0026\u0026!module.nodeType\u0026\u0026module.exports\u0026\u0026(exports=module.exports=M),exports.default=M),M.version=\"1.0.0\",M.keys={TAB:9,ENTER:13,ESC:27,ARROW_UP:38,ARROW_DOWN:40},M.tabPressed=!1,M.keyDown=!1;var docHandleKeydown=function(t){M.keyDown=!0,t.which!==M.keys.TAB\u0026\u0026t.which!==M.keys.ARROW_DOWN\u0026\u0026t.which!==M.keys.ARROW_UP||(M.tabPressed=!0)},docHandleKeyup=function(t){M.keyDown=!1,t.which!==M.keys.TAB\u0026\u0026t.which!==M.keys.ARROW_DOWN\u0026\u0026t.which!==M.keys.ARROW_UP||(M.tabPressed=!1)},docHandleFocus=function(t){M.key",
+ "expect": {
+  "materialize": "1.0.0"
+ }
+}

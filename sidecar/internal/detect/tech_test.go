@@ -45,7 +45,7 @@ func TestTechDBLoads(t *testing.T) {
 	if len(db.Techs) < 150 {
 		t.Fatalf("only %d technologies", len(db.Techs))
 	}
-	if !strings.Contains(db.Meta["provenance"], "Not derived from Wappalyzer") {
+	if !strings.Contains(strings.ToLower(db.Meta["provenance"]), "not derived from wappalyzer") {
 		t.Error("provenance note missing")
 	}
 }
@@ -136,5 +136,187 @@ func TestTechDetectorFinding(t *testing.T) {
 	f := fs[0]
 	if f.Name != "Technology Detected: nginx" || !strings.Contains(f.OtherInfo, "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*") || f.Key != "nginx@1.18.0" {
 		t.Errorf("unexpected finding: %+v", f)
+	}
+}
+
+// benchPage builds a large, realistic HTML page and script from the corpus.
+func benchMessages(b *testing.B) []*Message {
+	b.Helper()
+	cases, err := LoadCorpus("../../fingerprints/corpus")
+	if err != nil {
+		b.Fatal(err)
+	}
+	var html, js strings.Builder
+	for _, c := range cases {
+		m, err := c.Message()
+		if err != nil {
+			continue
+		}
+		switch {
+		case m.IsHTML():
+			html.WriteString(c.Body)
+		case m.IsJS():
+			js.WriteString(c.Body)
+		}
+	}
+	page := strings.Repeat(html.String(), 1)
+	script := js.String()
+	if len(page) > maxScan {
+		page = page[:maxScan]
+	}
+	if len(script) > maxScan {
+		script = script[:maxScan]
+	}
+	mk := func(u, mime, body string) *Message {
+		uu, _ := url.Parse(u)
+		return &Message{ID: 1, URL: uu, ReqHeader: http.Header{}, RespHeader: http.Header{"Content-Type": {mime}}, RespBody: []byte(body), MIME: mime, Status: 200}
+	}
+	return []*Message{mk("https://b.example/", "text/html", page), mk("https://b.example/app.js", "application/javascript", script)}
+}
+
+func benchFingerprint(b *testing.B, prefilter bool) {
+	db, err := LoadTechDB("../../fingerprints/technologies.json")
+	if err != nil {
+		b.Fatal(err)
+	}
+	msgs := benchMessages(b)
+	usePrefilter = prefilter
+	defer func() { usePrefilter = true }()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		for _, m := range msgs {
+			db.Fingerprint(m)
+		}
+	}
+	b.ReportMetric(float64(len(msgs[0].RespBody)+len(msgs[1].RespBody))/1024, "KiB/op")
+}
+
+func BenchmarkFingerprint(b *testing.B)            { benchFingerprint(b, true) }
+func BenchmarkFingerprintNoPrefilter(b *testing.B) { benchFingerprint(b, false) }
+
+// TestTechCorpus runs the database over every captured response in
+// fingerprints/corpus: library files as published on npm, and pages from
+// products run in scripts/fingerprint-lab.sh.
+func TestTechCorpus(t *testing.T) {
+	db := loadDB(t)
+	cases, err := LoadCorpus("../../fingerprints/corpus")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) < 200 {
+		t.Fatalf("only %d corpus cases", len(cases))
+	}
+	for p, c := range cases {
+		for _, problem := range db.Check(c) {
+			t.Errorf("%s: %s", p, problem)
+		}
+	}
+}
+
+// TestPrefilterNeverHides checks that the literal prefilter never skips a
+// rule whose regexp would have matched, on every corpus body.
+func TestPrefilterNeverHides(t *testing.T) {
+	db := loadDB(t)
+	cases, err := LoadCorpus("../../fingerprints/corpus")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := &pageFacts{}
+	checked := 0
+	for _, c := range cases {
+		f.lower = nil
+		for _, tech := range db.Techs {
+			for i := range tech.Rules {
+				r := &tech.Rules[i]
+				if r.In != "html" && r.In != "js" && r.In != "css" || len(r.lits) == 0 {
+					continue
+				}
+				if r.match.MatchString(c.Body) {
+					checked++
+					if !f.contains("body", c.Body, r.lits) {
+						t.Errorf("%s: prefilter %v hides a match of %q", tech.ID, r.lits, r.Match)
+					}
+				}
+			}
+		}
+	}
+	if checked < 100 {
+		t.Errorf("only %d matches checked", checked)
+	}
+}
+
+func TestRequiredLiterals(t *testing.T) {
+	for pattern, want := range map[string]string{
+		`wp-content/plugins/`:                "wp-content/plugins/",
+		`(?i)^apache(?:/\d+)?`:               "apache(fold)",
+		`a(bcdef)?ghi`:                       "ghi",
+		`x{0,3}abcdef`:                       "abcdef",
+		`(?:abcd)+z`:                         "abcd",
+		`[Ww]ordPress`:                       "ordPress",
+		`foo|barbaz`:                         "foo,barbaz",
+		`foo|b`:                              "",
+		`ab|cd`:                              "",
+		`//cdn\.example\.com/|//static\.ex/`: "cdn.example.com/,static.ex/",
+	} {
+		var got []string
+		for _, l := range requiredLiterals(pattern) {
+			s := l.s
+			if l.fold {
+				s += "(fold)"
+			}
+			got = append(got, s)
+		}
+		if strings.Join(got, ",") != want {
+			t.Errorf("%q: got %v, want %q", pattern, got, want)
+		}
+	}
+}
+
+func TestCDNVersions(t *testing.T) {
+	db := loadDB(t)
+	page := `<html><head>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.2/js/bootstrap.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+<script src="https://cdn.jsdelivr.net/npm/not-a-known-package@1.0.0/x.js"></script>
+</head></html>`
+	got := found(db.Fingerprint(msg(t, "https://site.example/", "text/html", nil, page)))
+	for id, v := range map[string]string{"vue": "3.4.21", "popper": "2.11.8", "bootstrap": "4.6.2", "jquery": "3.7.1", "bulma": "0.9.4"} {
+		if got[id] != v {
+			t.Errorf("%s: got %q, want %q (all: %v)", id, got[id], v, got)
+		}
+	}
+}
+
+func TestTitleVersionOnlyAndRefine(t *testing.T) {
+	db, err := ParseTechDB(strings.NewReader(`{"_meta":{},"technologies":[
+	 {"id":"app","name":"App","category":"CMS","basis":"docs","rules":[
+	   {"in":"title","match":"^Sign in · App$"},
+	   {"in":"meta","key":"generator","match":"^App (?P<v>\\d+)"},
+	   {"in":"html","match":"/assets/app\\.js\\?v=(?P<v>\\d+\\.\\d+\\.\\d+)","version_only":true}]},
+	 {"id":"shared","name":"Shared","category":"CMS","basis":"docs","rules":[
+	   {"in":"meta","key":"x-version","match":"^(?P<v>\\d+\\.\\d+)","version_only":true}]}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := `<html><head><title data-x="1">
+	  Sign in   · App </title><meta name="generator" content="App 11"><meta name="x-version" content="9.1">
+	  <script src="/assets/app.js?v=11.2.3"></script></head></html>`
+	got := found(db.Fingerprint(msg(t, "https://a.example/", "text/html", nil, page)))
+	if got["app"] != "11.2.3" {
+		t.Errorf("app: %v", got)
+	}
+	if _, ok := got["shared"]; ok {
+		t.Error("a version_only rule detected a technology on its own")
+	}
+	// A version that doesn't extend the one found is not taken.
+	page2 := `<html><head><meta name="generator" content="App 12"><script src="/assets/app.js?v=11.2.3"></script></head></html>`
+	if got := found(db.Fingerprint(msg(t, "https://a.example/", "text/html", nil, page2))); got["app"] != "12" {
+		t.Errorf("app: %v", got)
+	}
+	if _, err := ParseTechDB(strings.NewReader(`{"_meta":{},"technologies":[{"id":"x","name":"X","category":"CMS","rules":[{"in":"html","match":"a|"}]}]}`)); err == nil {
+		t.Error("a rule that matches anything was accepted")
 	}
 }

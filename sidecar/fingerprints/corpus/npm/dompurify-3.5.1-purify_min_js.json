@@ -1,0 +1,15 @@
+{
+ "source": "npm:dompurify@3.5.1 dist/purify.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/purify.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! @license DOMPurify 3.5.1 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.1/LICENSE */\n(function(e,t){typeof exports==`object`\u0026\u0026typeof module\u003c`u`?module.exports=t():typeof define==`function`\u0026\u0026define.amd?define([],t):(e=typeof globalThis\u003c`u`?globalThis:e||self,e.DOMPurify=t())})(this,function(){\"use strict\";function e(e,t){this.v=e,this.k=t}function t(e,t){(t==null||t\u003ee.length)\u0026\u0026(t=e.length);for(var n=0,r=Array(t);n\u003ct;n++)r[n]=e[n];return r}function n(e,t){var n=e==null?null:typeof Symbol\u003c`u`\u0026\u0026e[Symbol.iterator]||e[`@@iterator`];if(Array.isArray(e)\u0026\u0026(n==null||n===(typeof Symbol\u003c`u`\u0026\u0026[][Symbol.iterator])||n===[][`@@iterator`]))return e;if(n!=null){var r,i,a,o,s=[],c=!0,l=!1;try{if(a=(n=n.call(e)).next,t===0){if(Object(n)!==n)return;c=!1}else for(;!(c=(r=a.call(n)).done)\u0026\u0026(s.push(r.value),s.length!==t);c=!0);}catch(e){l=!0,i=e}finally{try{if(!c\u0026\u0026n.return!=null\u0026\u0026(o=n.return(),Object(o)!==o))return}finally{if(l)throw i}}return s}}function r(){throw TypeError(`Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.`)}\n/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */\nfunction i(e,t){return n(e,t)||a(e,t)||r()}function a(e,n){if(e){if(typeof e==`string`)return t(e,n);var r={}.toString.call(e).\n/* … */\noreSanitizeElements:[],beforeSanitizeShadowDOM:[],uponSanitizeAttribute:[],uponSanitizeElement:[],uponSanitizeShadowNode:[]}},M=function(e,t,n,r){return C(e,t)\u0026\u0026y(e[t])?k(r.base?Ce(r.base):{},e[t],r.transform):n},ut=function(e,t,n){let r=C(e,t)?e[t]:void 0;return r\u0026\u0026typeof r==`object`?Se(r):n};function dt(){let e=arguments.length\u003e0\u0026\u0026arguments[0]!==void 0?arguments[0]:st(),t=e=\u003edt(e);if(t.version=`3.5.1`,t.removed=[],!e||!e.document||e.document.nodeType!==j.document||!e.Element)return t.isSupported=!1,t;let n=e.document,r=n,i=r.currentScript,a=e.HTMLTemplateElement,o=e.Node,c=e.Element,l=e.NodeFilter,u=e.DOMParser,d=e.MutationObserver,f=e.trustedTypes,g=c.prototype,_=A(g,`remove`),ee=A(g,`removeChild`),ve=A(g,`removeAttributeNode`),ye=A(g,`nextSibling`),x=A(g,`childNodes`),S=A(g,`parentNode`),w=",
+ "expect": {
+  "dompurify": "3.5.1"
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "source": "npm:alpinejs@3.13.5 dist/cdn.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/cdn.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(() =\u003e {\n  // packages/alpinejs/src/scheduler.js\n  var flushPending = false;\n  var flushing = false;\n  var queue = [];\n  var lastFlushedIndex = -1;\n  function scheduler(callback) {\n    queueJob(callback);\n  }\n  function queueJob(job) {\n    if (!queue.includes(job))\n      queue.push(job);\n    queueFlush();\n  }\n  function dequeueJob(job) {\n    let index = queue.indexOf(job);\n    if (index !== -1 \u0026\u0026 index \u003e lastFlushedIndex)\n      queue.splice(index, 1);\n  }\n  function queueFlush() {\n    if (!flushing \u0026\u0026 !flushPending) {\n      flushPending = true;\n      queueMicrotask(flushJobs);\n    }\n  }\n  function flushJobs() {\n    flushPending = false;\n    flushing = true;\n    for (let i = 0; i \u003c queue.length; i++) {\n      queue[i]();\n      lastFlushedIndex = i;\n    }\n    queue.length = 0;\n    lastFlushedIndex = -1;\n    flushing = false;\n  }\n\n  // packages/alpinejs/src/reactivity.js\n  var reactive;\n  var effect;\n  var release;\n  var raw;\n  var shouldSchedule = true;\n  function disableEffectScheduling(callback) {\n    shouldSchedule = false;\n    callback();\n    shouldSchedule = true;\n  }\n  function setReactivityEngine(engine) {\n    reactive = engine.reactive;\n    release = engine.release;\n    effect = (callback) =\u003e engine.effect(callback, { scheduler: (task) =\u003e {\n      if (shouldSchedule) {\n        scheduler(task);\n      } else {\n        task();\n      }\n    } });\n    raw = engine.raw;\n  }\n  function overrideEffect(override) {\n    effect = override;\n  }\n  function elementBoundEffect(el) {\n    l\n/* … */\n {\n            return callback.bind(context)(...args);\n          };\n        },\n        enumerable: false\n      });\n    });\n    return obj;\n  }\n\n  // packages/alpinejs/src/alpine.js\n  var Alpine = {\n    get reactive() {\n      return reactive;\n    },\n    get release() {\n      return release;\n    },\n    get effect() {\n      return effect;\n    },\n    get raw() {\n      return raw;\n    },\n    version: \"3.13.5\",\n    flushAndStopDeferringMutations,\n    dontAutoEvaluateFunctions,\n    disableEffectScheduling,\n    startObservingMutations,\n    stopObservingMutations,\n    setReactivityEngine,\n    onAttributeRemoved,\n    onAttributesAdded,\n    closestDataStack,\n    skipDuringClone,\n    onlyDuringClone,\n    addRootSelector,\n    addInitSelector,\n    interceptClone,\n    addScopeToNode,\n    deferMutations,\n    ma",
+ "expect": {
+  "alpinejs": "3.13.5"
+ }
+}

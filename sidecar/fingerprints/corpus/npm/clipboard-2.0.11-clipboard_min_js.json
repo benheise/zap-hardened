@@ -1,0 +1,15 @@
+{
+ "source": "npm:clipboard@2.0.11 dist/clipboard.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/clipboard.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*!\n * clipboard.js v2.0.11\n * https://clipboardjs.com/\n *\n * Licensed MIT © Zeno Rocha\n */\n!function(t,e){\"object\"==typeof exports\u0026\u0026\"object\"==typeof module?module.exports=e():\"function\"==typeof define\u0026\u0026define.amd?define([],e):\"object\"==typeof exports?exports.ClipboardJS=e():t.ClipboardJS=e()}(this,function(){return n={686:function(t,e,n){\"use strict\";n.d(e,{default:function(){return b}});var e=n(279),i=n.n(e),e=n(370),u=n.n(e),e=n(817),r=n.n(e);function c(t){try{return document.execCommand(t)}catch(t){return}}var a=function(t){t=r()(t);return c(\"cut\"),t};function o(t,e){var n,o,t=(n=t,o=\"rtl\"===document.documentElement.getAttribute(\"dir\"),(t=document.createElement(\"textarea\")).style.fontSize=\"12pt\",t.style.border=\"0\",t.style.padding=\"0\",t.style.margin=\"0\",t.style.position=\"absolute\",t.style[o?\"right\":\"left\"]=\"-9999px\",o=window.pageYOffset||document.documentElement.scrollTop,t.style.top=\"\".concat(o,\"px\"),t.setAttribute(\"readonly\",\"\"),t.value=n,t);return e.container.appendChild(t),e=r()(t),c(\"copy\"),t.remove(),e}var f=function(t){var e=1\u003carguments.length\u0026\u0026void 0!==arguments[1]?arguments[1]:{container:document.body},n=\"\";return\"string\"==typeof t?n=o(t,e):t instanceof HTMLInputElement\u0026\u0026![\"text\",\"search\",\"url\",\"tel\",\"password\"].includes(null==t?void 0:t.type)?n=o(t.value,e):(n=r()(t),c(\"copy\")),n};function l(t){return(l=\"function\"==typeof Symbol\u0026\u0026\"symbol\"==typeof Symbol.iterator?function(t){return typeof t}:function(t){return t\u0026\u0026\"function\"==typeof Symbol\u0026\u0026t.constructor===Symbol\u0026",
+ "expect": {
+  "clipboardjs": "2.0.11"
+ }
+}

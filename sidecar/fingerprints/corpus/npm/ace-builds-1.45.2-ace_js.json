@@ -1,0 +1,15 @@
+{
+ "source": "npm:ace-builds@1.45.2 src-min/ace.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/ace.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "(function(){function o(n){var i=e;n\u0026\u0026(e[n]||(e[n]={}),i=e[n]);if(!i.define||!i.define.packaged)t.original=i.define,i.define=t,i.define.packaged=!0;if(!i.require||!i.require.packaged)r.original=i.require,i.require=r,i.require.packaged=!0}var ACE_NAMESPACE=\"\",e=function(){return this}();!e\u0026\u0026typeof window!=\"undefined\"\u0026\u0026(e=window);if(!ACE_NAMESPACE\u0026\u0026typeof requirejs!=\"undefined\")return;var t=function(e,n,r){if(typeof e!=\"string\"){t.original?t.original.apply(this,arguments):(console.error(\"dropping module because define wasn't a string.\"),console.trace());return}arguments.length==2\u0026\u0026(r=n),t.modules[e]||(t.payloads[e]=r,t.modules[e]=null)};t.modules={},t.payloads={};var n=function(e,t,n){if(typeof t==\"string\"){var i=s(e,t);if(i!=undefined)return n\u0026\u0026n(),i}else if(Object.prototype.toString.call(t)===\"[object Array]\"){var o=[];for(var u=0,a=t.length;u\u003ca;++u){var f=s(e,t[u]);if(f==undefined\u0026\u0026r.original)return;o.push(f)}return n\u0026\u0026n.apply(null,o)||!0}},r=function(e,t){var i=n(\"\",e,t);return i==undefined\u0026\u0026r.original?r.original.apply(this,arguments):i},i=function(e,t){if(t.indexOf(\"!\")!==-1){var n=t.split(\"!\");return i(e,n[0])+\"!\"+i(e,n[1])}if(t.charAt(0)==\".\"){var r=e.split(\"/\").slice(0,-1).join(\"/\");t=r+\"/\"+t;while(t.indexOf(\".\")!==-1\u0026\u0026s!=t){var s=t;t=t.replace(/\\/\\.\\//,\"/\").replace(/[^\\/]+\\/\\.\\.\\//,\"\")}}return t},s=function(e,r){r=i(e,r);var s=t.modules[r];if(!s){s=t.payloads[r];if(typeof s==\"function\"){var o={},u={id:r,uri:\"\",exports:o,packaged:!0},a=function(e,t){return n(r,e,t)},f=s(\n/* … */\neturn n[t](e)}},t.setModuleLoader=function(e,n){t.dynamicModules[e]=n};var l=function(){!u.basePath\u0026\u0026!u.workerPath\u0026\u0026!u.modePath\u0026\u0026!u.themePath\u0026\u0026!Object.keys(u.$moduleUrls).length\u0026\u0026(console.error(\"Unable to infer path to ace from script src,\",\"use ace.config.set('basePath', 'path') to enable dynamic loading of modes and themes\",\"or with webpack use ace/webpack-resolver\"),l=function(){})};t.version=\"1.45.2\"}),define(\"ace/loader_build\",[\"require\",\"exports\",\"module\",\"ace/lib/fixoldbrowsers\",\"ace/config\"],function(e,t,n){\"use strict\";function s(t){if(!i||!i.document)return;r.set(\"packaged\",t||e.packaged||n.packaged||i.define\u0026\u0026define.packaged);var s={},u=\"\",a=document.currentScript||document._currentScript,f=a\u0026\u0026a.ownerDocument||document;a\u0026\u0026a.src\u0026\u0026(u=a.src.split(/[?#]/)[0].split(\"/\").slice(0,-1).join(\"/",
+ "expect": {
+  "ace-editor": "1.45.2"
+ }
+}

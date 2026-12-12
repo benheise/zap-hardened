@@ -1,0 +1,15 @@
+{
+ "source": "npm:uikit@3.17.11 dist/js/uikit.min.js",
+ "captured": "2026-12-11",
+ "url": "https://static.example/uikit.min.js",
+ "status": 200,
+ "headers": {
+  "Content-Type": [
+   "application/javascript"
+  ]
+ },
+ "body": "/*! UIkit 3.17.11 | https://www.getuikit.com | (c) 2014 - 2023 YOOtheme | MIT License */(function(we,$e){typeof exports==\"object\"\u0026\u0026typeof module\u003c\"u\"?module.exports=$e():typeof define==\"function\"\u0026\u0026define.amd?define(\"uikit\",$e):(we=typeof globalThis\u003c\"u\"?globalThis:we||self,we.UIkit=$e())})(this,function(){\"use strict\";const{hasOwnProperty:we,toString:$e}=Object.prototype;function dt(t,e){return we.call(t,e)}const Xo=/\\B([A-Z])/g,Mt=rt(t=\u003et.replace(Xo,\"-$1\").toLowerCase()),Jo=/-(\\w)/g,xe=rt(t=\u003e(t.charAt(0).toLowerCase()+t.slice(1)).replace(Jo,(e,i)=\u003ei.toUpperCase())),Ct=rt(t=\u003et.charAt(0).toUpperCase()+t.slice(1));function ut(t,e){var i;return(i=t==null?void 0:t.startsWith)==null?void 0:i.call(t,e)}function Qt(t,e){var i;return(i=t==null?void 0:t.endsWith)==null?void 0:i.call(t,e)}function m(t,e){var i;return(i=t==null?void 0:t.includes)==null?void 0:i.call(t,e)}function $t(t,e){var i;return(i=t==null?void 0:t.findIndex)==null?void 0:i.call(t,e)}const{isArray:K,from:Tt}=Array,{assign:pt}=Object;function et(t){return typeof t==\"function\"}function Et(t){return t!==null\u0026\u0026typeof t==\"object\"}function xt(t){return $e.call(t)===\"[object Object]\"}function te(t){return Et(t)\u0026\u0026t===t.window}function Ze(t){return Bi(t)===9}function Qe(t){return Bi(t)\u003e=1}function ye(t){return Bi(t)===1}function Bi(t){return!te(t)\u0026\u0026Et(t)\u0026\u0026t.nodeType}function ee(t){return typeof t==\"boolean\"}function N(t){return typeof t==\"string\"}function ke(t){return typeof t==\"number\"}function vt(t){return ke(t)||N(t)\u0026\u0026!isNa\n/* … */\n$options;for(const i in e)t.$props[i]=t[i]=e[i]}function Aa(t){const{methods:e}=t.$options;if(e)for(const i in e)t[i]=e[i].bind(t)}function Ma({data:t={}},{args:e=[],props:i={}}){K(t)\u0026\u0026(t=t.slice(0,e.length).reduce((s,n,o)=\u003e(xt(n)?pt(s,n):s[e[o]]=n,s),{}));for(const s in t)G(t[s])?delete t[s]:i[s]\u0026\u0026(t[s]=ds(i[s],t[s]));return t}const ct=function(t){Rn(this,t)};ct.util=Mr,ct.options={},ct.version=\"3.17.11\";const Da=\"uk-\",Vt=\"__uikit__\",me={};function jn(t,e){var i;const s=Da+Mt(t);if(!e)return xt(me[s])\u0026\u0026(me[s]=ct.extend(me[s])),me[s];t=xe(t),ct[t]=(o,r)=\u003eUe(t,o,r);const n=xt(e)?{...e}:e.options;return n.id=s,n.name=t,(i=n.install)==null||i.call(n,ct,n,t),ct._initialized\u0026\u0026!n.functional\u0026\u0026requestAnimationFrame(()=\u003eUe(t,`[${s}],[data-${s}]`)),me[s]=n}function Ue(t,e,i,...s){const n=jn(t);return n.opt",
+ "expect": {
+  "uikit": "3.17.11"
+ }
+}
