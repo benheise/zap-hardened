@@ -1,4 +1,4 @@
-// zap-sidecar runs next to zap-hardened. It reads ZAP's history and the
+// zap-sidecar runs next to Geophone. It reads ZAP's history and the
 // egress guard's origins log, runs detectors ZAP doesn't have (technology
 // fingerprints, secrets, JWT/OAuth/CORS checks, exposed debug pages, TLS
 // posture, CDN attribution, subdomain takeover) and vulnerability enrichment
@@ -23,7 +23,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/runner"
+	"github.com/benheise/geophone/sidecar/internal/runner"
 )
 
 var version = "dev"

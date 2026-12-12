@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for the zap-hardened image, run with the same hardening as the
+# Smoke test for the Geophone image, run with the same hardening as the
 # Portainer stack (read-only root, no capabilities, no-new-privileges, tmpfs
 # /tmp). Fully offline: a local target container (ci/target) serves HTTP and
 # HTTPS, so nothing here needs the internet. Besides proxying and passive
@@ -72,7 +72,7 @@ else
   pass "no shell in the image"
 fi
 
-label=$(docker image inspect "$image" --format '{{index .Config.Labels "dev.zap-hardened.zap.version"}}')
+label=$(docker image inspect "$image" --format '{{index .Config.Labels "dev.geophone.zap.version"}}')
 ver=$(docker run --rm "$image" version 2>/dev/null | sed -n 's/^ZAP //p')
 check "ZAP version label '$label' matches the image ($ver)" test -n "$label" -a "$label" = "$ver"
 
@@ -153,7 +153,7 @@ check "intercepted certificate is issued by the ZAP root CA ($issuer)" bash -c '
 h2=$(pcurl --http2 --cacert "$tmp/ca.crt" -o /dev/null -w '%{http_code} HTTP/%{http_version}' "https://$target:8443/js/jquery-1.8.1.min.js" || true)
 check "client asking for HTTP/2 falls back cleanly ($h2)" test "$h2" = "200 HTTP/1.1"
 pt=$(pcurl -k -v -o /dev/null "https://$target:9443/" 2>&1 | sed -n 's/^\*  issuer: //p')
-check "pass-through host is not intercepted (issuer: $pt)" test "$pt" = "CN=zap-hardened smoke test CA"
+check "pass-through host is not intercepted (issuer: $pt)" test "$pt" = "CN=Geophone smoke test CA"
 
 # --- egress guard -----------------------------------------------------------
 # ZAP itself accepts any upstream certificate (CVE-2022-27820); the guard must

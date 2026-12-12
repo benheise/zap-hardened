@@ -14,7 +14,7 @@
 // also carries a long base64 string and the requests come without Fetch
 // Metadata headers, which the two rules disabled by default would flag.
 //
-// Under /sc/ it serves what zap-hardened-sidecar's detectors look for
+// Under /sc/ it serves what geophone-sidecar's detectors look for
 // (ci/sidecar-smoke.sh): a GitHub token and a .env password generated at
 // start (printed to the log so the test can check they never reach a
 // finding), exposed .git, .env, Actuator, OpenAPI, GraphQL and source-map
@@ -361,7 +361,7 @@ func leaf(serial int64, name string, from, to time.Time) *x509.Certificate {
 func main() {
 	now := time.Now()
 	caKey := mustKey()
-	caTmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "zap-hardened smoke test CA"},
+	caTmpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "Geophone smoke test CA"},
 		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(24 * time.Hour), IsCA: true, BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign}
 	caDER := issue(caTmpl, caTmpl, &caKey.PublicKey, caKey)

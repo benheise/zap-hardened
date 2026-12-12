@@ -24,7 +24,7 @@ import (
 )
 
 // fakeZAP serves a few API paths over TLS with a certificate for "zap"
-// from a test CA, as zap-hardened does.
+// from a test CA, as Geophone does.
 func fakeZAP(t *testing.T, name string) (*httptest.Server, []byte, *atomic.Value, *atomic.Value) {
 	t.Helper()
 	caKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)

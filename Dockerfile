@@ -8,7 +8,7 @@
 # and privacy scanner, reports, alert filters and WebSockets. No browsers,
 # webdrivers, active scan rules, spiders, fuzzers or HUD.
 #
-# Build:  docker buildx build -t zap-hardened .
+# Build:  docker buildx build -t geophone .
 # Behind a TLS-inspecting proxy, add:  --secret id=ca,src=/path/to/corp-ca.pem
 # Version bumps:  scripts/bump-versions.sh [--apply]
 #
@@ -99,7 +99,7 @@ RUN --mount=type=secret,id=ca,required=false \
       if unzip -l "$f" bom.json >/dev/null 2>&1; then unzip -p "$f" bom.json > "/out/zap/sbom/$n.cdx.json"; fi; \
     done; \
     ln -s "zap-${ZAP_VERSION}.jar" /out/zap/zap.jar; \
-    echo "zap-hardened" > /out/zap/container; \
+    echo "geophone" > /out/zap/container; \
     chmod -R u=rwX,go=rX /out/zap; \
     install -d -m 0700 /out/home/zap /out/home/zap/.ZAP /out/home/zap/ca /out/home/zap/session /out/shareroot/share; \
     ls -l /out/zap/plugin /out/zap/sbom
@@ -157,7 +157,7 @@ ARG ZAP_VERSION JDK_MAJOR GO_IMAGE WOLFI_BASE
 COPY --link --from=runtime /rootfs/ /
 COPY --link --from=zap /out/zap /zap
 COPY --link --from=zap --chown=65532:65532 /out/home/ /home/
-# ZAP_SHARE_DIR target for zap-hardened-sidecar (API key, public root CA,
+# ZAP_SHARE_DIR target for geophone-sidecar (API key, public root CA,
 # origins log). A named volume mounted here starts with this owner.
 COPY --link --from=zap --chown=65532:65532 /out/shareroot/ /
 COPY --link --from=launcher /out/zap-launcher /usr/bin/zap-launcher
@@ -172,13 +172,13 @@ ENV HOME=/home/zap \
     LC_ALL=C.UTF-8
 
 # The build images are recorded by the digest CI resolved and verified.
-LABEL org.opencontainers.image.title="zap-hardened" \
+LABEL org.opencontainers.image.title="geophone" \
       org.opencontainers.image.description="OWASP ZAP passive-scanning proxy (daemon mode) on Wolfi OpenJDK ${JDK_MAJOR} (non-root, no shell)" \
       org.opencontainers.image.licenses="Apache-2.0" \
-      dev.zap-hardened.zap.version="${ZAP_VERSION}" \
-      dev.zap-hardened.jdk.major="${JDK_MAJOR}" \
-      dev.zap-hardened.build.wolfi-base="${WOLFI_BASE}" \
-      dev.zap-hardened.build.go="${GO_IMAGE}"
+      dev.geophone.zap.version="${ZAP_VERSION}" \
+      dev.geophone.jdk.major="${JDK_MAJOR}" \
+      dev.geophone.build.wolfi-base="${WOLFI_BASE}" \
+      dev.geophone.build.go="${GO_IMAGE}"
 
 USER 65532:65532
 WORKDIR /home/zap

@@ -19,10 +19,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
-	"github.com/benheise/zap-hardened/sidecar/internal/enrich"
-	"github.com/benheise/zap-hardened/sidecar/internal/har"
-	"github.com/benheise/zap-hardened/sidecar/internal/zapapi"
+	"github.com/benheise/geophone/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/enrich"
+	"github.com/benheise/geophone/sidecar/internal/har"
+	"github.com/benheise/geophone/sidecar/internal/zapapi"
 )
 
 // Config is the sidecar's configuration (see main.go for the variables).
@@ -137,7 +137,7 @@ func Build(c *Config) (*Set, error) {
 		if c.DataDir != "" {
 			dir = filepath.Join(c.DataDir, "cache")
 		}
-		s.Enrich = enrich.New(enrich.Config{Dir: dir, Online: c.Online, NVDKey: c.NVDKey, UserAgent: "zap-hardened-sidecar (+https://github.com/benheise/zap-hardened)"})
+		s.Enrich = enrich.New(enrich.Config{Dir: dir, Online: c.Online, NVDKey: c.NVDKey, UserAgent: "geophone-sidecar (+https://github.com/benheise/Geophone)"})
 	}
 	return s, nil
 }

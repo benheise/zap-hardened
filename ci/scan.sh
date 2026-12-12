@@ -10,7 +10,7 @@
 #   grype.json  grype.sarif
 #   sbom.spdx.json  sbom.cdx.json
 #
-# SCAN_CACHE (default ~/.cache/zap-hardened-scan) keeps the vulnerability DBs.
+# SCAN_CACHE (default ~/.cache/geophone-scan) keeps the vulnerability DBs.
 set -euo pipefail
 
 TRIVY_IMAGE=${TRIVY_IMAGE:-ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb}
@@ -23,7 +23,7 @@ docker image inspect "$image" >/dev/null 2>&1 || { echo "scan.sh: $image is not 
 
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
-cache=${SCAN_CACHE:-$HOME/.cache/zap-hardened-scan}
+cache=${SCAN_CACHE:-$HOME/.cache/geophone-scan}
 mkdir -p "$cache/trivy" "$cache/grype"
 
 sock=/var/run/docker.sock

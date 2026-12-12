@@ -184,7 +184,7 @@ func Run(args []string) int {
 			logf("ZAP_SHARE_DIR: %v", err)
 			return 1
 		}
-		logf("sharing the API key, the public root CA and the origins log in %s (for zap-hardened-sidecar)", c.ShareDir)
+		logf("sharing the API key, the public root CA and the origins log in %s (for geophone-sidecar)", c.ShareDir)
 	}
 
 	if c.Guard {

@@ -1,4 +1,4 @@
-module github.com/benheise/zap-hardened/sidecar
+module github.com/benheise/geophone/sidecar
 
 go 1.26.0
 

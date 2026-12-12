@@ -1,5 +1,5 @@
-zap-hardened-sidecar
-Copyright the zap-hardened authors. Licensed under the Apache License 2.0.
+geophone-sidecar
+Copyright the Geophone authors. Licensed under the Apache License 2.0.
 
 This image contains or downloads data from the projects below. Their licence
 texts are in /usr/share/zap-sidecar/licenses/ where a licence requires it.

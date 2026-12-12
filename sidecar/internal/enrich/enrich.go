@@ -122,7 +122,7 @@ func New(c Config) *Enricher {
 		c.Now = time.Now
 	}
 	if c.UserAgent == "" {
-		c.UserAgent = "zap-hardened-sidecar"
+		c.UserAgent = "geophone-sidecar"
 	}
 	return &Enricher{c: c, kev: map[string]KEV{}, epss: map[string]EPSS{}}
 }

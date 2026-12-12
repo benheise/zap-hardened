@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify a published zap-hardened or zap-hardened-sidecar image before
+# Verify a published Geophone or geophone-sidecar image before
 # deploying it.
 #
 #   scripts/verify-image.sh IMAGE[:TAG|@DIGEST] [OUTDIR]
@@ -11,8 +11,13 @@
 # With OUTDIR, the verified SBOM and vulnerability report for each platform
 # are written there.
 #
-#   GITHUB_REPOSITORY  owner/repo that built the image (default: from IMAGE;
-#                      the sidecar, <repo>-sidecar, is built by <repo>)
+#   GITHUB_REPOSITORY  owner/repo that built the image, spelled as GitHub
+#                      spells it (default: from IMAGE; the sidecar,
+#                      <repo>-sidecar, is built by <repo>). Signatures record
+#                      the repository's exact name, so ghcr.io/benheise/geophone
+#                      is checked against benheise/Geophone, and images
+#                      published before the rename (ghcr.io/benheise/
+#                      zap-hardened, -sidecar) against benheise/zap-hardened.
 #   WORKFLOW_REF       ref the workflow ran on (default: refs/heads/main)
 #   COSIGN_KEY         verify with a public key instead (testing only)
 #   COSIGN_IGNORE_TLOG set to 1 to skip transparency-log checks (testing only)
@@ -28,8 +33,13 @@ done
 
 repo_path=${ref%@*}                          # strip @digest
 [[ "${repo_path##*/}" == *:* ]] && repo_path=${repo_path%:*}   # strip :tag
-gh_repo=${GITHUB_REPOSITORY:-$(cut -d/ -f2- <<<"$repo_path")}
-gh_repo=${gh_repo%-sidecar}
+image_repo=$(cut -d/ -f2- <<<"$repo_path")
+image_repo=${image_repo%-sidecar}
+case "${image_repo,,}" in
+  benheise/geophone) signer=benheise/Geophone ;; # image names are lower-cased; the repository isn't
+  *) signer=$image_repo ;;                        # includes benheise/zap-hardened (before the rename)
+esac
+gh_repo=${GITHUB_REPOSITORY:-$signer}
 workflow_ref=${WORKFLOW_REF:-refs/heads/main}
 identity="https://github.com/${gh_repo}/.github/workflows/build.yml@${workflow_ref}"
 issuer="https://token.actions.githubusercontent.com"

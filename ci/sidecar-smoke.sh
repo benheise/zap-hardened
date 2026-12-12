@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke test for zap-hardened-sidecar next to zap-hardened, both run with the
+# Smoke test for geophone-sidecar next to Geophone, both run with the
 # Portainer stack's hardening. Offline (SIDECAR_ONLINE=false): the target
 # container (ci/target) serves the fixtures under /sc/, and the KEV and EPSS
 # caches are seeded with a few entries, so nothing here needs the internet.

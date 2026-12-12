@@ -1,5 +1,5 @@
-# Portainer stack for zap-hardened (Raspberry Pi 5 or any arm64/amd64 host),
-# with the optional zap-hardened-sidecar (more detectors and vulnerability
+# Portainer stack for Geophone (Raspberry Pi 5 or any arm64/amd64 host),
+# with the optional geophone-sidecar (more detectors and vulnerability
 # enrichment, raised as ZAP alerts).
 #
 # Portainer: Stacks > Add stack > name "zap" > Web editor > paste this >
@@ -20,7 +20,7 @@ services:
   zap:
     # The multi-platform index digest you verified. Docker picks the arm64 or
     # amd64 image from it.
-    image: ghcr.io/benheise/zap-hardened@sha256:REPLACE_WITH_VERIFIED_INDEX_DIGEST
+    image: ghcr.io/benheise/geophone@sha256:REPLACE_WITH_VERIFIED_INDEX_DIGEST
     container_name: zap
     restart: unless-stopped
     read_only: true
@@ -107,8 +107,8 @@ services:
 
   sidecar:
     # Verify it the same way: scripts/verify-image.sh
-    # ghcr.io/benheise/zap-hardened-sidecar@sha256:...
-    image: ghcr.io/benheise/zap-hardened-sidecar@sha256:REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST
+    # ghcr.io/benheise/geophone-sidecar@sha256:...
+    image: ghcr.io/benheise/geophone-sidecar@sha256:REPLACE_WITH_VERIFIED_SIDECAR_INDEX_DIGEST
     container_name: zap-sidecar
     restart: unless-stopped
     depends_on: [zap]

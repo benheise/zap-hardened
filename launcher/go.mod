@@ -1,3 +1,3 @@
-module github.com/benheise/zap-hardened/launcher
+module github.com/benheise/geophone/launcher
 
 go 1.24

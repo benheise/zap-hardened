@@ -2,7 +2,7 @@
 # deploy/portainer-stack.yml (pinned, verified image) instead.
 services:
   zap:
-    image: zap-hardened:local
+    image: geophone:local
     build:
       context: .
     restart: unless-stopped
@@ -22,7 +22,7 @@ services:
     # The launcher turns SIGTERM into ZAP's API shutdown; allow time for it.
     stop_grace_period: 60s
     # No environment needed: the first start generates the API key in the
-    # volume (docker exec zap-hardened-zap-1 zap-launcher api-key). The API
+    # volume (docker exec geophone-zap-1 zap-launcher api-key). The API
     # is HTTPS-only: https://zap/ through the proxy.
     ports:
       # Proxy and API. Publish the same port number on the host. Loopback here;
@@ -36,10 +36,10 @@ services:
       - zap-data:/home/zap
       - zap-share:/share
 
-  # zap-hardened-sidecar: more detectors and vulnerability enrichment, raised
+  # geophone-sidecar: more detectors and vulnerability enrichment, raised
   # as ZAP alerts. Remove this service to run ZAP alone.
   sidecar:
-    image: zap-hardened-sidecar:local
+    image: geophone-sidecar:local
     build:
       context: sidecar
     restart: unless-stopped

@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 // Verified records which metadata was checked against its source, and when.

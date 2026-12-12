@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 func loadDB(p string) (*detect.TechDB, error) { return detect.LoadTechDB(p) }

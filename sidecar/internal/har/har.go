@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/benheise/zap-hardened/sidecar/internal/detect"
+	"github.com/benheise/geophone/sidecar/internal/detect"
 )
 
 type nv struct {
